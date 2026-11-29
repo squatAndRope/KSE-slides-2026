@@ -3,12 +3,12 @@ title: "Programming and Computing Basics"
 subtitle: "KSE 2026"
 ---
 
-**Slides** open in a new tab. **Exercises** are Jupyter notebooks with the warm-ups and tasks from each class: download, open in VS Code or Jupyter and write your answers in the empty cells.
+**Slides** open in a new tab. **Homework** is a Jupyter notebook with extra practice for each class: download it, open it in VS Code or Jupyter, write your code where you see `...` and run the ✅ Check cell under each task. Weeks 11–13 use an R kernel.
 
 <!-- SCHEDULE START -->
 ::: {.schedule}
 
-| Class | Slides | Exercises |
+| Class | Slides | Homework |
 |---|:-:|:-:|
 | Week 1 · Block 1 — Welcome! | [open](week01-block1-welcome.html){target="_blank" .slide-btn} |  |
 | Week 1 · Block 2 — First commit | [open](week01-block2-git.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week01-block2-git.ipynb){download="" .slide-btn .nb-btn} |
