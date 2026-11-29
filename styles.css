@@ -1,0 +1,16 @@
+/* Front-page schedule */
+.schedule table td { vertical-align: middle; }
+.schedule table td:nth-child(2),
+.schedule table td:nth-child(3) { width: 1%; white-space: nowrap; text-align: center; }
+
+a.slide-btn {
+  display: inline-block;
+  padding: .1rem .6rem;
+  border: 1px solid #4a5568;
+  border-radius: 4px;
+  font-size: .85rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.slide-btn:hover { background: #2d3748; }
+a.nb-btn { color: #cbd5e0; }
