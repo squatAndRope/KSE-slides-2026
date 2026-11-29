@@ -488,6 +488,7 @@ mamba is a faster drop-in replacement; recent conda uses the same fast solver an
 
 ## Same steps, other words 🔁 {.smaller}
 
+::: {style="font-size: 75%;"}
 | What | venv 📦 | conda 🐍 |
 |---|---|---|
 | create the box | `python3 -m venv .venv` | `conda create -n genes python=3.12` |
@@ -496,11 +497,9 @@ mamba is a faster drop-in replacement; recent conda uses the same fast solver an
 | write the list | `pip freeze > requirements.txt` | `conda env export --from-history > environment.yml` |
 | rebuild it | `pip install -r requirements.txt` | `conda env create -f environment.yml` |
 | step out | `deactivate` | `conda deactivate` |
-| list boxes | `ls -a` 🙂 | `conda env list` |
+:::
 
-. . .
-
-Prompt shows **`(genes)`** instead of `(.venv)` ✅
+Prompt shows **`(genes)`** instead of `(.venv)` ✅ · all your boxes: `conda env list`
 
 ::: notes
 ~3 min. Same mental model as part 1: box + shopping list, list goes to Git, box doesn't.
