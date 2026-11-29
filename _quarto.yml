@@ -1,6 +1,10 @@
 project:
   type: website
   output-dir: _site
+  render:
+    - "*.qmd"
+  resources:
+    - notebooks/*.ipynb
 
 website:
   title: "Programming and Computing Basics"
@@ -8,3 +12,4 @@ website:
 format:
   html:
     theme: darkly
+    css: styles.css

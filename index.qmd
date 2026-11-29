@@ -1,22 +1,43 @@
 ---
 title: "Programming and Computing Basics"
 subtitle: "KSE 2026"
-listing:
-  contents: "week*.qmd"
-  type: table
-  sort: "filename"
-  fields: [title, subtitle]
 ---
 
-```{=html}
-<script>
-// Open slide decks from the listing in a new tab
-document.addEventListener("click", function (e) {
-  const link = e.target.closest(".quarto-listing a[href$='.html']");
-  if (link) {
-    link.target = "_blank";
-    link.rel = "noopener";
-  }
-}, true);
-</script>
-```
+**Slides** open in a new tab. **Exercises** are Jupyter notebooks with the warm-ups and tasks from each class: download, open in VS Code or Jupyter and write your answers in the empty cells.
+
+<!-- SCHEDULE START -->
+::: {.schedule}
+
+| Class | Slides | Exercises |
+|---|:-:|:-:|
+| Week 1 · Block 1 — Welcome! | [open](week01-block1-welcome.html){target="_blank" .slide-btn} |  |
+| Week 1 · Block 2 — First commit | [open](week01-block2-git.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week01-block2-git.ipynb){download="" .slide-btn .nb-btn} |
+| Week 2 · Block 1 — The terminal | [open](week02-block1-terminal.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week02-block1-terminal.ipynb){download="" .slide-btn .nb-btn} |
+| Week 2 · Block 2 — Bash on real data | [open](week02-block2-bash.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week02-block2-bash.ipynb){download="" .slide-btn .nb-btn} |
+| Week 3 · Block 1 — Hello, Python | [open](week03-block1-python-intro.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week03-block1-python-intro.ipynb){download="" .slide-btn .nb-btn} |
+| Week 3 · Block 2 — Strings are sequences | [open](week03-block2-strings.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week03-block2-strings.ipynb){download="" .slide-btn .nb-btn} |
+| Week 4 · Block 1 — Lists & tuples | [open](week04-block1-lists.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week04-block1-lists.ipynb){download="" .slide-btn .nb-btn} |
+| Week 4 · Block 2 — Making decisions | [open](week04-block2-conditions.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week04-block2-conditions.ipynb){download="" .slide-btn .nb-btn} |
+| Week 5 · Block 1 — Loops | [open](week05-block1-loops.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week05-block1-loops.ipynb){download="" .slide-btn .nb-btn} |
+| Week 5 · Block 2 — Putting it together | [open](week05-block2-practice.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week05-block2-practice.ipynb){download="" .slide-btn .nb-btn} |
+| Week 6 · Block 1 — Functions | [open](week06-block1_functions.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week06-block1_functions.ipynb){download="" .slide-btn .nb-btn} |
+| Week 6 · Block 2 — Dictionaries (first look) | [open](week06-block2_dictionaries.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week06-block2_dictionaries.ipynb){download="" .slide-btn .nb-btn} |
+| Week 7 · Block 1 — Files | [open](week07-block1-files.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week07-block1-files.ipynb){download="" .slide-btn .nb-btn} |
+| Week 7 · Block 2 — Errors & debugging | [open](week07-block2-debugging.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week07-block2-debugging.ipynb){download="" .slide-btn .nb-btn} |
+| Week 8 · Block 1 — Git in teams | [open](week08-block1-git-in-teams.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week08-block1-git-in-teams.ipynb){download="" .slide-btn .nb-btn} |
+| Week 8 · Block 2 — Protected main, conflicts & the pair assignment | [open](week08-block2-pair-project.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week08-block2-pair-project.ipynb){download="" .slide-btn .nb-btn} |
+| Week 9 · Block 1 — Modules & libraries | [open](week09-block1-modules.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week09-block1-modules.ipynb){download="" .slide-btn .nb-btn} |
+| Week 9 · Block 2 — pandas basics | [open](week09-block2-pandas.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week09-block2-pandas.ipynb){download="" .slide-btn .nb-btn} |
+| Week 10 · Block 1 — numpy & plots | [open](week10-block1-numpy-matplotlib.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week10-block1-numpy-matplotlib.ipynb){download="" .slide-btn .nb-btn} |
+| Week 10 · Block 2 — Virtual environments & data from the internet | [open](week10-block2-venv.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week10-block2-venv.ipynb){download="" .slide-btn .nb-btn} |
+| Week 11 · Block 1 — Hello, R | [open](week11-block1-r-intro.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week11-block1-r-intro.ipynb){download="" .slide-btn .nb-btn} |
+| Week 11 · Block 2 — Data & plots in R | [open](week11-block2-r-plots.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week11-block2-r-plots.ipynb){download="" .slide-btn .nb-btn} |
+| Week 12 · Block 1 — dplyr: pandas, the R way | [open](week12-block1-dplyr.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week12-block1-dplyr.ipynb){download="" .slide-btn .nb-btn} |
+| Week 12 · Block 2 — Plots with ggplot2 | [open](week12-block2-ggplot2.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week12-block2-ggplot2.ipynb){download="" .slide-btn .nb-btn} |
+| Week 13 · Block 1 — Python vs R | [open](week13-block1-python-vs-r.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week13-block1-python-vs-r.ipynb){download="" .slide-btn .nb-btn} |
+| Week 13 · Block 2 — Final stretch | [open](week13-block2-final-stretch.html){target="_blank" .slide-btn} |  |
+| Final project 🚀 | [open](week15-final-project.html){target="_blank" .slide-btn} |  |
+| Oral exams & goodbye | [open](week16-oral-exams.html){target="_blank" .slide-btn} |  |
+
+:::
+<!-- SCHEDULE END -->
