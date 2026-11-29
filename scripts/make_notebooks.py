@@ -22,6 +22,8 @@ HW_DIR = ROOT / "homework"
 NB_DIR = ROOT / "notebooks"
 SITE = "https://squatandrope.github.io/KSE-slides-2026"
 R_WEEKS = {11, 12, 13}
+# Colab opens notebooks straight from the public repo on GitHub (main branch)
+COLAB = "https://colab.research.google.com/github/squatAndRope/KSE-slides-2026/blob/main"
 
 KERNELS = {
     "python": ({"name": "python3", "display_name": "Python 3", "language": "python"},
@@ -100,15 +102,17 @@ def main():
         title = deck_title(path)
         hw = HW_DIR / f"{deck}.md"
         slides_btn = f'[open]({deck}.html){{target="_blank" .slide-btn}}'
-        hw_btn = ""
+        hw_btn = colab_btn = ""
         if hw.exists():
             nb = write_notebook(deck, week, title, parse_homework(hw.read_text(encoding="utf-8")))
             hw_btn = f'[.ipynb](notebooks/{nb.name}){{download="" .slide-btn .nb-btn}}'
+            colab_btn = (f'[Colab]({COLAB}/notebooks/{nb.name})'
+                         '{target="_blank" .slide-btn .colab-btn}')
             print(f"{deck}: {nb.name}")
-        rows.append(f"| {title} | {slides_btn} | {hw_btn} |")
+        rows.append(f"| {title} | {slides_btn} | {hw_btn} | {colab_btn} |")
 
-    table = "\n".join(["::: {.schedule}", "", "| Class | Slides | Homework |",
-                       "|---|:-:|:-:|", *rows, "", ":::"])
+    table = "\n".join(["::: {.schedule}", "", "| Class | Slides | Homework | Colab |",
+                       "|---|:-:|:-:|:-:|", *rows, "", ":::"])
     index = ROOT / "index.qmd"
     text = index.read_text(encoding="utf-8")
     text = re.sub(r"(<!-- SCHEDULE START -->\n).*?(<!-- SCHEDULE END -->)",
