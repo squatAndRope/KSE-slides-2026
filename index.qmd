@@ -7,3 +7,16 @@ listing:
   sort: "filename"
   fields: [title, subtitle]
 ---
+
+```{=html}
+<script>
+// Open slide decks from the listing in a new tab
+document.addEventListener("click", function (e) {
+  const link = e.target.closest(".quarto-listing a[href$='.html']");
+  if (link) {
+    link.target = "_blank";
+    link.rel = "noopener";
+  }
+}, true);
+</script>
+```
