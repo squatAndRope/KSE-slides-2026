@@ -43,13 +43,17 @@ nrow(seqs)
 
 . . .
 
+::: {style="font-size: 70%;"}
 | R 🇷 | pandas 🐼 | Bash 🐚 |
 |---|---|---|
-| `read.csv("data/samples.csv")` | `pd.read_csv("data/samples.csv")` | `cat data/samples.csv` |
-| `head(seqs)` | `df.head()` | `head data/samples.csv` |
+| `read.csv(f)` | `pd.read_csv(f)` | `cat f` |
+| `head(seqs)` | `df.head()` | `head f` |
 | `str(seqs)` | `df.info()` / `df.dtypes` | – |
 | `summary(seqs)` | `df.describe()` | – |
-| `nrow(seqs)` | `len(df)` | `wc -l` (minus the header!) |
+| `nrow(seqs)` | `len(df)` | `wc -l f` (minus the header!) |
+
+`f` = `"data/samples.csv"`
+:::
 
 **pandas saved it with `to_csv()`. R reads it.** 🐍🤝🇷
 
