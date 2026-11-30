@@ -238,12 +238,8 @@ Klaudia Brzezińska
 <span id="cb2-5"><a></a><span class="fu">summary</span>(seqs)    <span class="co"># min, max, mean per column 📊</span></span>
 <span id="cb2-6"><a></a><span class="fu">nrow</span>(seqs)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
+<div style="font-size: 70%;">
 <table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>R 🇷</th>
@@ -253,14 +249,14 @@ Klaudia Brzezińska
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>read.csv("data/samples.csv")</code></td>
-<td><code>pd.read_csv("data/samples.csv")</code></td>
-<td><code>cat data/samples.csv</code></td>
+<td><code>read.csv(f)</code></td>
+<td><code>pd.read_csv(f)</code></td>
+<td><code>cat f</code></td>
 </tr>
 <tr class="even">
 <td><code>head(seqs)</code></td>
 <td><code>df.head()</code></td>
-<td><code>head data/samples.csv</code></td>
+<td><code>head f</code></td>
 </tr>
 <tr class="odd">
 <td><code>str(seqs)</code></td>
@@ -275,10 +271,12 @@ Klaudia Brzezińska
 <tr class="odd">
 <td><code>nrow(seqs)</code></td>
 <td><code>len(df)</code></td>
-<td><code>wc -l</code> (minus the header!)</td>
+<td><code>wc -l f</code> (minus the header!)</td>
 </tr>
 </tbody>
 </table>
+<p><code>f</code> = <code>"data/samples.csv"</code></p>
+</div>
 <p><strong>pandas saved it with <code>to_csv()</code>. R reads it.</strong> 🐍🤝🇷</p>
 <aside class="notes">
 <p>10–25 min. Any CSV saved by pandas with to_csv() reads straight into R — the pipeline spans two languages. Use samples.csv from week 9 (columns: sample, organism, gc_content, length).</p>
