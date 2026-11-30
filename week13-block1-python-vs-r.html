@@ -535,6 +535,118 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
+<section id="r-quirks-assignment-true-na" class="slide level2 smaller">
+<h2>R quirks 🪤 assignment, TRUE, NA</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Three arrows</strong> ➡️</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>x <span class="ot">&lt;-</span> <span class="dv">5</span>        <span class="co"># the convention ✅</span></span>
+<span id="cb9-2"><a></a>x <span class="ot">=</span> <span class="dv">5</span>         <span class="co"># works too</span></span>
+<span id="cb9-3"><a></a><span class="dv">5</span> <span class="ot">-&gt;</span> x        <span class="co"># works, please don't</span></span>
+<span id="cb9-4"><a></a><span class="fu">mean</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))   <span class="co"># here = is an ARGUMENT</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong><code>T</code> and <code>F</code> are just variables</strong> 😱</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>T <span class="ot">&lt;-</span> <span class="dv">0</span>        <span class="co"># nothing stops you...</span></span>
+<span id="cb10-2"><a></a><span class="cn">TRUE</span>          <span class="co"># can't be overwritten ✅</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div><div class="column" style="width:50%;">
+<p><strong>Missing ≠ missing</strong> 🕳️</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="cn">NA</span> <span class="sc">==</span> <span class="cn">NA</span>                  <span class="co"># NA  (not TRUE!)</span></span>
+<span id="cb11-2"><a></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>))            <span class="co"># NA</span></span>
+<span id="cb11-3"><a></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)  <span class="co"># 1</span></span>
+<span id="cb11-4"><a></a><span class="fu">is.na</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>))           <span class="co"># FALSE TRUE ✅</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>R</th>
+<th>means</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NA</code></td>
+<td>value unknown</td>
+<td><code>None</code> / <code>np.nan</code></td>
+</tr>
+<tr class="even">
+<td><code>NULL</code></td>
+<td>nothing at all</td>
+<td><code>None</code></td>
+</tr>
+<tr class="odd">
+<td><code>NaN</code></td>
+<td>not a number (<code>0/0</code>)</td>
+<td><code>float("nan")</code></td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<aside class="notes">
+<p>~3 min. Rule of thumb for them: always &lt;-, always TRUE/FALSE, always is.na(). NA == NA is NA because “unknown equals unknown?” is itself unknown.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="r-quirks-factors-and-brackets" class="slide level2 smaller">
+<h2>R quirks 🪤 factors and brackets</h2>
+<p><strong>Factors: labels on top of numbers</strong> 🏷️</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>f <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"10"</span>, <span class="st">"20"</span>))</span>
+<span id="cb12-2"><a></a><span class="fu">as.numeric</span>(f)                <span class="co"># 1 2   😱 level numbers, not values!</span></span>
+<span id="cb12-3"><a></a><span class="fu">as.numeric</span>(<span class="fu">as.character</span>(f))  <span class="co"># 10 20 ✅</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>One column = no longer a table</strong> 📉</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="fu">class</span>(seqs[, <span class="st">"gc_content"</span>])                <span class="co"># "numeric"</span></span>
+<span id="cb13-2"><a></a><span class="fu">class</span>(seqs[, <span class="st">"gc_content"</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>])  <span class="co"># "data.frame" ✅</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong><code>[</code>, <code>[[</code> and <code>$</code> are different</strong> 🧰 (Python: <code>d["gene"]</code> is always the content, a wrong key is a <code>KeyError</code>)</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a>l <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">gene =</span> <span class="st">"TP53"</span>, <span class="at">tpm =</span> <span class="fl">12.4</span>)</span>
+<span id="cb14-2"><a></a>l[<span class="dv">1</span>]       <span class="co"># a list with one element</span></span>
+<span id="cb14-3"><a></a>l[[<span class="dv">1</span>]]     <span class="co"># "TP53"  ← the content</span></span>
+<span id="cb14-4"><a></a>l<span class="sc">$</span>ge       <span class="co"># "TP53"  😱 partial name match!</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<aside class="notes">
+<p>~3 min. The factor trap shows up when a numeric column was read as text (old read.csv used stringsAsFactors = TRUE by default before R 4.0 — they’ll meet it in old code). Partial matching with $: safer to use l[[“gene”]], which never guesses.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="r-quirks-silent-surprises" class="slide level2 smaller">
+<h2>R quirks 🪤 silent surprises</h2>
+<ul>
+<li><strong>Package order matters</strong> 📦: <code>library(dplyr)</code> hides <code>stats::filter</code>. Write <code>dplyr::filter()</code> to be explicit. Python never hides names silently: you write <code>pd.read_csv</code>, <code>np.mean</code>.</li>
+<li><strong>Recycling</strong> ♻️: <code>c(1, 2, 3, 4) + c(10, 20)</code> → <code>11 22 13 24</code>, no error (a warning only if the lengths don’t divide)</li>
+<li><strong><code>c()</code> converts quietly</strong> 🔀: <code>c(1, "A", TRUE)</code> → <code>"1" "A" "TRUE"</code>, everything is text</li>
+<li><strong>Inconsistent names</strong> 🔤: <code>read.csv</code>, <code>readRDS</code>, <code>is.na</code>, <code>nchar</code>, plus three object systems (S3, S4, R6)</li>
+</ul>
+<div class="fragment">
+<p><strong>In R’s defence</strong> 💛 it grew from S (1970s), built for interactive analysis, not big programs. The tidyverse smooths out most of this. And Python has traps too, just elsewhere: <code>def f(x=[])</code> shares one list between calls 🐍🪤</p>
+<aside class="notes">
+<p>~3 min. If time is short, skip this slide: the first two cover the traps they will actually hit. Recycling and c() conversion were already in week 11 — just a reminder.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
 <section id="where-each-one-shines" class="slide level2 smaller">
 <h2>Where each one shines ✨</h2>
 <table class="caption-top">

@@ -2093,6 +2093,27 @@
     "text": "Translation cheat sheet: collections, files, errors 🧰\n\n\n\n\n\n\n\n\nWhat\nPython 🐍\nR 🇷\n\n\n\n\nlist of numbers\n[1, 2, 3]\nc(1, 2, 3)\n\n\ndictionary\n{\"ATG\": \"Met\"} → d[\"ATG\"]\nlist(ATG = \"Met\") → l[[\"ATG\"]]\n\n\ncount each item\ndict loop / Counter()\ntable(bases) (Bash: sort | uniq -c)\n\n\nread lines\nopen(f).readlines()\nreadLines(f)\n\n\nwrite lines\nf.write(...)\nwriteLines(lines, f)\n\n\nfile exists?\nos.path.exists(f)\nfile.exists(f)\n\n\n\n\n\n\n\n\n\n\n\nPython error 🐍\nR message 🇷\n\n\n\n\nNameError\nobject 'x' not found\n\n\nModuleNotFoundError\nthere is no package called 'dplyr' → install.packages()\n\n\nforgot import\ncould not find function \"filter\" → library()\n\n\nFileNotFoundError\ncannot open file ... → check getwd() (Bash: pwd)\n\n\nIndexError\nno error! x[10] just gives NA 🤫\n\n\n\n\n~5 min. The IndexError row is a silent bug (week 7): R prefers NA to crashing. print() debugging works exactly the same in R."
   },
   {
+    "objectID": "week13-block1-python-vs-r.html#r-quirks-assignment-true-na",
+    "href": "week13-block1-python-vs-r.html#r-quirks-assignment-true-na",
+    "title": "Week 13 · Block 1 — Python vs R",
+    "section": "R quirks 🪤 assignment, TRUE, NA",
+    "text": "R quirks 🪤 assignment, TRUE, NA\n\n\nThree arrows ➡️\nx &lt;- 5        # the convention ✅\nx = 5         # works too\n5 -&gt; x        # works, please don't\nmean(x = c(1, 2))   # here = is an ARGUMENT\nT and F are just variables 😱\nT &lt;- 0        # nothing stops you...\nTRUE          # can't be overwritten ✅\n\nMissing ≠ missing 🕳️\nNA == NA                  # NA  (not TRUE!)\nmean(c(1, NA))            # NA\nmean(c(1, NA), na.rm = TRUE)  # 1\nis.na(c(1, NA))           # FALSE TRUE ✅\n\n\n\nR\nmeans\nPython\n\n\n\n\nNA\nvalue unknown\nNone / np.nan\n\n\nNULL\nnothing at all\nNone\n\n\nNaN\nnot a number (0/0)\nfloat(\"nan\")\n\n\n\n\n\n~3 min. Rule of thumb for them: always &lt;-, always TRUE/FALSE, always is.na(). NA == NA is NA because “unknown equals unknown?” is itself unknown."
+  },
+  {
+    "objectID": "week13-block1-python-vs-r.html#r-quirks-factors-and-brackets",
+    "href": "week13-block1-python-vs-r.html#r-quirks-factors-and-brackets",
+    "title": "Week 13 · Block 1 — Python vs R",
+    "section": "R quirks 🪤 factors and brackets",
+    "text": "R quirks 🪤 factors and brackets\nFactors: labels on top of numbers 🏷️\nf &lt;- factor(c(\"10\", \"20\"))\nas.numeric(f)                # 1 2   😱 level numbers, not values!\nas.numeric(as.character(f))  # 10 20 ✅\nOne column = no longer a table 📉\nclass(seqs[, \"gc_content\"])                # \"numeric\"\nclass(seqs[, \"gc_content\", drop = FALSE])  # \"data.frame\" ✅\n[, [[ and $ are different 🧰 (Python: d[\"gene\"] is always the content, a wrong key is a KeyError)\nl &lt;- list(gene = \"TP53\", tpm = 12.4)\nl[1]       # a list with one element\nl[[1]]     # \"TP53\"  ← the content\nl$ge       # \"TP53\"  😱 partial name match!\n\n~3 min. The factor trap shows up when a numeric column was read as text (old read.csv used stringsAsFactors = TRUE by default before R 4.0 — they’ll meet it in old code). Partial matching with $: safer to use l[[“gene”]], which never guesses."
+  },
+  {
+    "objectID": "week13-block1-python-vs-r.html#r-quirks-silent-surprises",
+    "href": "week13-block1-python-vs-r.html#r-quirks-silent-surprises",
+    "title": "Week 13 · Block 1 — Python vs R",
+    "section": "R quirks 🪤 silent surprises",
+    "text": "R quirks 🪤 silent surprises\n\nPackage order matters 📦: library(dplyr) hides stats::filter. Write dplyr::filter() to be explicit. Python never hides names silently: you write pd.read_csv, np.mean.\nRecycling ♻️: c(1, 2, 3, 4) + c(10, 20) → 11 22 13 24, no error (a warning only if the lengths don’t divide)\nc() converts quietly 🔀: c(1, \"A\", TRUE) → \"1\" \"A\" \"TRUE\", everything is text\nInconsistent names 🔤: read.csv, readRDS, is.na, nchar, plus three object systems (S3, S4, R6)\n\n\nIn R’s defence 💛 it grew from S (1970s), built for interactive analysis, not big programs. The tidyverse smooths out most of this. And Python has traps too, just elsewhere: def f(x=[]) shares one list between calls 🐍🪤\n\n~3 min. If time is short, skip this slide: the first two cover the traps they will actually hit. Recycling and c() conversion were already in week 11 — just a reminder."
+  },
+  {
     "objectID": "week13-block1-python-vs-r.html#where-each-one-shines",
     "href": "week13-block1-python-vs-r.html#where-each-one-shines",
     "title": "Week 13 · Block 1 — Python vs R",
