@@ -211,6 +211,100 @@ Vectorised alternative they'll like: ifelse(gc > 0.6, "high", "low") works on a 
 print() debugging works exactly the same in R.
 :::
 
+## R quirks 🪤 assignment, TRUE, NA {.smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+**Three arrows** ➡️
+
+```r
+x <- 5        # the convention ✅
+x = 5         # works too
+5 -> x        # works, please don't
+mean(x = c(1, 2))   # here = is an ARGUMENT
+```
+
+**`T` and `F` are just variables** 😱
+
+```r
+T <- 0        # nothing stops you...
+TRUE          # can't be overwritten ✅
+```
+:::
+::: {.column width="50%"}
+**Missing ≠ missing** 🕳️
+
+```r
+NA == NA                  # NA  (not TRUE!)
+mean(c(1, NA))            # NA
+mean(c(1, NA), na.rm = TRUE)  # 1
+is.na(c(1, NA))           # FALSE TRUE ✅
+```
+
+| R | means | Python |
+|---|---|---|
+| `NA` | value unknown | `None` / `np.nan` |
+| `NULL` | nothing at all | `None` |
+| `NaN` | not a number (`0/0`) | `float("nan")` |
+:::
+::::
+
+::: notes
+~3 min. Rule of thumb for them: always <-, always TRUE/FALSE, always is.na().
+NA == NA is NA because "unknown equals unknown?" is itself unknown.
+:::
+
+## R quirks 🪤 factors and brackets {.smaller}
+
+**Factors: labels on top of numbers** 🏷️
+
+```r
+f <- factor(c("10", "20"))
+as.numeric(f)                # 1 2   😱 level numbers, not values!
+as.numeric(as.character(f))  # 10 20 ✅
+```
+
+**One column = no longer a table** 📉
+
+```r
+class(seqs[, "gc_content"])                # "numeric"
+class(seqs[, "gc_content", drop = FALSE])  # "data.frame" ✅
+```
+
+**`[`, `[[` and `$` are different** 🧰 (Python: `d["gene"]` is always the content, a wrong key is a `KeyError`)
+
+```r
+l <- list(gene = "TP53", tpm = 12.4)
+l[1]       # a list with one element
+l[[1]]     # "TP53"  ← the content
+l$ge       # "TP53"  😱 partial name match!
+```
+
+::: notes
+~3 min. The factor trap shows up when a numeric column was read as text (old read.csv
+used stringsAsFactors = TRUE by default before R 4.0 — they'll meet it in old code).
+Partial matching with $: safer to use l[["gene"]], which never guesses.
+:::
+
+## R quirks 🪤 silent surprises {.smaller}
+
+- **Package order matters** 📦: `library(dplyr)` hides `stats::filter`. Write `dplyr::filter()` to be explicit.
+  Python never hides names silently: you write `pd.read_csv`, `np.mean`.
+- **Recycling** ♻️: `c(1, 2, 3, 4) + c(10, 20)` → `11 22 13 24`, no error (a warning only if the lengths don't divide)
+- **`c()` converts quietly** 🔀: `c(1, "A", TRUE)` → `"1" "A" "TRUE"`, everything is text
+- **Inconsistent names** 🔤: `read.csv`, `readRDS`, `is.na`, `nchar`, plus three object systems (S3, S4, R6)
+
+. . .
+
+**In R's defence** 💛 it grew from S (1970s), built for interactive analysis, not big programs.
+The tidyverse smooths out most of this.
+And Python has traps too, just elsewhere: `def f(x=[])` shares one list between calls 🐍🪤
+
+::: notes
+~3 min. If time is short, skip this slide: the first two cover the traps they will actually hit.
+Recycling and c() conversion were already in week 11 — just a reminder.
+:::
+
 ## Where each one shines ✨ {.smaller}
 
 | Task | Better fit |
