@@ -21,12 +21,45 @@ format:
 
 Today:
 
+- what we learned from the pair project 🤝
 - how the exam will look 🎓
 - last checks on your project ✅
 - work time, I am here 🛟
 
 ::: notes
 0–5 min. Calm, practical tone. Exam anxiety peaks now.
+:::
+
+## Pair project: what we learned 🤝 {.smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+**What went well** ✅
+
+- `main` protected in every repo 🔒
+- Every change went through a pull request
+- Real merge conflicts resolved, no `<<<<<<<` left in the code 🧹
+- Some reviews turned into real code changes 👀
+:::
+::: {.column width="50%"}
+**What to improve** 🔧
+
+- **Never merge your own PR**: the reviewer presses Merge 🤝
+- **One function = one branch**, not one branch per person 🌿
+- **One concrete sentence** in every review, not just "great job" 💬
+- **Fix conflicts in your own branch** yourself 🧩
+- `.gitignore` with `__pycache__/` 🙈
+:::
+::::
+
+. . .
+
+💡 Same rules in your next team project, at work or in a lab: this is how real teams use Git.
+
+::: notes
+~5 min. General feedback only; individual feedback goes to each team privately.
+No team names here. Grades and per-team notes are in the private file
+programming-basics/solutions/grading/pair-project-grades.md (not in any public repo).
 :::
 
 ## How the 15 minutes will go 💬 {.smaller}
