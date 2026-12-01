@@ -46,7 +46,14 @@
     "href": "week13-block2-final-stretch.html#almost-there",
     "title": "Week 13 · Block 2 — Final stretch",
     "section": "Almost there 📅",
-    "text": "Almost there 📅\n\n\n\n🗣️ Your oral exam\n📬 Your deadline\n\n\n\n\nMon 14 December 🏃\nFri 11 December\n\n\nFri 18 December 🐢\nMon 14 December\n\n\n\nToday:\n\nhow the exam will look 🎓\nlast checks on your project ✅\nwork time, I am here 🛟\n\n\n0–5 min. Calm, practical tone. Exam anxiety peaks now."
+    "text": "Almost there 📅\n\n\n\n🗣️ Your oral exam\n📬 Your deadline\n\n\n\n\nMon 14 December 🏃\nFri 11 December\n\n\nFri 18 December 🐢\nMon 14 December\n\n\n\nToday:\n\nwhat we learned from the pair project 🤝\nhow the exam will look 🎓\nlast checks on your project ✅\nwork time, I am here 🛟\n\n\n0–5 min. Calm, practical tone. Exam anxiety peaks now."
+  },
+  {
+    "objectID": "week13-block2-final-stretch.html#pair-project-what-we-learned",
+    "href": "week13-block2-final-stretch.html#pair-project-what-we-learned",
+    "title": "Week 13 · Block 2 — Final stretch",
+    "section": "Pair project: what we learned 🤝",
+    "text": "Pair project: what we learned 🤝\n\n\nWhat went well ✅\n\nmain protected in every repo 🔒\nEvery change went through a pull request\nReal merge conflicts resolved, no &lt;&lt;&lt;&lt;&lt;&lt;&lt; left in the code 🧹\nSome reviews turned into real code changes 👀\n\n\nWhat to improve 🔧\n\nNever merge your own PR: the reviewer presses Merge 🤝\nOne function = one branch, not one branch per person 🌿\nOne concrete sentence in every review, not just “great job” 💬\nFix conflicts in your own branch yourself 🧩\n.gitignore with __pycache__/ 🙈\n\n\n\n💡 Same rules in your next team project, at work or in a lab: this is how real teams use Git.\n\n~5 min. General feedback only; individual feedback goes to each team privately. No team names here. Grades and per-team notes are in the private file programming-basics/solutions/grading/pair-project-grades.md (not in any public repo)."
   },
   {
     "objectID": "week13-block2-final-stretch.html#how-the-15-minutes-will-go",
