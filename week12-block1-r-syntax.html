@@ -616,15 +616,18 @@ Klaudia Brzezińska
 <span id="cb10-2"><a></a><span class="cf">if</span> (gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>) <span class="fu">print</span>(<span class="st">"rich"</span>)</span>
 <span id="cb10-3"><a></a><span class="co"># Error: the condition has length &gt; 1  💥</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
-<p>For a whole vector: <strong><code>ifelse()</code></strong>, no loop needed ⚡</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="fu">ifelse</span>(gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>, <span class="st">"GC-rich"</span>, <span class="st">"other"</span>)   <span class="co"># "GC-rich" "other" "other"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>A vector gives <strong>many</strong> TRUE/FALSE. What do you want to know?</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="fu">ifelse</span>(gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>, <span class="st">"GC-rich"</span>, <span class="st">"other"</span>)   <span class="co"># an answer for EACH:  "GC-rich" "other" "other"</span></span>
+<span id="cb11-2"><a></a><span class="cf">if</span> (<span class="fu">any</span>(gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>)) <span class="fu">print</span>(<span class="st">"some rich"</span>)  <span class="co"># is ANY of them TRUE?   → "some rich"</span></span>
+<span id="cb11-3"><a></a><span class="cf">if</span> (<span class="fu">all</span>(gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>)) <span class="fu">print</span>(<span class="st">"all rich"</span>)   <span class="co"># are ALL of them TRUE?  → (nothing)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Same as pandas: <code>if df["gc"] &gt; 0.6:</code> fails, use <code>.any()</code> / <code>.all()</code> 🐼</p>
 </div>
 <div class="fragment">
-<p>Many options? <strong><code>switch()</code></strong>, like Python’s <code>match</code>:</p>
+<p>Many options for <strong>one</strong> value? <strong><code>switch()</code></strong>, like a dictionary lookup <code>d.get(codon, "other")</code>:</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>codon <span class="ot">&lt;-</span> <span class="st">"TAA"</span></span>
 <span id="cb12-2"><a></a><span class="cf">switch</span>(codon, <span class="st">"ATG"</span> <span class="ot">=</span> <span class="st">"start"</span>, <span class="st">"TAA"</span> <span class="ot">=</span> , <span class="st">"TAG"</span> <span class="ot">=</span> , <span class="st">"TGA"</span> <span class="ot">=</span> <span class="st">"stop"</span>, <span class="st">"other"</span>)   <span class="co"># "stop"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <aside class="notes">
-<p>40–43 min. ifelse is the R way and works on data frame columns too: seqs<span class="math inline">\(class &lt;- ifelse(seqs\)</span>gc_content &gt; 45, “high”, “low”). switch: an empty “TAA” = falls through to the next value. Nice to know, not essential.</p>
+<p>40–43 min. Before R 4.2 (2022) if() with a vector only WARNED and silently used the first element — a classic hidden bug. Since R 4.2 it’s an error. Older tutorials may still show the warning. ifelse works on data frame columns too: seqs<span class="math inline">\(class &lt;- ifelse(seqs\)</span>gc_content &gt; 45, “high”, “low”). switch: R looks for the argument named like the value; the last unnamed one is the default. An empty “TAA” = falls through to the next value (“stop”). Nice to know, not essential: same as if / else if / else.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
