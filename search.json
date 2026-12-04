@@ -165,63 +165,112 @@
     "href": "week11-block2-r-plots.html#warm-up",
     "title": "Week 11 · Block 2 — Data & plots in R",
     "section": "Warm-up 🔥",
-    "text": "Warm-up 🔥\n⏱️ 10 min\ngc &lt;- c(0.55, 0.41, 0.62, 0.38, 0.71)\n\nPrint the mean\nPrint only values above 0.5\nHow many are above 0.5? (hint: sum(gc &gt; 0.5)) 🤔\n\n\n0–10 min. Point 3 is a lovely R trick: TRUE counts as 1."
+    "text": "Warm-up 🔥\n⏱️ 10 min\ngc &lt;- c(0.55, 0.41, 0.62, 0.38, 0.71)\n\nPrint the mean\nPrint only values above 0.5\nHow many are above 0.5? (hint: sum(gc &gt; 0.5)) 🤔\n\n\n0–8 min. Point 3 is a lovely R trick: TRUE counts as 1."
+  },
+  {
+    "objectID": "week11-block2-r-plots.html#where-is-my-file",
+    "href": "week11-block2-r-plots.html#where-is-my-file",
+    "title": "Week 11 · Block 2 — Data & plots in R",
+    "section": "Where is my file? 📂",
+    "text": "Where is my file? 📂\nseqs &lt;- read.csv(\"data/samples.csv\")\n# Error: cannot open file 'data/samples.csv': No such file or directory 😱\n\n\"data/samples.csv\" is a relative path: R looks for it from its working directory, not from where your script is.\n\n\ngetwd()        # where am I?      (Bash: pwd)\nlist.files()   # what's here?     (Bash: ls)\n\nFix it once and for all ✅\n\nFile → New Project → Existing Directory → your project folder\nor: Session → Set Working Directory → To Source File Location\n\n\nThe Files pane in RStudio does not change the working directory 🙈\n\n8–12 min. The #1 R error in class. An RStudio Project = “cd into the project” every time you open it. Don’t teach setwd(“C:/Users/…”) inside scripts: it breaks on every other computer."
   },
   {
     "objectID": "week11-block2-r-plots.html#reading-real-data",
     "href": "week11-block2-r-plots.html#reading-real-data",
     "title": "Week 11 · Block 2 — Data & plots in R",
     "section": "Reading real data 📄",
-    "text": "Reading real data 📄\nRemember data/samples.csv? Let’s read it in R.\nseqs &lt;- read.csv(\"data/samples.csv\")\n\nhead(seqs)\nstr(seqs)        # structure: columns and their types 🔍\nsummary(seqs)    # min, max, mean per column 📊\nnrow(seqs)\n\n\n\n\n\nR 🇷\npandas 🐼\nBash 🐚\n\n\n\n\nread.csv(f)\npd.read_csv(f)\ncat f\n\n\nhead(seqs)\ndf.head()\nhead f\n\n\nstr(seqs)\ndf.info() / df.dtypes\n–\n\n\nsummary(seqs)\ndf.describe()\n–\n\n\nnrow(seqs)\nlen(df)\nwc -l f (minus the header!)\n\n\n\nf = \"data/samples.csv\"\n\npandas saved it with to_csv(). R reads it. 🐍🤝🇷\n\n10–25 min. Any CSV saved by pandas with to_csv() reads straight into R — the pipeline spans two languages. Use samples.csv from week 9 (columns: sample, organism, gc_content, length)."
+    "text": "Reading real data 📄\nThe 12-sample file from the pandas class (week 9):\nseqs &lt;- read.csv(\"data/samples.csv\")\nseqs                     # print the whole table (fine for 12 rows, not for 12 000!)\nView(seqs)               # RStudio: a spreadsheet view in a new tab 👀\n\nA CSV saved by pandas with to_csv() reads straight into R, and back 🐍🤝🇷\n\n12–14 min. View() is the RStudio super-power: clicking the table icon in the Environment pane does the same."
   },
   {
-    "objectID": "week11-block2-r-plots.html#missing-values-saving-a-table",
-    "href": "week11-block2-r-plots.html#missing-values-saving-a-table",
+    "objectID": "week11-block2-r-plots.html#first-look-at-your-data",
+    "href": "week11-block2-r-plots.html#first-look-at-your-data",
     "title": "Week 11 · Block 2 — Data & plots in R",
-    "section": "Missing values & saving a table 🕳️💾",
-    "text": "Missing values & saving a table 🕳️💾\nReal data has holes. In R a hole is NA (pandas: NaN)\ngc &lt;- c(0.55, NA, 0.62)\nmean(gc)                 # NA 😱 one hole spoils everything\nmean(gc, na.rm = TRUE)   # 0.585 ✅ skip the holes\nsum(is.na(gc))           # how many holes? 1\n\n\n\n\n\n\n\n\nR 🇷\npandas 🐼\n\n\n\n\nmean(x, na.rm = TRUE)\ndf[\"x\"].mean() (skips NaN by default)\n\n\nis.na(x)\ndf[\"x\"].isna()\n\n\nwrite.csv(seqs, \"results/out.csv\", row.names = FALSE)\ndf.to_csv(\"results/out.csv\", index=False)\n\n\n\nrow.names = FALSE = index=False: no extra numbered column 🙅\n\n~5 min. The opposite default from pandas: R refuses to guess, pandas silently skips. A CSV written by R reads straight into pandas, and the other way round."
+    "section": "First look at your data 👀",
+    "text": "First look at your data 👀\nSame checklist as in pandas, before any analysis:\nhead(seqs)       # first 6 rows      (tail() = last 6)\ndim(seqs)        # 12 4  → rows, columns\nnrow(seqs)       # 12\nncol(seqs)       # 4\nnames(seqs)      # \"sample\" \"organism\" \"gc_content\" \"length\"\nstr(seqs)        # structure: every column, its type, first values 🔍\nsummary(seqs)    # min, quartiles, mean, max per column 📊\n\n\n\n\n\nI want…\nR 🇷\npandas 🐼\n\n\n\n\nfirst rows\nhead(seqs)\ndf.head()\n\n\nsize\ndim(seqs)\ndf.shape\n\n\ncolumn names\nnames(seqs)\ndf.columns\n\n\ntypes\nstr(seqs)\ndf.dtypes / df.info()\n\n\nstatistics\nsummary(seqs)\ndf.describe()\n\n\n\n\n\n14–20 min. In R everything is a function with (): dim(seqs), not seqs.dim — no attribute vs method confusion like df.shape. Hint: the Environment pane already says “12 obs. of 4 variables” = dim()."
+  },
+  {
+    "objectID": "week11-block2-r-plots.html#reading-str",
+    "href": "week11-block2-r-plots.html#reading-str",
+    "title": "Week 11 · Block 2 — Data & plots in R",
+    "section": "Reading str() 🔍",
+    "text": "Reading str() 🔍\nstr(seqs)\n'data.frame':   12 obs. of  4 variables:\n $ sample    : chr  \"s01\" \"s02\" \"s03\" \"s04\" ...\n $ organism  : chr  \"Homo sapiens\" \"Homo sapiens\" \"Homo sapiens\" \"Homo sapiens\" ...\n $ gc_content: num  41.2 39.8 43.5 40.1 42 44.3 41.7 50.8 51.2 52.4 ...\n $ length    : int  1200 980 1530 1100 1340 870 1020 2100 1850 1960 ...\n\n\n\n\nR 🇷\nclass()\npandas 🐼\nPython 🐍\n\n\n\n\nint\n\"integer\"\nint64\nint\n\n\nnum\n\"numeric\"\nfloat64\nfloat\n\n\nchr\n\"character\"\nstr / object\nstr\n\n\nlogi\n\"logical\"\nbool\nbool\n\n\n\nOne type per column, just like pandas 📏 · one column: class(seqs$length) → \"integer\"\n\n20–24 min. $ = one column, read it as “seqs, column length”."
+  },
+  {
+    "objectID": "week11-block2-r-plots.html#when-types-go-wrong",
+    "href": "week11-block2-r-plots.html#when-types-go-wrong",
+    "title": "Week 11 · Block 2 — Data & plots in R",
+    "section": "When types go wrong ⚠️",
+    "text": "When types go wrong ⚠️\nR guesses the type when reading, like pandas. One dirty value turns a number column into text:\nlength\n1200\n\"1,200\"     ← comma\nn/a         ← not a number\n→ str() shows length: chr instead of int 🚩\n\nas.numeric(c(\"1200\", \"1,200\", \"n/a\"))\n# 1200 NA NA   + Warning: NAs introduced by coercion\nSame as .astype(float) in pandas, but R doesn’t crash: it puts NA and warns you. Read the warning! 👀\n\n24–26 min. pandas would raise ValueError here; R prefers NA + warning (same “silent” philosophy as x[10] giving NA)."
+  },
+  {
+    "objectID": "week11-block2-r-plots.html#one-column-at-a-time",
+    "href": "week11-block2-r-plots.html#one-column-at-a-time",
+    "title": "Week 11 · Block 2 — Data & plots in R",
+    "section": "One column at a time 📏",
+    "text": "One column at a time 📏\n\n\nNumbers 🔢\nmean(seqs$length)      # 1343.3\nmedian(seqs$length)    # 1270\nrange(seqs$length)     # 760 2100\nsd(seqs$gc_content)    # 4.70\nquantile(seqs$length)  # quartiles\n\nCategories 🏷️\nunique(seqs$organism)  # which?\nlength(unique(seqs$organism))  # 3\ntable(seqs$organism)   # how many each?\n\n\n\n\n\n\nR 🇷\npandas 🐼\n\n\n\n\nmean(seqs$length)\ndf[\"length\"].mean()\n\n\nunique(seqs$organism)\ndf[\"organism\"].unique()\n\n\nlength(unique(seqs$organism))\ndf[\"organism\"].nunique()\n\n\ntable(seqs$organism)\ndf[\"organism\"].value_counts()\n\n\n\n\n\n26–32 min. In R the function comes first, the column goes inside: mean(x), not x.mean(). That’s the main “grammar” difference to say out loud."
+  },
+  {
+    "objectID": "week11-block2-r-plots.html#holes-in-the-data",
+    "href": "week11-block2-r-plots.html#holes-in-the-data",
+    "title": "Week 11 · Block 2 — Data & plots in R",
+    "section": "Holes in the data 🕳️",
+    "text": "Holes in the data 🕳️\nReal data has holes. In R a hole is NA (pandas: NaN)\ngc &lt;- c(0.55, NA, 0.62)\nmean(gc)                 # NA 😱 one hole spoils everything\nmean(gc, na.rm = TRUE)   # 0.585 ✅ skip the holes\n\nFor a whole table:\ncolSums(is.na(seqs))          # how many NA per column?\nseqs[complete.cases(seqs), ]  # only rows without any NA\n\n\n\n\nR 🇷\npandas 🐼\n\n\n\n\nmean(x, na.rm = TRUE)\ndf[\"x\"].mean() (skips NaN by default)\n\n\ncolSums(is.na(seqs))\ndf.isna().sum()\n\n\nseqs[complete.cases(seqs), ]\ndf.dropna()\n\n\n\n\n\n32–36 min. The opposite default from pandas: R refuses to guess, pandas silently skips. colSums(is.na(…)): TRUE counts as 1 again (warm-up trick)."
+  },
+  {
+    "objectID": "week11-block2-r-plots.html#sort-top-n-per-group",
+    "href": "week11-block2-r-plots.html#sort-top-n-per-group",
+    "title": "Week 11 · Block 2 — Data & plots in R",
+    "section": "Sort, top-N, per group 🔀🧺",
+    "text": "Sort, top-N, per group 🔀🧺\nseqs[order(seqs$length), ]                      # shortest first\nseqs[order(seqs$length, decreasing = TRUE), ]   # longest first\nhead(seqs[order(seqs$length, decreasing = TRUE), ], 3)   # top 3 🥇\n\ntapply(seqs$gc_content, seqs$organism, mean)    # mean GC per organism\nEscherichia coli     Homo sapiens     Mus musculus\n          51.075           41.150           42.775\n\n\n\n\n\n\n\n\n\nR 🇷\npandas 🐼\n\n\n\n\nseqs[order(seqs$length), ]\ndf.sort_values(\"length\")\n\n\nhead(..., 3)\n.head(3)\n\n\ntapply(seqs$gc_content, seqs$organism, mean)\ndf.groupby(\"organism\")[\"gc_content\"].mean()\n\n\n\n\nLooks clumsy? It is 😅 Next class dplyr makes this read like pandas.\n\n36–40 min. Same numbers as the groupby in week 9 — ask them to check. order() returns positions, seqs[positions, ] reorders the rows. Don’t go deeper: dplyr’s arrange() is next week."
+  },
+  {
+    "objectID": "week11-block2-r-plots.html#exercise-1-ask-the-table",
+    "href": "week11-block2-r-plots.html#exercise-1-ask-the-table",
+    "title": "Week 11 · Block 2 — Data & plots in R",
+    "section": "Exercise 1: Ask the table 🧐",
+    "text": "Exercise 1: Ask the table 🧐\n⏱️ 12 min · your own screen · react ✅\nSame questions as in the pandas class, now in R. Create scripts/explore_samples.R:\n\nHow many rows and columns? What are the column names? 🔢\nWhich type is each column? Any surprises?\nWhich organisms, and how many samples each? 🦠\nMean, median and range of length 📏\nAny missing values?\nTop 3 samples by GC content 🥇\n\n💡 Bonus: mean length per organism. Compare with your pandas answer from week 9 🐍\n\n40–52 min. Common issues: working directory, forgetting the comma in seqs[rows, ], seqs$Length (case-sensitive → NULL)."
   },
   {
     "objectID": "week11-block2-r-plots.html#your-first-plot",
     "href": "week11-block2-r-plots.html#your-first-plot",
     "title": "Week 11 · Block 2 — Data & plots in R",
     "section": "Your first plot 📈",
-    "text": "Your first plot 📈\nhist(seqs$length,\n     main = \"Sequence length distribution\",\n     xlab = \"Length (bp)\",\n     col  = \"steelblue\")\n\nOne line, and you have a figure 🎉\n\nThe instant plot is R’s best first impression. Show it live."
+    "text": "Your first plot 📈\nhist(seqs$length,\n     main = \"Sequence length distribution\",\n     xlab = \"Length (bp)\",\n     col  = \"steelblue\")\n\nOne line, and you have a figure 🎉\n\n52–55 min. The instant plot is R’s best first impression. Show it live."
   },
   {
     "objectID": "week11-block2-r-plots.html#three-plots-you-will-actually-use",
     "href": "week11-block2-r-plots.html#three-plots-you-will-actually-use",
     "title": "Week 11 · Block 2 — Data & plots in R",
     "section": "Three plots you will actually use",
-    "text": "Three plots you will actually use\nhist(seqs$gc_content)                        # distribution 📊\n\nplot(seqs$length, seqs$gc_content,           # relationship 🔗\n     xlab = \"Length\", ylab = \"GC\",\n     pch = 19, col = \"darkgreen\")\n\nboxplot(gc_content ~ organism, data = seqs)  # compare groups 📦\n\n\n\n\n\n\n\n\nR 🇷\nmatplotlib 🐍\n\n\n\n\nhist(x)\nplt.hist(x)\n\n\nplot(x, y)\nplt.scatter(x, y)\n\n\nboxplot(y ~ group, data = df)\ndf.boxplot(column=\"y\", by=\"group\")\n\n\nmain=, xlab=, ylab=\nplt.title(), plt.xlabel(), plt.ylabel()"
+    "text": "Three plots you will actually use\nhist(seqs$gc_content)                        # distribution 📊\n\nplot(seqs$length, seqs$gc_content,           # relationship 🔗\n     xlab = \"Length\", ylab = \"GC\",\n     pch = 19, col = \"darkgreen\")\n\nboxplot(gc_content ~ organism, data = seqs)  # compare groups 📦\n\n\n\n\n\n\n\n\nR 🇷\nmatplotlib 🐍\n\n\n\n\nhist(x)\nplt.hist(x)\n\n\nplot(x, y)\nplt.scatter(x, y)\n\n\nboxplot(y ~ group, data = df)\ndf.boxplot(column=\"y\", by=\"group\")\n\n\nmain=, xlab=, ylab=\nplt.title(), plt.xlabel(), plt.ylabel()\n\n\n\n\n55–60 min. EDA isn’t only numbers: a histogram shows the shape a summary() hides."
   },
   {
-    "objectID": "week11-block2-r-plots.html#saving-a-figure",
-    "href": "week11-block2-r-plots.html#saving-a-figure",
+    "objectID": "week11-block2-r-plots.html#saving-a-figure-a-table",
+    "href": "week11-block2-r-plots.html#saving-a-figure-a-table",
     "title": "Week 11 · Block 2 — Data & plots in R",
-    "section": "Saving a figure 💾",
-    "text": "Saving a figure 💾\npng(\"results/gc_plot.png\", width = 800, height = 600)\nhist(seqs$gc_content, main = \"GC content\", col = \"steelblue\")\ndev.off()          # ⚠️ don't forget this — it closes the file!\n\nPython version: plt.savefig(\"results/gc_plot.png\"), one line, no closing needed 🐍\nNow your figure is a file you can put in a report or a thesis 📄\n\n25–35 min. dev.off() is the classic forgotten line — the file stays empty without it."
+    "section": "Saving a figure & a table 💾",
+    "text": "Saving a figure & a table 💾\npng(\"results/gc_plot.png\", width = 800, height = 600)\nhist(seqs$gc_content, main = \"GC content\", col = \"steelblue\")\ndev.off()          # ⚠️ don't forget this — it closes the file!\nPython version: plt.savefig(\"results/gc_plot.png\"), one line, no closing needed 🐍\n\necoli &lt;- seqs[seqs$organism == \"Escherichia coli\", ]\nwrite.csv(ecoli, \"results/ecoli.csv\", row.names = FALSE)\nrow.names = FALSE = pandas index=False: no extra numbered column 🙅\n\n60–63 min. dev.off() is the classic forgotten line — the file stays empty without it. A CSV written by R reads straight into pandas, and the other way round."
   },
   {
     "objectID": "week11-block2-r-plots.html#a-word-on-ggplot2",
     "href": "week11-block2-r-plots.html#a-word-on-ggplot2",
     "title": "Week 11 · Block 2 — Data & plots in R",
     "section": "A word on ggplot2 🎨",
-    "text": "A word on ggplot2 🎨\nlibrary(ggplot2)\n\nggplot(seqs, aes(x = length, y = gc_content)) +\n  geom_point() +\n  labs(title = \"GC vs length\")\n\nPrettier, more powerful, and a whole language of its own. Base R plots are enough for today: ggplot2 gets its own block next class 🌱\n\nTeaser only, Week 12 Block 2 is the full ggplot2 block."
+    "text": "A word on ggplot2 🎨\nlibrary(ggplot2)\n\nggplot(seqs, aes(x = length, y = gc_content)) +\n  geom_point() +\n  labs(title = \"GC vs length\")\n\nPrettier, more powerful, and a whole language of its own. Base R plots are enough for today: ggplot2 gets its own block next class 🌱\n\n63–64 min. Teaser only, Week 12 Block 2 is the full ggplot2 block."
   },
   {
-    "objectID": "week11-block2-r-plots.html#exercise-analyse-your-own-data",
-    "href": "week11-block2-r-plots.html#exercise-analyse-your-own-data",
+    "objectID": "week11-block2-r-plots.html#exercise-2-analyse-your-own-data",
+    "href": "week11-block2-r-plots.html#exercise-2-analyse-your-own-data",
     "title": "Week 11 · Block 2 — Data & plots in R",
-    "section": "Exercise: Analyse your own data 🧬",
-    "text": "Exercise: Analyse your own data 🧬\n⏱️ 30 min · breakout rooms · switch after 15 min\nCreate scripts/plot_report.R:\n\nPick a CSV: data/samples.csv or a CSV from your project 🐍\nRead it into R with read.csv()\nPrint summary() and the number of rows\nMake a histogram of lengths 📊\nMake a scatter plot of two numeric columns 🔗\nSave one figure into results/ and commit the script (not the PNG 🙈)\n\n💡 Bonus: recreate one of your project plots in R 🇷\n\n35–75 min. Most common failure: wrong working directory (setwd / RStudio project). Have samples.csv in the chat as plan B."
+    "section": "Exercise 2: Analyse your own data 🧬",
+    "text": "Exercise 2: Analyse your own data 🧬\n⏱️ 12 min · breakout rooms\nCreate scripts/plot_report.R:\n\nPick a CSV: data/samples.csv or a CSV from your project 🐍\nRead it into R with read.csv()\nFirst look: dim(), str(), summary(), missing values 👀\nMake a histogram of lengths 📊\nMake a scatter plot of two numeric columns 🔗\nSave one figure into results/ and commit the script (not the PNG 🙈)\n\n💡 Bonus: recreate one of your project plots in R 🇷\n\n64–76 min. Most common failure: wrong working directory (RStudio project, see the slide). Have samples.csv in the chat as plan B."
   },
   {
     "objectID": "week11-block2-r-plots.html#wrap-up",
     "href": "week11-block2-r-plots.html#wrap-up",
     "title": "Week 11 · Block 2 — Data & plots in R",
     "section": "Wrap-up ✅",
-    "text": "Wrap-up ✅\n\n\n\n\n\n\n\nR 🇷\nPython 🐍\n\n\n\n\nread.csv()\npd.read_csv() 📄\n\n\nsummary() / str()\ndescribe() / info() 🔍\n\n\nhist() plot() boxplot()\nplt.hist() plt.scatter() boxplot() 📊\n\n\npng() … dev.off()\nplt.savefig() 💾\n\n\n\nCommit 💾 your R script.\n\nNext class: dplyr (pandas, the R way) and ggplot2 🎨\n\n75–80 min. Two students share their plot — first figures always get a nice reaction."
+    "text": "Wrap-up ✅\n\n\n\n\n\n\n\n\n\nStep\nR 🇷\npandas 🐼\n\n\n\n\nwhere am I?\ngetwd() · RStudio Project\nos.getcwd()\n\n\nread\nread.csv()\npd.read_csv() 📄\n\n\nfirst look\nhead() dim() names() str() summary()\n.head() .shape .columns .dtypes .describe() 👀\n\n\ncategories\nunique() table()\n.unique() .value_counts() 🏷️\n\n\nholes\ncolSums(is.na()) na.rm = TRUE\n.isna().sum() 🕳️\n\n\nplots\nhist() plot() boxplot()\nplt.hist() plt.scatter() boxplot() 📊\n\n\nsave\npng() … dev.off() · write.csv()\nplt.savefig() · .to_csv() 💾\n\n\n\n\nCommit 💾 your R scripts.\n\nNext class: dplyr (pandas, the R way) and ggplot2 🎨\n\n76–80 min. Two students share their plot — first figures always get a nice reaction."
   },
   {
     "objectID": "week10-block2-venv.html#warm-up",
@@ -1999,7 +2048,7 @@
     "href": "week12-block1-dplyr.html#base-r-works-but",
     "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
     "section": "Base R works, but… 😵",
-    "text": "Base R works, but… 😵\nseqs[seqs$gc_content &gt; 50 & seqs$organism == \"E. coli\", c(\"sample\", \"length\")]\n\nLots of $, [ , ] and repeating seqs 😩\n\n\ndplyr: a package with verbs that read like sentences ✨\nseqs |&gt;\n  filter(gc_content &gt; 50, organism == \"E. coli\") |&gt;\n  select(sample, length)\n\n5–8 min. Read the dplyr version out loud: “take seqs, then filter, then select”."
+    "text": "Base R works, but… 😵\nseqs[seqs$gc_content &gt; 50 & seqs$organism == \"Escherichia coli\", c(\"sample\", \"length\")]\n\nLots of $, [ , ] and repeating seqs 😩\n\n\ndplyr: a package with verbs that read like sentences ✨\nseqs |&gt;\n  filter(gc_content &gt; 50, organism == \"Escherichia coli\") |&gt;\n  select(sample, length)\n\n5–8 min. Read the dplyr version out loud: “take seqs, then filter, then select”."
   },
   {
     "objectID": "week12-block1-dplyr.html#install-once-load-every-time",
@@ -2034,7 +2083,7 @@
     "href": "week12-block1-dplyr.html#filter-select",
     "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
     "section": "filter & select 🎯",
-    "text": "filter & select 🎯\nseqs |&gt; filter(gc_content &gt; 50)                         # rows\nseqs |&gt; filter(organism == \"E. coli\", length &gt; 1000)    # comma = AND\nseqs |&gt; filter(organism %in% c(\"E. coli\", \"B. subtilis\"))\n\nseqs |&gt; select(sample, gc_content)                      # columns\nseqs |&gt; select(-length)                                 # all except length\n\nNo quotes around column names, no seqs$ 🙌\n\n20–25 min. %in% is the R version of Python’s “in”."
+    "text": "filter & select 🎯\nseqs |&gt; filter(gc_content &gt; 50)                         # rows\nseqs |&gt; filter(organism == \"Escherichia coli\", length &gt; 1000)    # comma = AND\nseqs |&gt; filter(organism %in% c(\"Escherichia coli\", \"Mus musculus\"))\n\nseqs |&gt; select(sample, gc_content)                      # columns\nseqs |&gt; select(-length)                                 # all except length\n\nNo quotes around column names, no seqs$ 🙌\n\n20–25 min. %in% is the R version of Python’s “in”."
   },
   {
     "objectID": "week12-block1-dplyr.html#arrange-mutate",
@@ -2049,6 +2098,13 @@
     "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
     "section": "group_by + summarise 👥",
     "text": "group_by + summarise 👥\nThe most useful pair in data analysis:\nseqs |&gt;\n  group_by(organism) |&gt;\n  summarise(n_samples   = n(),\n            mean_gc     = mean(gc_content),\n            max_length  = max(length))\n\nJust counting? There’s a shortcut:\nseqs |&gt; count(organism, sort = TRUE)\n\n30–35 min. Compare live with pandas: df.groupby(“organism”)[“gc_content”].mean(). n() = number of rows in the group."
+  },
+  {
+    "objectID": "week12-block1-dplyr.html#first-look-the-dplyr-way",
+    "href": "week12-block1-dplyr.html#first-look-the-dplyr-way",
+    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
+    "section": "First look, the dplyr way 👀",
+    "text": "First look, the dplyr way 👀\nLast week’s checklist, now with dplyr helpers:\nglimpse(seqs)                 # str(), but tidier: one line per column\nRows: 12\nColumns: 4\n$ sample     &lt;chr&gt; \"s01\", \"s02\", \"s03\", \"s04\", \"s05\", \"s06\", \"s07\", \"s08\", \"s0…\n$ organism   &lt;chr&gt; \"Homo sapiens\", \"Homo sapiens\", \"Homo sapiens\", \"Homo sapie…\n$ gc_content &lt;dbl&gt; 41.2, 39.8, 43.5, 40.1, 42.0, 44.3, 41.7, 50.8, 51.2, 52.4,…\n$ length     &lt;int&gt; 1200, 980, 1530, 1100, 1340, 870, 1020, 2100, 1850, 1960, 7…\nseqs |&gt; distinct(organism)                    # which organisms?    (unique)\nseqs |&gt; count(organism, sort = TRUE)          # how many each?      (value_counts)\nseqs |&gt; slice_max(gc_content, n = 3)          # top 3 by GC         (nlargest)\nseqs |&gt; summarise(across(everything(), ~ sum(is.na(.x))))   # NA per column (isna().sum())\n\n~3 min.  = “double” = numeric (pandas float64). glimpse() fits wide tables on screen where str() wraps. The across() line is the most “magic” one: read it as “for every column, count the NAs”. Don’t drill it."
   },
   {
     "objectID": "week12-block1-dplyr.html#exercise-your-project-questions-in-r",

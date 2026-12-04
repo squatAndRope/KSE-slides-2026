@@ -215,7 +215,7 @@ Klaudia Brzezińska
 <li>How many are above 0.5? (hint: <code>sum(gc &gt; 0.5)</code>) 🤔</li>
 </ol>
 <aside class="notes">
-<p>0–10 min. Point 3 is a lovely R trick: TRUE counts as 1.</p>
+<p>0–8 min. Point 3 is a lovely R trick: TRUE counts as 1.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -228,58 +228,261 @@ Klaudia Brzezińska
           display:block!important;
       }</style></aside>
 </section>
+<section id="where-is-my-file" class="slide level2 smaller">
+<h2>Where is my file? 📂</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a>seqs <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/samples.csv"</span>)</span>
+<span id="cb2-2"><a></a><span class="co"># Error: cannot open file 'data/samples.csv': No such file or directory 😱</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<p><code>"data/samples.csv"</code> is a <strong>relative</strong> path: R looks for it from its <strong>working directory</strong>, not from where your script is.</p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">getwd</span>()        <span class="co"># where am I?      (Bash: pwd)</span></span>
+<span id="cb3-2"><a></a><span class="fu">list.files</span>()   <span class="co"># what's here?     (Bash: ls)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div><div class="column" style="width:50%;">
+<p><strong>Fix it once and for all</strong> ✅</p>
+<ul>
+<li>File → New Project → Existing Directory → your project folder</li>
+<li>or: Session → Set Working Directory → To Source File Location</li>
+</ul>
+</div></div>
+<p>The Files pane in RStudio does <strong>not</strong> change the working directory 🙈</p>
+<aside class="notes">
+<p>8–12 min. The #1 R error in class. An RStudio Project = “cd into the project” every time you open it. Don’t teach setwd(“C:/Users/…”) inside scripts: it breaks on every other computer.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
 <section id="reading-real-data" class="slide level2 smaller">
 <h2>Reading real data 📄</h2>
-<p>Remember <code>data/samples.csv</code>? Let’s read it in R.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a>seqs <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/samples.csv"</span>)</span>
-<span id="cb2-2"><a></a></span>
-<span id="cb2-3"><a></a><span class="fu">head</span>(seqs)</span>
-<span id="cb2-4"><a></a><span class="fu">str</span>(seqs)        <span class="co"># structure: columns and their types 🔍</span></span>
-<span id="cb2-5"><a></a><span class="fu">summary</span>(seqs)    <span class="co"># min, max, mean per column 📊</span></span>
-<span id="cb2-6"><a></a><span class="fu">nrow</span>(seqs)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The 12-sample file from the pandas class (week 9):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a>seqs <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/samples.csv"</span>)</span>
+<span id="cb4-2"><a></a>seqs                     <span class="co"># print the whole table (fine for 12 rows, not for 12 000!)</span></span>
+<span id="cb4-3"><a></a><span class="fu">View</span>(seqs)               <span class="co"># RStudio: a spreadsheet view in a new tab 👀</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
-<div style="font-size: 70%;">
+<p>A CSV saved by pandas with <code>to_csv()</code> reads straight into R, and back 🐍🤝🇷</p>
+<aside class="notes">
+<p>12–14 min. View() is the RStudio super-power: clicking the table icon in the Environment pane does the same.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="first-look-at-your-data" class="slide level2 smaller">
+<h2>First look at your data 👀</h2>
+<p>Same checklist as in pandas, <strong>before</strong> any analysis:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="fu">head</span>(seqs)       <span class="co"># first 6 rows      (tail() = last 6)</span></span>
+<span id="cb5-2"><a></a><span class="fu">dim</span>(seqs)        <span class="co"># 12 4  → rows, columns</span></span>
+<span id="cb5-3"><a></a><span class="fu">nrow</span>(seqs)       <span class="co"># 12</span></span>
+<span id="cb5-4"><a></a><span class="fu">ncol</span>(seqs)       <span class="co"># 4</span></span>
+<span id="cb5-5"><a></a><span class="fu">names</span>(seqs)      <span class="co"># "sample" "organism" "gc_content" "length"</span></span>
+<span id="cb5-6"><a></a><span class="fu">str</span>(seqs)        <span class="co"># structure: every column, its type, first values 🔍</span></span>
+<span id="cb5-7"><a></a><span class="fu">summary</span>(seqs)    <span class="co"># min, quartiles, mean, max per column 📊</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<div style="font-size: 75%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>I want…</th>
+<th>R 🇷</th>
+<th>pandas 🐼</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>first rows</td>
+<td><code>head(seqs)</code></td>
+<td><code>df.head()</code></td>
+</tr>
+<tr class="even">
+<td>size</td>
+<td><code>dim(seqs)</code></td>
+<td><code>df.shape</code></td>
+</tr>
+<tr class="odd">
+<td>column names</td>
+<td><code>names(seqs)</code></td>
+<td><code>df.columns</code></td>
+</tr>
+<tr class="even">
+<td>types</td>
+<td><code>str(seqs)</code></td>
+<td><code>df.dtypes</code> / <code>df.info()</code></td>
+</tr>
+<tr class="odd">
+<td>statistics</td>
+<td><code>summary(seqs)</code></td>
+<td><code>df.describe()</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="notes">
+<p>14–20 min. In R everything is a function with (): dim(seqs), not seqs.dim — no attribute vs method confusion like df.shape. Hint: the Environment pane already says “12 obs. of 4 variables” = dim().</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="reading-str" class="slide level2 smaller">
+<h2>Reading <code>str()</code> 🔍</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="fu">str</span>(seqs)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<pre><code>'data.frame':   12 obs. of  4 variables:
+ $ sample    : chr  "s01" "s02" "s03" "s04" ...
+ $ organism  : chr  "Homo sapiens" "Homo sapiens" "Homo sapiens" "Homo sapiens" ...
+ $ gc_content: num  41.2 39.8 43.5 40.1 42 44.3 41.7 50.8 51.2 52.4 ...
+ $ length    : int  1200 980 1530 1100 1340 870 1020 2100 1850 1960 ...</code></pre>
+<div class="fragment">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>R 🇷</th>
+<th><code>class()</code></th>
+<th>pandas 🐼</th>
+<th>Python 🐍</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>int</code></td>
+<td><code>"integer"</code></td>
+<td><code>int64</code></td>
+<td><code>int</code></td>
+</tr>
+<tr class="even">
+<td><code>num</code></td>
+<td><code>"numeric"</code></td>
+<td><code>float64</code></td>
+<td><code>float</code></td>
+</tr>
+<tr class="odd">
+<td><code>chr</code></td>
+<td><code>"character"</code></td>
+<td><code>str</code> / <code>object</code></td>
+<td><code>str</code></td>
+</tr>
+<tr class="even">
+<td><code>logi</code></td>
+<td><code>"logical"</code></td>
+<td><code>bool</code></td>
+<td><code>bool</code></td>
+</tr>
+</tbody>
+</table>
+<p>One type per column, just like pandas 📏 · one column: <code>class(seqs$length)</code> → <code>"integer"</code></p>
+<aside class="notes">
+<p>20–24 min. <code>$</code> = one column, read it as “seqs, column length”.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="when-types-go-wrong" class="slide level2 smaller">
+<h2>When types go wrong ⚠️</h2>
+<p>R <strong>guesses</strong> the type when reading, like pandas. One dirty value turns a number column into text:</p>
+<pre><code>length
+1200
+"1,200"     ← comma
+n/a         ← not a number</code></pre>
+<p>→ <code>str()</code> shows <code>length: chr</code> instead of <code>int</code> 🚩</p>
+<div class="fragment">
+<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a><span class="fu">as.numeric</span>(<span class="fu">c</span>(<span class="st">"1200"</span>, <span class="st">"1,200"</span>, <span class="st">"n/a"</span>))</span>
+<span id="cb9-2"><a></a><span class="co"># 1200 NA NA   + Warning: NAs introduced by coercion</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Same as <code>.astype(float)</code> in pandas, but R doesn’t crash: it puts <code>NA</code> and <strong>warns</strong> you. Read the warning! 👀</p>
+<aside class="notes">
+<p>24–26 min. pandas would raise ValueError here; R prefers NA + warning (same “silent” philosophy as x[10] giving NA).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="one-column-at-a-time" class="slide level2 smaller">
+<h2>One column at a time 📏</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Numbers</strong> 🔢</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a><span class="fu">mean</span>(seqs<span class="sc">$</span>length)      <span class="co"># 1343.3</span></span>
+<span id="cb10-2"><a></a><span class="fu">median</span>(seqs<span class="sc">$</span>length)    <span class="co"># 1270</span></span>
+<span id="cb10-3"><a></a><span class="fu">range</span>(seqs<span class="sc">$</span>length)     <span class="co"># 760 2100</span></span>
+<span id="cb10-4"><a></a><span class="fu">sd</span>(seqs<span class="sc">$</span>gc_content)    <span class="co"># 4.70</span></span>
+<span id="cb10-5"><a></a><span class="fu">quantile</span>(seqs<span class="sc">$</span>length)  <span class="co"># quartiles</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div><div class="column" style="width:50%;">
+<p><strong>Categories</strong> 🏷️</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="fu">unique</span>(seqs<span class="sc">$</span>organism)  <span class="co"># which?</span></span>
+<span id="cb11-2"><a></a><span class="fu">length</span>(<span class="fu">unique</span>(seqs<span class="sc">$</span>organism))  <span class="co"># 3</span></span>
+<span id="cb11-3"><a></a><span class="fu">table</span>(seqs<span class="sc">$</span>organism)   <span class="co"># how many each?</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div></div>
+<div class="fragment">
+<div style="font-size: 75%;">
 <table class="caption-top">
 <thead>
 <tr class="header">
 <th>R 🇷</th>
 <th>pandas 🐼</th>
-<th>Bash 🐚</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>read.csv(f)</code></td>
-<td><code>pd.read_csv(f)</code></td>
-<td><code>cat f</code></td>
+<td><code>mean(seqs$length)</code></td>
+<td><code>df["length"].mean()</code></td>
 </tr>
 <tr class="even">
-<td><code>head(seqs)</code></td>
-<td><code>df.head()</code></td>
-<td><code>head f</code></td>
+<td><code>unique(seqs$organism)</code></td>
+<td><code>df["organism"].unique()</code></td>
 </tr>
 <tr class="odd">
-<td><code>str(seqs)</code></td>
-<td><code>df.info()</code> / <code>df.dtypes</code></td>
-<td>–</td>
+<td><code>length(unique(seqs$organism))</code></td>
+<td><code>df["organism"].nunique()</code></td>
 </tr>
 <tr class="even">
-<td><code>summary(seqs)</code></td>
-<td><code>df.describe()</code></td>
-<td>–</td>
-</tr>
-<tr class="odd">
-<td><code>nrow(seqs)</code></td>
-<td><code>len(df)</code></td>
-<td><code>wc -l f</code> (minus the header!)</td>
+<td><code>table(seqs$organism)</code></td>
+<td><code>df["organism"].value_counts()</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>f</code> = <code>"data/samples.csv"</code></p>
 </div>
-<p><strong>pandas saved it with <code>to_csv()</code>. R reads it.</strong> 🐍🤝🇷</p>
 <aside class="notes">
-<p>10–25 min. Any CSV saved by pandas with to_csv() reads straight into R — the pipeline spans two languages. Use samples.csv from week 9 (columns: sample, organism, gc_content, length).</p>
+<p>26–32 min. In R the function comes first, the column goes inside: mean(x), not x.mean(). That’s the main “grammar” difference to say out loud.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -293,14 +496,66 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="missing-values-saving-a-table" class="slide level2 smaller">
-<h2>Missing values &amp; saving a table 🕳️💾</h2>
+<section id="holes-in-the-data" class="slide level2 smaller">
+<h2>Holes in the data 🕳️</h2>
 <p>Real data has holes. In R a hole is <strong><code>NA</code></strong> (pandas: <code>NaN</code>)</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>gc <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.55</span>, <span class="cn">NA</span>, <span class="fl">0.62</span>)</span>
-<span id="cb3-2"><a></a><span class="fu">mean</span>(gc)                 <span class="co"># NA 😱 one hole spoils everything</span></span>
-<span id="cb3-3"><a></a><span class="fu">mean</span>(gc, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)   <span class="co"># 0.585 ✅ skip the holes</span></span>
-<span id="cb3-4"><a></a><span class="fu">sum</span>(<span class="fu">is.na</span>(gc))           <span class="co"># how many holes? 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>gc <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.55</span>, <span class="cn">NA</span>, <span class="fl">0.62</span>)</span>
+<span id="cb12-2"><a></a><span class="fu">mean</span>(gc)                 <span class="co"># NA 😱 one hole spoils everything</span></span>
+<span id="cb12-3"><a></a><span class="fu">mean</span>(gc, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)   <span class="co"># 0.585 ✅ skip the holes</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
+<p>For a whole table:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(seqs))          <span class="co"># how many NA per column?</span></span>
+<span id="cb13-2"><a></a>seqs[<span class="fu">complete.cases</span>(seqs), ]  <span class="co"># only rows without any NA</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div style="font-size: 75%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>R 🇷</th>
+<th>pandas 🐼</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>mean(x, na.rm = TRUE)</code></td>
+<td><code>df["x"].mean()</code> (skips NaN by default)</td>
+</tr>
+<tr class="even">
+<td><code>colSums(is.na(seqs))</code></td>
+<td><code>df.isna().sum()</code></td>
+</tr>
+<tr class="odd">
+<td><code>seqs[complete.cases(seqs), ]</code></td>
+<td><code>df.dropna()</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="notes">
+<p>32–36 min. The opposite default from pandas: R refuses to guess, pandas silently skips. colSums(is.na(…)): TRUE counts as 1 again (warm-up trick).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="sort-top-n-per-group" class="slide level2 smaller">
+<h2>Sort, top-N, per group 🔀🧺</h2>
+<div class="sourceCode" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a>seqs[<span class="fu">order</span>(seqs<span class="sc">$</span>length), ]                      <span class="co"># shortest first</span></span>
+<span id="cb14-2"><a></a>seqs[<span class="fu">order</span>(seqs<span class="sc">$</span>length, <span class="at">decreasing =</span> <span class="cn">TRUE</span>), ]   <span class="co"># longest first</span></span>
+<span id="cb14-3"><a></a><span class="fu">head</span>(seqs[<span class="fu">order</span>(seqs<span class="sc">$</span>length, <span class="at">decreasing =</span> <span class="cn">TRUE</span>), ], <span class="dv">3</span>)   <span class="co"># top 3 🥇</span></span>
+<span id="cb14-4"><a></a></span>
+<span id="cb14-5"><a></a><span class="fu">tapply</span>(seqs<span class="sc">$</span>gc_content, seqs<span class="sc">$</span>organism, mean)    <span class="co"># mean GC per organism</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<pre><code>Escherichia coli     Homo sapiens     Mus musculus
+          51.075           41.150           42.775</code></pre>
+<div class="fragment">
+<div style="font-size: 75%;">
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -314,22 +569,23 @@ Klaudia Brzezińska
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>mean(x, na.rm = TRUE)</code></td>
-<td><code>df["x"].mean()</code> (skips NaN by default)</td>
+<td><code>seqs[order(seqs$length), ]</code></td>
+<td><code>df.sort_values("length")</code></td>
 </tr>
 <tr class="even">
-<td><code>is.na(x)</code></td>
-<td><code>df["x"].isna()</code></td>
+<td><code>head(..., 3)</code></td>
+<td><code>.head(3)</code></td>
 </tr>
 <tr class="odd">
-<td><code>write.csv(seqs, "results/out.csv", row.names = FALSE)</code></td>
-<td><code>df.to_csv("results/out.csv", index=False)</code></td>
+<td><code>tapply(seqs$gc_content, seqs$organism, mean)</code></td>
+<td><code>df.groupby("organism")["gc_content"].mean()</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>row.names = FALSE</code> = <code>index=False</code>: no extra numbered column 🙅</p>
+</div>
+<p>Looks clumsy? It is 😅 Next class <strong>dplyr</strong> makes this read like pandas.</p>
 <aside class="notes">
-<p>~5 min. The opposite default from pandas: R refuses to guess, pandas silently skips. A CSV written by R reads straight into pandas, and the other way round.</p>
+<p>36–40 min. Same numbers as the groupby in week 9 — ask them to check. order() returns positions, seqs[positions, ] reorders the rows. Don’t go deeper: dplyr’s arrange() is next week.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -343,16 +599,43 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
+<section id="exercise-1-ask-the-table" class="slide level2 smaller">
+<h2>Exercise 1: Ask the table 🧐</h2>
+<p>⏱️ 12 min · your own screen · react ✅</p>
+<p>Same questions as in the pandas class, now in R. Create <code>scripts/explore_samples.R</code>:</p>
+<ol type="1">
+<li>How many rows and columns? What are the column names? 🔢</li>
+<li>Which type is each column? Any surprises?</li>
+<li>Which organisms, and how many samples each? 🦠</li>
+<li>Mean, median and range of <code>length</code> 📏</li>
+<li>Any missing values?</li>
+<li>Top 3 samples by GC content 🥇</li>
+</ol>
+<p>💡 <strong>Bonus:</strong> mean length <strong>per organism</strong>. Compare with your pandas answer from week 9 🐍</p>
+<aside class="notes">
+<p>40–52 min. Common issues: working directory, forgetting the comma in seqs[rows, ], seqs$Length (case-sensitive → NULL).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
 <section id="your-first-plot" class="slide level2">
 <h2>Your first plot 📈</h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">hist</span>(seqs<span class="sc">$</span>length,</span>
-<span id="cb4-2"><a></a>     <span class="at">main =</span> <span class="st">"Sequence length distribution"</span>,</span>
-<span id="cb4-3"><a></a>     <span class="at">xlab =</span> <span class="st">"Length (bp)"</span>,</span>
-<span id="cb4-4"><a></a>     <span class="at">col  =</span> <span class="st">"steelblue"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a></a><span class="fu">hist</span>(seqs<span class="sc">$</span>length,</span>
+<span id="cb16-2"><a></a>     <span class="at">main =</span> <span class="st">"Sequence length distribution"</span>,</span>
+<span id="cb16-3"><a></a>     <span class="at">xlab =</span> <span class="st">"Length (bp)"</span>,</span>
+<span id="cb16-4"><a></a>     <span class="at">col  =</span> <span class="st">"steelblue"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <p>One line, and you have a figure 🎉</p>
 <aside class="notes">
-<p>The instant plot is R’s best first impression. Show it live.</p>
+<p>52–55 min. The instant plot is R’s best first impression. Show it live.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -368,13 +651,13 @@ Klaudia Brzezińska
 </section>
 <section id="three-plots-you-will-actually-use" class="slide level2 smaller">
 <h2>Three plots you will actually use</h2>
-<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="fu">hist</span>(seqs<span class="sc">$</span>gc_content)                        <span class="co"># distribution 📊</span></span>
-<span id="cb5-2"><a></a></span>
-<span id="cb5-3"><a></a><span class="fu">plot</span>(seqs<span class="sc">$</span>length, seqs<span class="sc">$</span>gc_content,           <span class="co"># relationship 🔗</span></span>
-<span id="cb5-4"><a></a>     <span class="at">xlab =</span> <span class="st">"Length"</span>, <span class="at">ylab =</span> <span class="st">"GC"</span>,</span>
-<span id="cb5-5"><a></a>     <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"darkgreen"</span>)</span>
-<span id="cb5-6"><a></a></span>
-<span id="cb5-7"><a></a><span class="fu">boxplot</span>(gc_content <span class="sc">~</span> organism, <span class="at">data =</span> seqs)  <span class="co"># compare groups 📦</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a></a><span class="fu">hist</span>(seqs<span class="sc">$</span>gc_content)                        <span class="co"># distribution 📊</span></span>
+<span id="cb17-2"><a></a></span>
+<span id="cb17-3"><a></a><span class="fu">plot</span>(seqs<span class="sc">$</span>length, seqs<span class="sc">$</span>gc_content,           <span class="co"># relationship 🔗</span></span>
+<span id="cb17-4"><a></a>     <span class="at">xlab =</span> <span class="st">"Length"</span>, <span class="at">ylab =</span> <span class="st">"GC"</span>,</span>
+<span id="cb17-5"><a></a>     <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="st">"darkgreen"</span>)</span>
+<span id="cb17-6"><a></a></span>
+<span id="cb17-7"><a></a><span class="fu">boxplot</span>(gc_content <span class="sc">~</span> organism, <span class="at">data =</span> seqs)  <span class="co"># compare groups 📦</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <table class="caption-top">
 <colgroup>
@@ -406,18 +689,33 @@ Klaudia Brzezińska
 </tr>
 </tbody>
 </table>
+<aside class="notes">
+<p>55–60 min. EDA isn’t only numbers: a histogram shows the shape a summary() hides.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </div>
 </section>
-<section id="saving-a-figure" class="slide level2">
-<h2>Saving a figure 💾</h2>
-<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="fu">png</span>(<span class="st">"results/gc_plot.png"</span>, <span class="at">width =</span> <span class="dv">800</span>, <span class="at">height =</span> <span class="dv">600</span>)</span>
-<span id="cb6-2"><a></a><span class="fu">hist</span>(seqs<span class="sc">$</span>gc_content, <span class="at">main =</span> <span class="st">"GC content"</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>)</span>
-<span id="cb6-3"><a></a><span class="fu">dev.off</span>()          <span class="co"># ⚠️ don't forget this — it closes the file!</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
+<section id="saving-a-figure-a-table" class="slide level2 smaller">
+<h2>Saving a figure &amp; a table 💾</h2>
+<div class="sourceCode" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a></a><span class="fu">png</span>(<span class="st">"results/gc_plot.png"</span>, <span class="at">width =</span> <span class="dv">800</span>, <span class="at">height =</span> <span class="dv">600</span>)</span>
+<span id="cb18-2"><a></a><span class="fu">hist</span>(seqs<span class="sc">$</span>gc_content, <span class="at">main =</span> <span class="st">"GC content"</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>)</span>
+<span id="cb18-3"><a></a><span class="fu">dev.off</span>()          <span class="co"># ⚠️ don't forget this — it closes the file!</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Python version: <code>plt.savefig("results/gc_plot.png")</code>, one line, no closing needed 🐍</p>
-<p>Now your figure is a file you can put in a report or a thesis 📄</p>
+<div class="fragment">
+<div class="sourceCode" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a></a>ecoli <span class="ot">&lt;-</span> seqs[seqs<span class="sc">$</span>organism <span class="sc">==</span> <span class="st">"Escherichia coli"</span>, ]</span>
+<span id="cb19-2"><a></a><span class="fu">write.csv</span>(ecoli, <span class="st">"results/ecoli.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>row.names = FALSE</code> = pandas <code>index=False</code>: no extra numbered column 🙅</p>
 <aside class="notes">
-<p>25–35 min. dev.off() is the classic forgotten line — the file stays empty without it.</p>
+<p>60–63 min. dev.off() is the classic forgotten line — the file stays empty without it. A CSV written by R reads straight into pandas, and the other way round.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -433,15 +731,15 @@ Klaudia Brzezińska
 </section>
 <section id="a-word-on-ggplot2" class="slide level2 smaller">
 <h2>A word on ggplot2 🎨</h2>
-<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb7-2"><a></a></span>
-<span id="cb7-3"><a></a><span class="fu">ggplot</span>(seqs, <span class="fu">aes</span>(<span class="at">x =</span> length, <span class="at">y =</span> gc_content)) <span class="sc">+</span></span>
-<span id="cb7-4"><a></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb7-5"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"GC vs length"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb20-2"><a></a></span>
+<span id="cb20-3"><a></a><span class="fu">ggplot</span>(seqs, <span class="fu">aes</span>(<span class="at">x =</span> length, <span class="at">y =</span> gc_content)) <span class="sc">+</span></span>
+<span id="cb20-4"><a></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb20-5"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"GC vs length"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <p>Prettier, more powerful, and a whole language of its own. Base R plots are enough for today: ggplot2 gets <strong>its own block</strong> next class 🌱</p>
 <aside class="notes">
-<p>Teaser only, Week 12 Block 2 is the full ggplot2 block.</p>
+<p>63–64 min. Teaser only, Week 12 Block 2 is the full ggplot2 block.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -455,21 +753,21 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="exercise-analyse-your-own-data" class="slide level2 smaller">
-<h2>Exercise: Analyse your own data 🧬</h2>
-<p>⏱️ 30 min · breakout rooms · switch after 15 min</p>
+<section id="exercise-2-analyse-your-own-data" class="slide level2 smaller">
+<h2>Exercise 2: Analyse your own data 🧬</h2>
+<p>⏱️ 12 min · breakout rooms</p>
 <p>Create <code>scripts/plot_report.R</code>:</p>
 <ol type="1">
 <li>Pick a CSV: <code>data/samples.csv</code> or a CSV from <strong>your project</strong> 🐍</li>
 <li>Read it into R with <code>read.csv()</code></li>
-<li>Print <code>summary()</code> and the number of rows</li>
+<li>First look: <code>dim()</code>, <code>str()</code>, <code>summary()</code>, missing values 👀</li>
 <li>Make a histogram of lengths 📊</li>
 <li>Make a scatter plot of two numeric columns 🔗</li>
 <li>Save one figure into <code>results/</code> and commit the <strong>script</strong> (not the PNG 🙈)</li>
 </ol>
 <p>💡 <strong>Bonus:</strong> recreate one of your project plots in R 🇷</p>
 <aside class="notes">
-<p>35–75 min. Most common failure: wrong working directory (setwd / RStudio project). Have samples.csv in the chat as plan B.</p>
+<p>64–76 min. Most common failure: wrong working directory (RStudio project, see the slide). Have samples.csv in the chat as plan B.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -484,41 +782,64 @@ Klaudia Brzezińska
 </section>
 <section id="wrap-up" class="slide level2 smaller">
 <h2>Wrap-up ✅</h2>
+<div style="font-size: 80%;">
 <table class="caption-top">
 <colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
+<th>Step</th>
 <th>R 🇷</th>
-<th>Python 🐍</th>
+<th>pandas 🐼</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
+<td>where am I?</td>
+<td><code>getwd()</code> · RStudio Project</td>
+<td><code>os.getcwd()</code></td>
+</tr>
+<tr class="even">
+<td>read</td>
 <td><code>read.csv()</code></td>
 <td><code>pd.read_csv()</code> 📄</td>
 </tr>
+<tr class="odd">
+<td>first look</td>
+<td><code>head()</code> <code>dim()</code> <code>names()</code> <code>str()</code> <code>summary()</code></td>
+<td><code>.head()</code> <code>.shape</code> <code>.columns</code> <code>.dtypes</code> <code>.describe()</code> 👀</td>
+</tr>
 <tr class="even">
-<td><code>summary()</code> / <code>str()</code></td>
-<td><code>describe()</code> / <code>info()</code> 🔍</td>
+<td>categories</td>
+<td><code>unique()</code> <code>table()</code></td>
+<td><code>.unique()</code> <code>.value_counts()</code> 🏷️</td>
 </tr>
 <tr class="odd">
+<td>holes</td>
+<td><code>colSums(is.na())</code> <code>na.rm = TRUE</code></td>
+<td><code>.isna().sum()</code> 🕳️</td>
+</tr>
+<tr class="even">
+<td>plots</td>
 <td><code>hist()</code> <code>plot()</code> <code>boxplot()</code></td>
 <td><code>plt.hist()</code> <code>plt.scatter()</code> <code>boxplot()</code> 📊</td>
 </tr>
-<tr class="even">
-<td><code>png()</code> … <code>dev.off()</code></td>
-<td><code>plt.savefig()</code> 💾</td>
+<tr class="odd">
+<td>save</td>
+<td><code>png()</code> … <code>dev.off()</code> · <code>write.csv()</code></td>
+<td><code>plt.savefig()</code> · <code>.to_csv()</code> 💾</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Commit</strong> 💾 your R script.</p>
+</div>
+<p><strong>Commit</strong> 💾 your R scripts.</p>
 <div class="fragment">
 <p>Next class: <strong>dplyr</strong> (pandas, the R way) and <strong>ggplot2</strong> 🎨</p>
 <aside class="notes">
-<p>75–80 min. Two students share their plot — first figures always get a nice reaction.</p>
+<p>76–80 min. Two students share their plot — first figures always get a nice reaction.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;

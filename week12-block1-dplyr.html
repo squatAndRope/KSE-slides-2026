@@ -230,14 +230,14 @@ Klaudia Brzezińska
 </section>
 <section id="base-r-works-but" class="slide level2 smaller">
 <h2>Base R works, but… 😵</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a>seqs[seqs<span class="sc">$</span>gc_content <span class="sc">&gt;</span> <span class="dv">50</span> <span class="sc">&amp;</span> seqs<span class="sc">$</span>organism <span class="sc">==</span> <span class="st">"E. coli"</span>, <span class="fu">c</span>(<span class="st">"sample"</span>, <span class="st">"length"</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a>seqs[seqs<span class="sc">$</span>gc_content <span class="sc">&gt;</span> <span class="dv">50</span> <span class="sc">&amp;</span> seqs<span class="sc">$</span>organism <span class="sc">==</span> <span class="st">"Escherichia coli"</span>, <span class="fu">c</span>(<span class="st">"sample"</span>, <span class="st">"length"</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <p>Lots of <code>$</code>, <code>[ , ]</code> and repeating <code>seqs</code> 😩</p>
 </div>
 <div class="fragment">
 <p><strong>dplyr</strong>: a package with <strong>verbs</strong> that read like sentences ✨</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>seqs <span class="sc">|&gt;</span></span>
-<span id="cb3-2"><a></a>  <span class="fu">filter</span>(gc_content <span class="sc">&gt;</span> <span class="dv">50</span>, organism <span class="sc">==</span> <span class="st">"E. coli"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a></a>  <span class="fu">filter</span>(gc_content <span class="sc">&gt;</span> <span class="dv">50</span>, organism <span class="sc">==</span> <span class="st">"Escherichia coli"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb3-3"><a></a>  <span class="fu">select</span>(sample, length)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <aside class="notes">
 <p>5–8 min. Read the dplyr version out loud: “take seqs, then filter, then select”.</p>
@@ -455,8 +455,8 @@ Klaudia Brzezińska
 <section id="filter-select" class="slide level2 smaller">
 <h2><code>filter</code> &amp; <code>select</code> 🎯</h2>
 <div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">filter</span>(gc_content <span class="sc">&gt;</span> <span class="dv">50</span>)                         <span class="co"># rows</span></span>
-<span id="cb10-2"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">filter</span>(organism <span class="sc">==</span> <span class="st">"E. coli"</span>, length <span class="sc">&gt;</span> <span class="dv">1000</span>)    <span class="co"># comma = AND</span></span>
-<span id="cb10-3"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">filter</span>(organism <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"E. coli"</span>, <span class="st">"B. subtilis"</span>))</span>
+<span id="cb10-2"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">filter</span>(organism <span class="sc">==</span> <span class="st">"Escherichia coli"</span>, length <span class="sc">&gt;</span> <span class="dv">1000</span>)    <span class="co"># comma = AND</span></span>
+<span id="cb10-3"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">filter</span>(organism <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Escherichia coli"</span>, <span class="st">"Mus musculus"</span>))</span>
 <span id="cb10-4"><a></a></span>
 <span id="cb10-5"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">select</span>(sample, gc_content)                      <span class="co"># columns</span></span>
 <span id="cb10-6"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span>length)                                 <span class="co"># all except length</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -532,6 +532,34 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
+<section id="first-look-the-dplyr-way" class="slide level2 smaller">
+<h2>First look, the dplyr way 👀</h2>
+<p>Last week’s checklist, now with dplyr helpers:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a><span class="fu">glimpse</span>(seqs)                 <span class="co"># str(), but tidier: one line per column</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<pre><code>Rows: 12
+Columns: 4
+$ sample     &lt;chr&gt; "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s0…
+$ organism   &lt;chr&gt; "Homo sapiens", "Homo sapiens", "Homo sapiens", "Homo sapie…
+$ gc_content &lt;dbl&gt; 41.2, 39.8, 43.5, 40.1, 42.0, 44.3, 41.7, 50.8, 51.2, 52.4,…
+$ length     &lt;int&gt; 1200, 980, 1530, 1100, 1340, 870, 1020, 2100, 1850, 1960, 7…</code></pre>
+<div class="sourceCode" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">distinct</span>(organism)                    <span class="co"># which organisms?    (unique)</span></span>
+<span id="cb17-2"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">count</span>(organism, <span class="at">sort =</span> <span class="cn">TRUE</span>)          <span class="co"># how many each?      (value_counts)</span></span>
+<span id="cb17-3"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(gc_content, <span class="at">n =</span> <span class="dv">3</span>)          <span class="co"># top 3 by GC         (nlargest)</span></span>
+<span id="cb17-4"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.x))))   <span class="co"># NA per column (isna().sum())</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<aside class="notes">
+<p>~3 min. <dbl> = “double” = numeric (pandas float64). glimpse() fits wide tables on screen where str() wraps. The across() line is the most “magic” one: read it as “for every column, count the NAs”. Don’t drill it.</dbl></p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
 <section id="exercise-your-project-questions-in-r" class="slide level2 smaller">
 <h2>Exercise: your project questions, in R 🔄</h2>
 <p>⏱️ 35 min · breakout rooms · pairs · file: <strong><code>scripts/questions.R</code></strong></p>
@@ -561,11 +589,11 @@ Klaudia Brzezińska
 </section>
 <section id="wrap-up" class="slide level2 smaller">
 <h2>Wrap-up ✅</h2>
-<div class="sourceCode" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a>seqs <span class="sc">|&gt;</span>                          <span class="co"># take the data, and then…</span></span>
-<span id="cb15-2"><a></a>  <span class="fu">filter</span>(length <span class="sc">&gt;</span> <span class="dv">1000</span>) <span class="sc">|&gt;</span>       <span class="co"># keep some rows</span></span>
-<span id="cb15-3"><a></a>  <span class="fu">mutate</span>(<span class="at">kb =</span> length <span class="sc">/</span> <span class="dv">1000</span>) <span class="sc">|&gt;</span>  <span class="co"># add a column</span></span>
-<span id="cb15-4"><a></a>  <span class="fu">group_by</span>(organism) <span class="sc">|&gt;</span>          <span class="co"># per group…</span></span>
-<span id="cb15-5"><a></a>  <span class="fu">summarise</span>(<span class="at">mean_kb =</span> <span class="fu">mean</span>(kb))  <span class="co"># …one number</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a></a>seqs <span class="sc">|&gt;</span>                          <span class="co"># take the data, and then…</span></span>
+<span id="cb18-2"><a></a>  <span class="fu">filter</span>(length <span class="sc">&gt;</span> <span class="dv">1000</span>) <span class="sc">|&gt;</span>       <span class="co"># keep some rows</span></span>
+<span id="cb18-3"><a></a>  <span class="fu">mutate</span>(<span class="at">kb =</span> length <span class="sc">/</span> <span class="dv">1000</span>) <span class="sc">|&gt;</span>  <span class="co"># add a column</span></span>
+<span id="cb18-4"><a></a>  <span class="fu">group_by</span>(organism) <span class="sc">|&gt;</span>          <span class="co"># per group…</span></span>
+<span id="cb18-5"><a></a>  <span class="fu">summarise</span>(<span class="at">mean_kb =</span> <span class="fu">mean</span>(kb))  <span class="co"># …one number</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <p>Next block: <strong>ggplot2</strong>, plots you can put in a thesis 🎨</p>
 <aside class="notes">
