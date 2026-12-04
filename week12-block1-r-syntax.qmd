@@ -266,15 +266,19 @@ if (gcs > 0.6) print("rich")
 
 . . .
 
-For a whole vector: **`ifelse()`**, no loop needed ⚡
+A vector gives **many** TRUE/FALSE. What do you want to know?
 
 ```r
-ifelse(gcs > 0.6, "GC-rich", "other")   # "GC-rich" "other" "other"
+ifelse(gcs > 0.6, "GC-rich", "other")   # an answer for EACH:  "GC-rich" "other" "other"
+if (any(gcs > 0.6)) print("some rich")  # is ANY of them TRUE?   → "some rich"
+if (all(gcs > 0.6)) print("all rich")   # are ALL of them TRUE?  → (nothing)
 ```
+
+Same as pandas: `if df["gc"] > 0.6:` fails, use `.any()` / `.all()` 🐼
 
 . . .
 
-Many options? **`switch()`**, like Python's `match`:
+Many options for **one** value? **`switch()`**, like a dictionary lookup `d.get(codon, "other")`:
 
 ```r
 codon <- "TAA"
@@ -282,8 +286,11 @@ switch(codon, "ATG" = "start", "TAA" = , "TAG" = , "TGA" = "stop", "other")   # 
 ```
 
 ::: notes
-40–43 min. ifelse is the R way and works on data frame columns too: seqs$class <- ifelse(seqs$gc_content > 45, "high", "low").
-switch: an empty "TAA" = falls through to the next value. Nice to know, not essential.
+40–43 min. Before R 4.2 (2022) if() with a vector only WARNED and silently used the first element — a classic hidden bug.
+Since R 4.2 it's an error. Older tutorials may still show the warning.
+ifelse works on data frame columns too: seqs$class <- ifelse(seqs$gc_content > 45, "high", "low").
+switch: R looks for the argument named like the value; the last unnamed one is the default.
+An empty "TAA" = falls through to the next value ("stop"). Nice to know, not essential: same as if / else if / else.
 :::
 
 ## Loops 🔁 {.smaller}
