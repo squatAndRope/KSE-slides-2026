@@ -282,8 +282,11 @@ Klaudia Brzezińska
 </tr>
 </tbody>
 </table>
+</div>
+<div class="fragment">
+<p>🌌 dplyr and ggplot2 belong to the <strong>tidyverse</strong>, a family of data packages. In tutorials you’ll see <code>library(tidyverse)</code>: it loads them all at once (plus <code>readr::read_csv()</code>, <code>tidyr</code>, <code>stringr</code>…). Same functions, bigger install.</p>
 <aside class="notes">
-<p>8–12 min. Install ggplot2 now too, next block needs it. Messages about “masked objects” when loading dplyr are normal, not errors. renv = venv for R (week 10): renv::init() makes a project-local library, renv.lock is the shopping list, renv::restore() rebuilds it. Just mention it, not needed for the project. conda can install R packages too (r-dplyr).</p>
+<p>8–12 min. Why not library(tidyverse) here: it pulls in 100+ dependencies (slow, sometimes fails on system libs); loading only what we use shows where each function comes from, like import in Python. Install ggplot2 now too, next block needs it. Messages about “masked objects” when loading dplyr are normal, not errors. renv = venv for R (week 10): renv::init() makes a project-local library, renv.lock is the shopping list, renv::restore() rebuilds it. Just mention it, not needed for the project. conda can install R packages too (r-dplyr).</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
