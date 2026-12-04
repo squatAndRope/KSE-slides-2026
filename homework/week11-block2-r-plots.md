@@ -1,4 +1,4 @@
-Read a CSV, deal with missing values, three base R plots, save a figure and a table. This notebook runs **R**.
+Read a CSV, explore it (size, columns, types, categories), deal with missing values, three base R plots, save a figure and a table. This notebook runs **R**.
 
 ## Setup · the data 🧪
 
@@ -27,7 +27,9 @@ writeLines(c(
 
 ## Task 1 · Read and look 👀
 
-Read the file into `expr`, then look at it with `head()`, `str()` and `summary()`.
+Read the file into `expr`, then look at it with `head()`, `dim()`, `names()`, `str()` and `summary()`.
+
+💡 Can't find the file? Check `getwd()` and `list.files()`.
 
 ```code
 expr <- ...
@@ -40,7 +42,45 @@ stopifnot(nrow(expr) == 14, ncol(expr) == 5)
 cat("✅ correct!\n")
 ```
 
-## Task 2 · Missing values 🕳️
+## Task 2 · Ask the table 🧐
+
+Answer with code, not by counting by eye:
+
+1. `n_rows`, `n_cols`: the size of the table
+2. `col_names`: the column names
+3. `tpm_type`: the type of the `tpm` column (`class()`)
+4. `n_genes`: how many **different** genes?
+5. `per_tissue`: how many samples per tissue (`table()`)
+6. `top3`: the 3 rows with the highest TPM (`order(..., decreasing = TRUE)` + `head()`)
+7. `mean_by_tissue`: the mean TPM per tissue, skipping holes (`tapply(..., na.rm = TRUE)`)
+
+```code
+n_rows <- ...
+n_cols <- ...
+col_names <- ...
+tpm_type <- ...
+n_genes <- ...
+per_tissue <- ...
+top3 <- ...
+mean_by_tissue <- ...
+top3
+mean_by_tissue
+```
+
+```code
+# ✅ Check
+stopifnot(n_rows == 14, n_cols == 5)
+stopifnot(identical(col_names, c("sample", "tissue", "gene", "tpm", "reads")))
+stopifnot(tpm_type == "numeric", n_genes == 5)
+stopifnot(per_tissue[["brain"]] == 5, per_tissue[["liver"]] == 4)
+stopifnot(identical(top3$sample, c("S01", "S02", "S13")))
+stopifnot(round(mean_by_tissue[["liver"]], 1) == 4258.3)
+cat("✅ correct!\n")
+```
+
+## Task 3 · Missing values 🕳️
+
+👀 Look first: how many `NA` in **each** column? `colSums(is.na(expr))`
 
 1. `n_missing_tpm`: how many `NA` in `tpm`
 2. `mean_tpm`: the mean TPM, skipping the holes
@@ -59,7 +99,7 @@ stopifnot(nrow(complete) == 12)
 cat("✅ correct!\n")
 ```
 
-## Task 3 · Three plots 📊
+## Task 4 · Three plots 📊
 
 1. A histogram of `log10(tpm + 1)`
 2. A scatter plot: `reads` (x) vs `tpm` (y), with axis labels
@@ -69,7 +109,7 @@ cat("✅ correct!\n")
 ...
 ```
 
-## Task 4 · Save a figure 💾
+## Task 5 · Save a figure 💾
 
 Save the boxplot to `r-practice/tpm_by_tissue.png` (800 × 600). Don't forget `dev.off()`!
 
@@ -83,7 +123,7 @@ stopifnot(file.exists("r-practice/tpm_by_tissue.png"))
 cat("✅ correct!\n")
 ```
 
-## Task 5 · Save a table 💾
+## Task 6 · Save a table 💾
 
 Write the muscle samples (complete rows only) to `r-practice/muscle.csv`, without row names.
 

@@ -32,7 +32,7 @@ Have samples.csv in the chat (columns: sample, organism, gc_content, length).
 ## Base R works, but… 😵 {.smaller}
 
 ```r
-seqs[seqs$gc_content > 50 & seqs$organism == "E. coli", c("sample", "length")]
+seqs[seqs$gc_content > 50 & seqs$organism == "Escherichia coli", c("sample", "length")]
 ```
 
 . . .
@@ -45,7 +45,7 @@ Lots of `$`, `[ , ]` and repeating `seqs` 😩
 
 ```r
 seqs |>
-  filter(gc_content > 50, organism == "E. coli") |>
+  filter(gc_content > 50, organism == "Escherichia coli") |>
   select(sample, length)
 ```
 
@@ -171,8 +171,8 @@ Point: they already think in pipelines; dplyr is the table-aware version.
 
 ```r
 seqs |> filter(gc_content > 50)                         # rows
-seqs |> filter(organism == "E. coli", length > 1000)    # comma = AND
-seqs |> filter(organism %in% c("E. coli", "B. subtilis"))
+seqs |> filter(organism == "Escherichia coli", length > 1000)    # comma = AND
+seqs |> filter(organism %in% c("Escherichia coli", "Mus musculus"))
 
 seqs |> select(sample, gc_content)                      # columns
 seqs |> select(-length)                                 # all except length
@@ -235,6 +235,35 @@ seqs |> count(organism, sort = TRUE)
 ::: notes
 30–35 min. Compare live with pandas: df.groupby("organism")["gc_content"].mean().
 n() = number of rows in the group.
+:::
+
+## First look, the dplyr way 👀 {.smaller}
+
+Last week's checklist, now with dplyr helpers:
+
+```r
+glimpse(seqs)                 # str(), but tidier: one line per column
+```
+
+```
+Rows: 12
+Columns: 4
+$ sample     <chr> "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s0…
+$ organism   <chr> "Homo sapiens", "Homo sapiens", "Homo sapiens", "Homo sapie…
+$ gc_content <dbl> 41.2, 39.8, 43.5, 40.1, 42.0, 44.3, 41.7, 50.8, 51.2, 52.4,…
+$ length     <int> 1200, 980, 1530, 1100, 1340, 870, 1020, 2100, 1850, 1960, 7…
+```
+
+```r
+seqs |> distinct(organism)                    # which organisms?    (unique)
+seqs |> count(organism, sort = TRUE)          # how many each?      (value_counts)
+seqs |> slice_max(gc_content, n = 3)          # top 3 by GC         (nlargest)
+seqs |> summarise(across(everything(), ~ sum(is.na(.x))))   # NA per column (isna().sum())
+```
+
+::: notes
+~3 min. <dbl> = "double" = numeric (pandas float64). glimpse() fits wide tables on screen where str() wraps.
+The across() line is the most "magic" one: read it as "for every column, count the NAs". Don't drill it.
 :::
 
 ## Exercise: your project questions, in R 🔄 {.smaller}

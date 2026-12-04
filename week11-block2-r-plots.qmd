@@ -25,44 +25,188 @@ gc <- c(0.55, 0.41, 0.62, 0.38, 0.71)
 3. How many are above 0.5? (hint: `sum(gc > 0.5)`) 🤔
 
 ::: notes
-0–10 min. Point 3 is a lovely R trick: TRUE counts as 1.
+0–8 min. Point 3 is a lovely R trick: TRUE counts as 1.
 :::
 
-## Reading real data 📄 {.smaller}
-
-Remember `data/samples.csv`? Let's read it in R.
+## Where is my file? 📂 {.smaller}
 
 ```r
 seqs <- read.csv("data/samples.csv")
-
-head(seqs)
-str(seqs)        # structure: columns and their types 🔍
-summary(seqs)    # min, max, mean per column 📊
-nrow(seqs)
+# Error: cannot open file 'data/samples.csv': No such file or directory 😱
 ```
 
 . . .
 
-::: {style="font-size: 70%;"}
-| R 🇷 | pandas 🐼 | Bash 🐚 |
-|---|---|---|
-| `read.csv(f)` | `pd.read_csv(f)` | `cat f` |
-| `head(seqs)` | `df.head()` | `head f` |
-| `str(seqs)` | `df.info()` / `df.dtypes` | – |
-| `summary(seqs)` | `df.describe()` | – |
-| `nrow(seqs)` | `len(df)` | `wc -l f` (minus the header!) |
+`"data/samples.csv"` is a **relative** path: R looks for it from its **working directory**, not from where your script is.
 
-`f` = `"data/samples.csv"`
+:::: {.columns}
+::: {.column width="50%"}
+```r
+getwd()        # where am I?      (Bash: pwd)
+list.files()   # what's here?     (Bash: ls)
+```
 :::
+::: {.column width="50%"}
+**Fix it once and for all** ✅
 
-**pandas saved it with `to_csv()`. R reads it.** 🐍🤝🇷
+- File → New Project → Existing Directory → your project folder
+- or: Session → Set Working Directory → To Source File Location
+:::
+::::
+
+The Files pane in RStudio does **not** change the working directory 🙈
 
 ::: notes
-10–25 min. Any CSV saved by pandas with to_csv() reads straight into R — the pipeline spans two languages.
-Use samples.csv from week 9 (columns: sample, organism, gc_content, length).
+8–12 min. The #1 R error in class. An RStudio Project = "cd into the project" every time you open it.
+Don't teach setwd("C:/Users/...") inside scripts: it breaks on every other computer.
 :::
 
-## Missing values & saving a table 🕳️💾 {.smaller}
+## Reading real data 📄 {.smaller}
+
+The 12-sample file from the pandas class (week 9):
+
+```r
+seqs <- read.csv("data/samples.csv")
+seqs                     # print the whole table (fine for 12 rows, not for 12 000!)
+View(seqs)               # RStudio: a spreadsheet view in a new tab 👀
+```
+
+. . .
+
+A CSV saved by pandas with `to_csv()` reads straight into R, and back 🐍🤝🇷
+
+::: notes
+12–14 min. View() is the RStudio super-power: clicking the table icon in the Environment pane does the same.
+:::
+
+## First look at your data 👀 {.smaller}
+
+Same checklist as in pandas, **before** any analysis:
+
+```r
+head(seqs)       # first 6 rows      (tail() = last 6)
+dim(seqs)        # 12 4  → rows, columns
+nrow(seqs)       # 12
+ncol(seqs)       # 4
+names(seqs)      # "sample" "organism" "gc_content" "length"
+str(seqs)        # structure: every column, its type, first values 🔍
+summary(seqs)    # min, quartiles, mean, max per column 📊
+```
+
+. . .
+
+::: {style="font-size: 75%;"}
+| I want… | R 🇷 | pandas 🐼 |
+|---|---|---|
+| first rows | `head(seqs)` | `df.head()` |
+| size | `dim(seqs)` | `df.shape` |
+| column names | `names(seqs)` | `df.columns` |
+| types | `str(seqs)` | `df.dtypes` / `df.info()` |
+| statistics | `summary(seqs)` | `df.describe()` |
+:::
+
+::: notes
+14–20 min. In R everything is a function with (): dim(seqs), not seqs.dim — no attribute vs method confusion like df.shape.
+Hint: the Environment pane already says "12 obs. of 4 variables" = dim().
+:::
+
+## Reading `str()` 🔍 {.smaller}
+
+```r
+str(seqs)
+```
+
+```
+'data.frame':	12 obs. of  4 variables:
+ $ sample    : chr  "s01" "s02" "s03" "s04" ...
+ $ organism  : chr  "Homo sapiens" "Homo sapiens" "Homo sapiens" "Homo sapiens" ...
+ $ gc_content: num  41.2 39.8 43.5 40.1 42 44.3 41.7 50.8 51.2 52.4 ...
+ $ length    : int  1200 980 1530 1100 1340 870 1020 2100 1850 1960 ...
+```
+
+. . .
+
+| R 🇷 | `class()` | pandas 🐼 | Python 🐍 |
+|---|---|---|---|
+| `int` | `"integer"` | `int64` | `int` |
+| `num` | `"numeric"` | `float64` | `float` |
+| `chr` | `"character"` | `str` / `object` | `str` |
+| `logi` | `"logical"` | `bool` | `bool` |
+
+One type per column, just like pandas 📏 · one column: `class(seqs$length)` → `"integer"`
+
+::: notes
+20–24 min. `$` = one column, read it as "seqs, column length".
+:::
+
+## When types go wrong ⚠️ {.smaller}
+
+R **guesses** the type when reading, like pandas. One dirty value turns a number column into text:
+
+```
+length
+1200
+"1,200"     ← comma
+n/a         ← not a number
+```
+
+→ `str()` shows `length: chr` instead of `int` 🚩
+
+. . .
+
+```r
+as.numeric(c("1200", "1,200", "n/a"))
+# 1200 NA NA   + Warning: NAs introduced by coercion
+```
+
+Same as `.astype(float)` in pandas, but R doesn't crash: it puts `NA` and **warns** you. Read the warning! 👀
+
+::: notes
+24–26 min. pandas would raise ValueError here; R prefers NA + warning (same "silent" philosophy as x[10] giving NA).
+:::
+
+## One column at a time 📏 {.smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+**Numbers** 🔢
+
+```r
+mean(seqs$length)      # 1343.3
+median(seqs$length)    # 1270
+range(seqs$length)     # 760 2100
+sd(seqs$gc_content)    # 4.70
+quantile(seqs$length)  # quartiles
+```
+:::
+::: {.column width="50%"}
+**Categories** 🏷️
+
+```r
+unique(seqs$organism)  # which?
+length(unique(seqs$organism))  # 3
+table(seqs$organism)   # how many each?
+```
+:::
+::::
+
+. . .
+
+::: {style="font-size: 75%;"}
+| R 🇷 | pandas 🐼 |
+|---|---|
+| `mean(seqs$length)` | `df["length"].mean()` |
+| `unique(seqs$organism)` | `df["organism"].unique()` |
+| `length(unique(seqs$organism))` | `df["organism"].nunique()` |
+| `table(seqs$organism)` | `df["organism"].value_counts()` |
+:::
+
+::: notes
+26–32 min. In R the function comes first, the column goes inside: mean(x), not x.mean().
+That's the main "grammar" difference to say out loud.
+:::
+
+## Holes in the data 🕳️ {.smaller}
 
 Real data has holes. In R a hole is **`NA`** (pandas: `NaN`)
 
@@ -70,22 +214,79 @@ Real data has holes. In R a hole is **`NA`** (pandas: `NaN`)
 gc <- c(0.55, NA, 0.62)
 mean(gc)                 # NA 😱 one hole spoils everything
 mean(gc, na.rm = TRUE)   # 0.585 ✅ skip the holes
-sum(is.na(gc))           # how many holes? 1
 ```
 
 . . .
 
+For a whole table:
+
+```r
+colSums(is.na(seqs))          # how many NA per column?
+seqs[complete.cases(seqs), ]  # only rows without any NA
+```
+
+::: {style="font-size: 75%;"}
 | R 🇷 | pandas 🐼 |
 |---|---|
 | `mean(x, na.rm = TRUE)` | `df["x"].mean()` (skips NaN by default) |
-| `is.na(x)` | `df["x"].isna()` |
-| `write.csv(seqs, "results/out.csv", row.names = FALSE)` | `df.to_csv("results/out.csv", index=False)` |
-
-`row.names = FALSE` = `index=False`: no extra numbered column 🙅
+| `colSums(is.na(seqs))` | `df.isna().sum()` |
+| `seqs[complete.cases(seqs), ]` | `df.dropna()` |
+:::
 
 ::: notes
-~5 min. The opposite default from pandas: R refuses to guess, pandas silently skips.
-A CSV written by R reads straight into pandas, and the other way round.
+32–36 min. The opposite default from pandas: R refuses to guess, pandas silently skips.
+colSums(is.na(...)): TRUE counts as 1 again (warm-up trick).
+:::
+
+## Sort, top-N, per group 🔀🧺 {.smaller}
+
+```r
+seqs[order(seqs$length), ]                      # shortest first
+seqs[order(seqs$length, decreasing = TRUE), ]   # longest first
+head(seqs[order(seqs$length, decreasing = TRUE), ], 3)   # top 3 🥇
+
+tapply(seqs$gc_content, seqs$organism, mean)    # mean GC per organism
+```
+
+```
+Escherichia coli     Homo sapiens     Mus musculus
+          51.075           41.150           42.775
+```
+
+. . .
+
+::: {style="font-size: 75%;"}
+| R 🇷 | pandas 🐼 |
+|---|---|
+| `seqs[order(seqs$length), ]` | `df.sort_values("length")` |
+| `head(..., 3)` | `.head(3)` |
+| `tapply(seqs$gc_content, seqs$organism, mean)` | `df.groupby("organism")["gc_content"].mean()` |
+:::
+
+Looks clumsy? It is 😅 Next class **dplyr** makes this read like pandas.
+
+::: notes
+36–40 min. Same numbers as the groupby in week 9 — ask them to check.
+order() returns positions, seqs[positions, ] reorders the rows. Don't go deeper: dplyr's arrange() is next week.
+:::
+
+## Exercise 1: Ask the table 🧐 {.smaller}
+
+⏱️ 12 min · your own screen · react ✅
+
+Same questions as in the pandas class, now in R. Create `scripts/explore_samples.R`:
+
+1. How many rows and columns? What are the column names? 🔢
+2. Which type is each column? Any surprises?
+3. Which organisms, and how many samples each? 🦠
+4. Mean, median and range of `length` 📏
+5. Any missing values?
+6. Top 3 samples by GC content 🥇
+
+💡 **Bonus:** mean length **per organism**. Compare with your pandas answer from week 9 🐍
+
+::: notes
+40–52 min. Common issues: working directory, forgetting the comma in seqs[rows, ], seqs$Length (case-sensitive → NULL).
 :::
 
 ## Your first plot 📈
@@ -102,7 +303,7 @@ hist(seqs$length,
 One line, and you have a figure 🎉
 
 ::: notes
-The instant plot is R's best first impression. Show it live.
+52–55 min. The instant plot is R's best first impression. Show it live.
 :::
 
 ## Three plots you will actually use {.smaller}
@@ -126,7 +327,11 @@ boxplot(gc_content ~ organism, data = seqs)  # compare groups 📦
 | `boxplot(y ~ group, data = df)` | `df.boxplot(column="y", by="group")` |
 | `main=`, `xlab=`, `ylab=` | `plt.title()`, `plt.xlabel()`, `plt.ylabel()` |
 
-## Saving a figure 💾
+::: notes
+55–60 min. EDA isn't only numbers: a histogram shows the shape a summary() hides.
+:::
+
+## Saving a figure & a table 💾 {.smaller}
 
 ```r
 png("results/gc_plot.png", width = 800, height = 600)
@@ -134,14 +339,20 @@ hist(seqs$gc_content, main = "GC content", col = "steelblue")
 dev.off()          # ⚠️ don't forget this — it closes the file!
 ```
 
-. . .
-
 Python version: `plt.savefig("results/gc_plot.png")`, one line, no closing needed 🐍
 
-Now your figure is a file you can put in a report or a thesis 📄
+. . .
+
+```r
+ecoli <- seqs[seqs$organism == "Escherichia coli", ]
+write.csv(ecoli, "results/ecoli.csv", row.names = FALSE)
+```
+
+`row.names = FALSE` = pandas `index=False`: no extra numbered column 🙅
 
 ::: notes
-25–35 min. dev.off() is the classic forgotten line — the file stays empty without it.
+60–63 min. dev.off() is the classic forgotten line — the file stays empty without it.
+A CSV written by R reads straight into pandas, and the other way round.
 :::
 
 ## A word on ggplot2 🎨 {.smaller}
@@ -160,18 +371,18 @@ Prettier, more powerful, and a whole language of its own.
 Base R plots are enough for today: ggplot2 gets **its own block** next class 🌱
 
 ::: notes
-Teaser only, Week 12 Block 2 is the full ggplot2 block.
+63–64 min. Teaser only, Week 12 Block 2 is the full ggplot2 block.
 :::
 
-## Exercise: Analyse your own data 🧬 {.smaller}
+## Exercise 2: Analyse your own data 🧬 {.smaller}
 
-⏱️ 30 min · breakout rooms · switch after 15 min
+⏱️ 12 min · breakout rooms
 
 Create `scripts/plot_report.R`:
 
 1. Pick a CSV: `data/samples.csv` or a CSV from **your project** 🐍
 2. Read it into R with `read.csv()`
-3. Print `summary()` and the number of rows
+3. First look: `dim()`, `str()`, `summary()`, missing values 👀
 4. Make a histogram of lengths 📊
 5. Make a scatter plot of two numeric columns 🔗
 6. Save one figure into `results/` and commit the **script** (not the PNG 🙈)
@@ -179,24 +390,29 @@ Create `scripts/plot_report.R`:
 💡 **Bonus:** recreate one of your project plots in R 🇷
 
 ::: notes
-35–75 min. Most common failure: wrong working directory (setwd / RStudio project). Have samples.csv in the chat as plan B.
+64–76 min. Most common failure: wrong working directory (RStudio project, see the slide). Have samples.csv in the chat as plan B.
 :::
 
 ## Wrap-up ✅ {.smaller}
 
-| R 🇷 | Python 🐍 |
-|---|---|
-| `read.csv()` | `pd.read_csv()` 📄 |
-| `summary()` / `str()` | `describe()` / `info()` 🔍 |
-| `hist()` `plot()` `boxplot()` | `plt.hist()` `plt.scatter()` `boxplot()` 📊 |
-| `png()` … `dev.off()` | `plt.savefig()` 💾 |
+::: {style="font-size: 80%;"}
+| Step | R 🇷 | pandas 🐼 |
+|---|---|---|
+| where am I? | `getwd()` · RStudio Project | `os.getcwd()` |
+| read | `read.csv()` | `pd.read_csv()` 📄 |
+| first look | `head()` `dim()` `names()` `str()` `summary()` | `.head()` `.shape` `.columns` `.dtypes` `.describe()` 👀 |
+| categories | `unique()` `table()` | `.unique()` `.value_counts()` 🏷️ |
+| holes | `colSums(is.na())` `na.rm = TRUE` | `.isna().sum()` 🕳️ |
+| plots | `hist()` `plot()` `boxplot()` | `plt.hist()` `plt.scatter()` `boxplot()` 📊 |
+| save | `png()` … `dev.off()` · `write.csv()` | `plt.savefig()` · `.to_csv()` 💾 |
+:::
 
-**Commit** 💾 your R script.
+**Commit** 💾 your R scripts.
 
 . . .
 
 Next class: **dplyr** (pandas, the R way) and **ggplot2** 🎨
 
 ::: notes
-75–80 min. Two students share their plot — first figures always get a nice reaction.
+76–80 min. Two students share their plot — first figures always get a nice reaction.
 :::
