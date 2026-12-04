@@ -228,17 +228,31 @@ Answers: 18 bp, first ATG, last TAA, 8 G/C → 0.44.
 
 ## `if` / `else` 🔀 {.smaller}
 
+:::: {.columns}
+::: {.column width="50%"}
 ```r
 gc <- 0.62
-
-if (gc > 0.6) {
-  print("GC-rich")
-} else if (gc > 0.4) {
+if (gc > 0.4) {
   print("normal")
+} else if (gc > 0.6) {
+  print("GC-rich")
 } else {
   print("AT-rich")
 }
 ```
+:::
+::: {.column width="50%"}
+`gc` is **0.62**: what does it print? 🤔
+
+::: {.fragment}
+`[1] "normal"` 😱 a **wrong answer**, no error
+
+Only the **first** TRUE condition runs, from the top: `0.62 > 0.4` is already TRUE.
+
+✅ Strictest condition first: `> 0.6`, then `> 0.4`
+:::
+:::
+::::
 
 . . .
 
@@ -248,44 +262,12 @@ if (gc > 0.6) {
 | indentation = block | `{ }` = block (indent anyway! 🙏) |
 | `elif` | `else if` |
 
-⚠️ `else` must be on the **same line** as the closing `}`. On a new line → `Error: unexpected 'else'` 🐛
+⚠️ `else` on the **same line** as `}`, otherwise `Error: unexpected 'else'` 🐛
 
 ::: notes
-36–40 min. The else trap: R thinks the if is finished at the end of the } line. Show the error once.
-:::
-
-## Spot the bug 🐛 {.smaller}
-
-A colleague's code. `gc` is **0.62**, so the answer should be `"GC-rich"`… right? 🤔
-
-```r
-gc <- 0.62
-
-if (gc > 0.4) {
-  print("normal")
-} else if (gc > 0.6) {
-  print("GC-rich")
-} else {
-  print("AT-rich")
-}
-```
-
-What does it print? Write your guess in the chat ✍️
-
-. . .
-
-`[1] "normal"` 😱 No error, no warning: just a **wrong answer**.
-
-. . .
-
-R checks the conditions **from the top** and runs only the **first** TRUE one. `0.62 > 0.4` is already TRUE, so `gc > 0.6` is never checked.
-
-✅ Fix: put the **strictest** condition first: `> 0.6`, then `> 0.4`, then `else`. Same in Python with `elif` 🐍
-
-::: notes
-40–43 min. Let them vote in the chat before revealing.
-Point: the "GC-rich" branch can NEVER run here, for any value: every gc > 0.6 is also > 0.4.
-Silent logic bugs are worse than errors (week 7 debugging): test with a value for each branch (0.7, 0.5, 0.3).
+36–41 min. Let them guess in the chat before revealing. The "GC-rich" branch can NEVER run here: every gc > 0.6 is also > 0.4.
+Same in Python with elif. Silent logic bugs are worse than errors (week 7): test one value per branch (0.7, 0.5, 0.3).
+The else trap: R thinks the if is finished at the end of the } line. Show the error once.
 :::
 
 ## One value or a whole vector? 🎯 {.smaller}
@@ -320,7 +302,7 @@ switch(codon, "ATG" = "start", "TAA" = , "TAG" = , "TGA" = "stop", "other")   # 
 ```
 
 ::: notes
-43–45 min. Before R 4.2 (2022) if() with a vector only WARNED and silently used the first element — a classic hidden bug.
+41–44 min. Before R 4.2 (2022) if() with a vector only WARNED and silently used the first element — a classic hidden bug.
 Since R 4.2 it's an error. Older tutorials may still show the warning.
 ifelse works on data frame columns too: seqs$class <- ifelse(seqs$gc_content > 45, "high", "low").
 switch: R looks for the argument named like the value; the last unnamed one is the default.
@@ -369,7 +351,7 @@ for (base in strsplit(dna, "")[[1]]) { ... }
 ⚠️ `1:length(x)` on an **empty** `x` gives `1 0` (two rounds!). Safe version: `seq_along(x)` 🛡️
 
 ::: notes
-45–49 min. Answer to the warm-up: for (base in dna) runs ONCE, with the whole string.
+44–49 min. Answer to the warm-up: for (base in dna) runs ONCE, with the whole string.
 Tell them: in R, loops are fine but often unnecessary: vector maths (week 11) and ifelse() do the work.
 :::
 
