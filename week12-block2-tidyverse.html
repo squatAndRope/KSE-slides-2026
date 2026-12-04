@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.7.33">
 
   <meta name="author" content="Klaudia Brzezińska">
-  <title>Programming and Computing Basics – Week 12 · Block 1 — dplyr: pandas, the R way</title>
+  <title>Programming and Computing Basics – Week 12 · Block 2 — tidyverse: dplyr + ggplot2</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -193,7 +193,7 @@
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">Week 12 · Block 1 — dplyr: pandas, the R way</h1>
+  <h1 class="title">Week 12 · Block 2 — tidyverse: dplyr + ggplot2</h1>
   <p class="subtitle">Programming and Computing Basics · KSE 2026</p>
 
 <div class="quarto-title-authors">
@@ -207,7 +207,7 @@ Klaudia Brzezińska
 </section>
 <section id="warm-up" class="slide level2 smaller">
 <h2>Warm-up 🔥</h2>
-<p>⏱️ 5 min · RStudio</p>
+<p>⏱️ 5 min · RStudio, base R</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a>seqs <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/samples.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <ol type="1">
 <li>How many rows?</li>
@@ -215,7 +215,7 @@ Klaudia Brzezińska
 <li>The mean <code>length</code> 🤔</li>
 </ol>
 <aside class="notes">
-<p>0–5 min. Base R recall from last class: nrow(), seqs[seqs<span class="math inline">\(gc_content &gt; 50, ], mean(seqs\)</span>length). Have samples.csv in the chat (columns: sample, organism, gc_content, length).</p>
+<p>0–5 min. Base R recall: nrow(), seqs[seqs<span class="math inline">\(gc_content &gt; 50, ], mean(seqs\)</span>length). Have samples.csv in the chat (columns: sample, organism, gc_content, length).</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -227,20 +227,75 @@ Klaudia Brzezińska
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+</section>
+<section id="the-tidyverse" class="slide level2 smaller">
+<h2>The tidyverse 🌌</h2>
+<p>A <strong>family of packages</strong> for data analysis, built to work together:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Package</th>
+<th>Job</th>
+<th>Python 🐍</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>dplyr</strong></td>
+<td>change tables: filter, sort, group</td>
+<td>pandas</td>
+</tr>
+<tr class="even">
+<td><strong>ggplot2</strong></td>
+<td>plots</td>
+<td>matplotlib / seaborn</td>
+</tr>
+<tr class="odd">
+<td>readr</td>
+<td>read CSV: <code>read_csv()</code></td>
+<td><code>pd.read_csv()</code></td>
+</tr>
+<tr class="even">
+<td>tidyr, stringr, …</td>
+<td>reshape tables, text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">install.packages</span>(<span class="st">"tidyverse"</span>)   <span class="co"># once, in the Console (takes a few minutes ☕)</span></span>
+<span id="cb2-2"><a></a><span class="fu">library</span>(tidyverse)              <span class="co"># at the top of every script: loads them all</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Install failed? Install only what we need today: <code>install.packages(c("dplyr", "ggplot2"))</code>, then <code>library(dplyr)</code> + <code>library(ggplot2)</code> 🛟</p>
+<aside class="notes">
+<p>5–9 min. library(tidyverse) prints a list of “Conflicts”: dplyr::filter() masks stats::filter(). Normal, not an error. tidyverse = 100+ dependencies; on some Linux/conda setups it fails on system libraries: the two-package fallback always works. Python parallel: pip install pandas ↔︎ install.packages(); import pandas ↔︎ library(). renv = venv for R, just mention.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
 </section>
 <section id="base-r-works-but" class="slide level2 smaller">
 <h2>Base R works, but… 😵</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a>seqs[seqs<span class="sc">$</span>gc_content <span class="sc">&gt;</span> <span class="dv">50</span> <span class="sc">&amp;</span> seqs<span class="sc">$</span>organism <span class="sc">==</span> <span class="st">"Escherichia coli"</span>, <span class="fu">c</span>(<span class="st">"sample"</span>, <span class="st">"length"</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>seqs[seqs<span class="sc">$</span>gc_content <span class="sc">&gt;</span> <span class="dv">50</span> <span class="sc">&amp;</span> seqs<span class="sc">$</span>organism <span class="sc">==</span> <span class="st">"Escherichia coli"</span>, <span class="fu">c</span>(<span class="st">"sample"</span>, <span class="st">"length"</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Lots of <code>$</code>, <code>[ , ]</code> and repeating <code>seqs</code> 😩</p>
+<div class="fragment">
+<p><strong>dplyr</strong>: <strong>verbs</strong> that read like sentences, joined with the pipe <code>|&gt;</code> ✨</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a>seqs <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a></a>  <span class="fu">filter</span>(gc_content <span class="sc">&gt;</span> <span class="dv">50</span>, organism <span class="sc">==</span> <span class="st">"Escherichia coli"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a></a>  <span class="fu">select</span>(sample, length)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="fragment">
-<p><strong>dplyr</strong>: a package with <strong>verbs</strong> that read like sentences ✨</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>seqs <span class="sc">|&gt;</span></span>
-<span id="cb3-2"><a></a>  <span class="fu">filter</span>(gc_content <span class="sc">&gt;</span> <span class="dv">50</span>, organism <span class="sc">==</span> <span class="st">"Escherichia coli"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb3-3"><a></a>  <span class="fu">select</span>(sample, length)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>|&gt;</code> = <strong>“and then”</strong>: the result on the left goes into the function on the right. Like <code>|</code> in Bash (week 2) 🐚</p>
+<p>Shortcut: <strong>Ctrl/Cmd + Shift + M</strong> ⌨️</p>
 <aside class="notes">
-<p>5–8 min. Read the dplyr version out loud: “take seqs, then filter, then select”.</p>
+<p>9–13 min. Read the dplyr version out loud: “take seqs, then filter, then select”. You’ll see %&gt;% in tutorials: same idea, older. If the shortcut inserts %&gt;%: Tools → Global Options → Code → “Use native pipe operator”.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -254,149 +309,8 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="install-once-load-every-time" class="slide level2 smaller">
-<h2>Install once, load every time 📦</h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"dplyr"</span>, <span class="st">"ggplot2"</span>))   <span class="co"># once, in the Console</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="fu">library</span>(dplyr)                             <span class="co"># at the top of every script</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<p>Same idea as Python:</p>
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>Python</th>
-<th>R</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>pip install pandas</code></td>
-<td><code>install.packages("dplyr")</code></td>
-</tr>
-<tr class="even">
-<td><code>import pandas as pd</code></td>
-<td><code>library(dplyr)</code></td>
-</tr>
-<tr class="odd">
-<td><code>pip freeze &gt; requirements.txt</code></td>
-<td><code>renv::snapshot()</code> → <code>renv.lock</code></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="fragment">
-<p>🌌 dplyr and ggplot2 belong to the <strong>tidyverse</strong>, a family of data packages. In tutorials you’ll see <code>library(tidyverse)</code>: it loads them all at once (plus <code>readr::read_csv()</code>, <code>tidyr</code>, <code>stringr</code>…). Same functions, bigger install.</p>
-<aside class="notes">
-<p>8–12 min. Why not library(tidyverse) here: it pulls in 100+ dependencies (slow, sometimes fails on system libs); loading only what we use shows where each function comes from, like import in Python. Install ggplot2 now too, next block needs it. Messages about “masked objects” when loading dplyr are normal, not errors. renv = venv for R (week 10): renv::init() makes a project-local library, renv.lock is the shopping list, renv::restore() rebuilds it. Just mention it, not needed for the project. conda can install R packages too (r-dplyr).</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="the-pipe" class="slide level2 smaller">
-<h2>The pipe <code>|&gt;</code> 🚰</h2>
-<p><code>|&gt;</code> = <strong>“and then”</strong>: the result on the left goes into the function on the right</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">head</span>()          <span class="co"># same as head(seqs)</span></span>
-<span id="cb6-2"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">nrow</span>()          <span class="co"># same as nrow(seqs)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<p>Chain steps, top to bottom, like a recipe 📜</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>seqs <span class="sc">|&gt;</span></span>
-<span id="cb7-2"><a></a>  <span class="fu">filter</span>(length <span class="sc">&gt;</span> <span class="dv">1000</span>) <span class="sc">|&gt;</span></span>
-<span id="cb7-3"><a></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(gc_content)) <span class="sc">|&gt;</span></span>
-<span id="cb7-4"><a></a>  <span class="fu">head</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<div class="fragment">
-<p>Keyboard shortcut: <strong>Ctrl/Cmd + Shift + M</strong> ⌨️</p>
-<aside class="notes">
-<p>12–16 min. You may see %&gt;% in older code and tutorials: same idea, from the magrittr package. |&gt; needs R 4.1+. If the shortcut inserts %&gt;%: Tools → Global Options → Code → “Use native pipe operator”.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="youve-piped-before" class="slide level2 smaller">
-<h2>You’ve piped before! 🐚</h2>
-<p>Week 2, Bash: <strong><code>|</code></strong> sends the output of one command into the next</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a></a><span class="fu">grep</span> <span class="at">-v</span> <span class="st">"^sample"</span> data/samples.csv <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-d</span> <span class="st">","</span> <span class="at">-f</span> 2 <span class="kw">|</span> <span class="fu">sort</span> <span class="kw">|</span> <span class="fu">uniq</span> <span class="at">-c</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<p>R, today: <strong><code>|&gt;</code></strong> sends a table into the next function</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">count</span>(organism)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<div class="fragment">
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>Bash 🐚</th>
-<th>dplyr 🇷</th>
-<th>pandas 🐼</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>|</code></td>
-<td><code>|&gt;</code></td>
-<td><code>.</code> method chaining</td>
-</tr>
-<tr class="even">
-<td><code>grep</code></td>
-<td><code>filter()</code></td>
-<td><code>df[df["x"] &gt; 5]</code></td>
-</tr>
-<tr class="odd">
-<td><code>cut -f 2</code></td>
-<td><code>select()</code></td>
-<td><code>df[["a"]]</code></td>
-</tr>
-<tr class="even">
-<td><code>sort</code></td>
-<td><code>arrange()</code></td>
-<td><code>sort_values()</code></td>
-</tr>
-<tr class="odd">
-<td><code>sort | uniq -c</code></td>
-<td><code>count()</code></td>
-<td><code>value_counts()</code></td>
-</tr>
-<tr class="even">
-<td><code>head -n 3</code></td>
-<td><code>head(3)</code> / <code>slice_head(n = 3)</code></td>
-<td><code>.head(3)</code></td>
-</tr>
-</tbody>
-</table>
-<p>Same idea, 3 languages: <strong>small steps, chained</strong> 🔗</p>
-<aside class="notes">
-<p>~4 min. The Bash version counts organisms from the CSV (assumes organism is column 2 and no commas inside values). Point: they already think in pipelines; dplyr is the table-aware version.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="five-verbs" class="slide level2 smaller">
-<h2>Five verbs 🧰</h2>
+<section id="dplyr-five-verbs-group_by" class="slide level2 smaller">
+<h2>dplyr: five verbs + group_by 🧰</h2>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -431,39 +345,17 @@ Klaudia Brzezińska
 <td><strong>one number</strong> from many</td>
 <td><code>.mean()</code>, <code>.count()</code></td>
 </tr>
+<tr class="even">
+<td><code>group_by()</code></td>
+<td>do it <strong>per group</strong></td>
+<td><code>groupby()</code></td>
+</tr>
 </tbody>
 </table>
 <div class="fragment">
-<ul>
-<li><code>group_by()</code>: do it <strong>per group</strong> (= <code>groupby()</code>) 👥</li>
-</ul>
-<aside class="notes">
-<p>16–20 min. The pandas column is the key: they already know every one of these ideas.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="filter-select" class="slide level2 smaller">
-<h2><code>filter</code> &amp; <code>select</code> 🎯</h2>
-<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">filter</span>(gc_content <span class="sc">&gt;</span> <span class="dv">50</span>)                         <span class="co"># rows</span></span>
-<span id="cb10-2"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">filter</span>(organism <span class="sc">==</span> <span class="st">"Escherichia coli"</span>, length <span class="sc">&gt;</span> <span class="dv">1000</span>)    <span class="co"># comma = AND</span></span>
-<span id="cb10-3"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">filter</span>(organism <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Escherichia coli"</span>, <span class="st">"Mus musculus"</span>))</span>
-<span id="cb10-4"><a></a></span>
-<span id="cb10-5"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">select</span>(sample, gc_content)                      <span class="co"># columns</span></span>
-<span id="cb10-6"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span>length)                                 <span class="co"># all except length</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
 <p>No quotes around column names, no <code>seqs$</code> 🙌</p>
 <aside class="notes">
-<p>20–25 min. %in% is the R version of Python’s “in”.</p>
+<p>13–15 min. They already know every idea from pandas; only the names change.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -477,22 +369,24 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="arrange-mutate" class="slide level2 smaller">
-<h2><code>arrange</code> &amp; <code>mutate</code> 🔃</h2>
-<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">arrange</span>(length)                <span class="co"># smallest first</span></span>
-<span id="cb11-2"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(length))          <span class="co"># largest first</span></span>
-<span id="cb11-3"><a></a></span>
-<span id="cb11-4"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(length, <span class="at">n =</span> <span class="dv">3</span>)       <span class="co"># top 3 🥇</span></span>
-<span id="cb11-5"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">slice_min</span>(length, <span class="at">n =</span> <span class="dv">3</span>)       <span class="co"># bottom 3</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="filter-select-arrange-mutate" class="slide level2 smaller">
+<h2><code>filter</code> · <code>select</code> · <code>arrange</code> · <code>mutate</code> 🎯</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">filter</span>(gc_content <span class="sc">&gt;</span> <span class="dv">50</span>)                                  <span class="co"># rows</span></span>
+<span id="cb5-2"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">filter</span>(organism <span class="sc">==</span> <span class="st">"Escherichia coli"</span>, length <span class="sc">&gt;</span> <span class="dv">1000</span>)    <span class="co"># comma = AND</span></span>
+<span id="cb5-3"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">filter</span>(organism <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Escherichia coli"</span>, <span class="st">"Mus musculus"</span>))</span>
+<span id="cb5-4"><a></a></span>
+<span id="cb5-5"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">select</span>(sample, gc_content)          <span class="co"># columns</span></span>
+<span id="cb5-6"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span>length)                     <span class="co"># all except length</span></span>
+<span id="cb5-7"><a></a></span>
+<span id="cb5-8"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(length))               <span class="co"># longest first</span></span>
+<span id="cb5-9"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(length, <span class="at">n =</span> <span class="dv">3</span>)            <span class="co"># top 3 🥇</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
-<div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>seqs <span class="ot">&lt;-</span> seqs <span class="sc">|&gt;</span></span>
-<span id="cb12-2"><a></a>  <span class="fu">mutate</span>(<span class="at">length_kb =</span> length <span class="sc">/</span> <span class="dv">1000</span>,</span>
-<span id="cb12-3"><a></a>         <span class="at">high_gc   =</span> gc_content <span class="sc">&gt;</span> <span class="dv">50</span>)  <span class="co"># TRUE / FALSE</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<div class="fragment">
-<p>⚠️ dplyr <strong>never changes</strong> <code>seqs</code> by itself: save with <code>seqs &lt;- ...</code></p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a>seqs <span class="ot">&lt;-</span> seqs <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a></a>  <span class="fu">mutate</span>(<span class="at">length_kb =</span> length <span class="sc">/</span> <span class="dv">1000</span>,</span>
+<span id="cb6-3"><a></a>         <span class="at">high_gc   =</span> gc_content <span class="sc">&gt;</span> <span class="dv">50</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>⚠️ dplyr <strong>never changes</strong> <code>seqs</code> by itself: save the result with <code>seqs &lt;- ...</code></p>
 <aside class="notes">
-<p>25–30 min. Same as pandas: a new DataFrame unless you assign it.</p>
+<p>15–21 min. %in% from last block. desc() = descending. Same as pandas: a new table unless you assign it.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -509,16 +403,21 @@ Klaudia Brzezińska
 <section id="group_by-summarise" class="slide level2 smaller">
 <h2><code>group_by</code> + <code>summarise</code> 👥</h2>
 <p>The most useful pair in data analysis:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a>seqs <span class="sc">|&gt;</span></span>
-<span id="cb13-2"><a></a>  <span class="fu">group_by</span>(organism) <span class="sc">|&gt;</span></span>
-<span id="cb13-3"><a></a>  <span class="fu">summarise</span>(<span class="at">n_samples   =</span> <span class="fu">n</span>(),</span>
-<span id="cb13-4"><a></a>            <span class="at">mean_gc     =</span> <span class="fu">mean</span>(gc_content),</span>
-<span id="cb13-5"><a></a>            <span class="at">max_length  =</span> <span class="fu">max</span>(length))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>seqs <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a></a>  <span class="fu">group_by</span>(organism) <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a></a>  <span class="fu">summarise</span>(<span class="at">n_samples  =</span> <span class="fu">n</span>(),</span>
+<span id="cb7-4"><a></a>            <span class="at">mean_gc    =</span> <span class="fu">mean</span>(gc_content),</span>
+<span id="cb7-5"><a></a>            <span class="at">max_length =</span> <span class="fu">max</span>(length))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<pre><code># A tibble: 3 × 4
+  organism         n_samples mean_gc max_length
+  &lt;chr&gt;                &lt;int&gt;   &lt;dbl&gt;      &lt;int&gt;
+1 Escherichia coli         4    51.1       2100
+2 Homo sapiens             4    41.2       1530
+3 Mus musculus             4    42.8       1410</code></pre>
 <div class="fragment">
-<p>Just counting? There’s a shortcut:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">count</span>(organism, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Just counting? <code>seqs |&gt; count(organism, sort = TRUE)</code> (= <code>value_counts()</code>) · Quick look? <code>glimpse(seqs)</code> (= <code>str()</code>) 👀</p>
 <aside class="notes">
-<p>30–35 min. Compare live with pandas: df.groupby(“organism”)[“gc_content”].mean(). n() = number of rows in the group.</p>
+<p>21–25 min. A tibble = tidyverse’s data frame, prints more neatly (shows types, rounds). Compare with pandas: df.groupby(“organism”)[“gc_content”].mean(). n() = rows in the group.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -532,49 +431,20 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="first-look-the-dplyr-way" class="slide level2 smaller">
-<h2>First look, the dplyr way 👀</h2>
-<p>Last week’s checklist, now with dplyr helpers:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a><span class="fu">glimpse</span>(seqs)                 <span class="co"># str(), but tidier: one line per column</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<pre><code>Rows: 12
-Columns: 4
-$ sample     &lt;chr&gt; "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s0…
-$ organism   &lt;chr&gt; "Homo sapiens", "Homo sapiens", "Homo sapiens", "Homo sapie…
-$ gc_content &lt;dbl&gt; 41.2, 39.8, 43.5, 40.1, 42.0, 44.3, 41.7, 50.8, 51.2, 52.4,…
-$ length     &lt;int&gt; 1200, 980, 1530, 1100, 1340, 870, 1020, 2100, 1850, 1960, 7…</code></pre>
-<div class="sourceCode" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">distinct</span>(organism)                    <span class="co"># which organisms?    (unique)</span></span>
-<span id="cb17-2"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">count</span>(organism, <span class="at">sort =</span> <span class="cn">TRUE</span>)          <span class="co"># how many each?      (value_counts)</span></span>
-<span id="cb17-3"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(gc_content, <span class="at">n =</span> <span class="dv">3</span>)          <span class="co"># top 3 by GC         (nlargest)</span></span>
-<span id="cb17-4"><a></a>seqs <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.x))))   <span class="co"># NA per column (isna().sum())</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<aside class="notes">
-<p>~3 min. <dbl> = “double” = numeric (pandas float64). glimpse() fits wide tables on screen where str() wraps. The across() line is the most “magic” one: read it as “for every column, count the NAs”. Don’t drill it.</dbl></p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="exercise-your-project-questions-in-r" class="slide level2 smaller">
-<h2>Exercise: your project questions, in R 🔄</h2>
-<p>⏱️ 35 min · breakout rooms · pairs · file: <strong><code>scripts/questions.R</code></strong></p>
+<section id="exercise-1-ask-the-table-dplyr-style" class="slide level2 smaller">
+<h2>Exercise 1: ask the table, dplyr style 🧐</h2>
+<p>⏱️ 12 min · your own screen · file: <strong><code>scripts/tidy.R</code></strong> · react ✅</p>
 <p>Use <code>data/samples.csv</code> (or <strong>your own project data</strong> 🎯):</p>
 <ol type="1">
-<li><strong>Q1</strong> · <code>summary()</code> of the numeric columns</li>
-<li><strong>Q2</strong> · top 3 and bottom 3 by <code>length</code> (<code>slice_max</code> / <code>slice_min</code>)</li>
-<li><strong>Q3</strong> · per <code>organism</code>: number of samples + mean <code>gc_content</code></li>
-<li><strong>Q4</strong> · how many samples have <code>length &gt; 1000</code>? What <strong>%</strong> of all?</li>
-<li><strong>Q5</strong> · are <code>length</code> and <code>gc_content</code> related? <code>cor(seqs$length, seqs$gc_content)</code></li>
+<li>Only the <em>Mus musculus</em> samples, columns <code>sample</code> and <code>length</code></li>
+<li>Top 3 samples by <code>gc_content</code></li>
+<li>Add <code>length_kb</code>, then sort by it</li>
+<li>Per <code>organism</code>: number of samples + mean <code>gc_content</code> + mean <code>length</code></li>
+<li>How many samples have <code>length &gt; 1000</code>?</li>
 </ol>
-<p>💡 <strong>Bonus:</strong> <code>mutate()</code> a <code>length_kb</code> column and sort by it</p>
-<p><strong>Commit</strong> 💾 <code>questions.R</code></p>
+<p>💡 <strong>Bonus:</strong> what % of all samples is that?</p>
 <aside class="notes">
-<p>35–75 min. These are exactly the 5 required project questions: they practise the logic twice. Q4 hint: nrow(filter(…)) and divide by nrow(seqs); or mean(seqs$length &gt; 1000) * 100 (TRUE = 1 trick from last class). Common issues: forgot library(dplyr) → “could not find function filter”; == vs =.</p>
+<p>25–37 min. Q5: seqs |&gt; filter(length &gt; 1000) |&gt; nrow() → 9. Bonus: mean(seqs$length &gt; 1000) * 100 → 75 (TRUE = 1). Common issues: forgot library() → “could not find function filter”; = instead of == inside filter().</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -587,17 +457,208 @@ $ length     &lt;int&gt; 1200, 980, 1530, 1100, 1340, 870, 1020, 2100, 1850, 196
           display:block!important;
       }</style></aside>
 </section>
-<section id="wrap-up" class="slide level2 smaller">
-<h2>Wrap-up ✅</h2>
-<div class="sourceCode" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a></a>seqs <span class="sc">|&gt;</span>                          <span class="co"># take the data, and then…</span></span>
-<span id="cb18-2"><a></a>  <span class="fu">filter</span>(length <span class="sc">&gt;</span> <span class="dv">1000</span>) <span class="sc">|&gt;</span>       <span class="co"># keep some rows</span></span>
-<span id="cb18-3"><a></a>  <span class="fu">mutate</span>(<span class="at">kb =</span> length <span class="sc">/</span> <span class="dv">1000</span>) <span class="sc">|&gt;</span>  <span class="co"># add a column</span></span>
-<span id="cb18-4"><a></a>  <span class="fu">group_by</span>(organism) <span class="sc">|&gt;</span>          <span class="co"># per group…</span></span>
-<span id="cb18-5"><a></a>  <span class="fu">summarise</span>(<span class="at">mean_kb =</span> <span class="fu">mean</span>(kb))  <span class="co"># …one number</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="ggplot2-a-plot-is-built-in-layers" class="slide level2 smaller">
+<h2>ggplot2: a plot is built in layers 🧱</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Question</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>data</strong></td>
+<td>which table?</td>
+<td><code>seqs</code></td>
+</tr>
+<tr class="even">
+<td><strong>aes</strong> (aesthetics)</td>
+<td>which column goes <strong>where</strong>?</td>
+<td>x = length, y = gc_content</td>
+</tr>
+<tr class="odd">
+<td><strong>geom</strong></td>
+<td>which <strong>shape</strong>?</td>
+<td>points, bars, boxes</td>
+</tr>
+</tbody>
+</table>
 <div class="fragment">
-<p>Next block: <strong>ggplot2</strong>, plots you can put in a thesis 🎨</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a><span class="fu">ggplot</span>(seqs, <span class="fu">aes</span>(<span class="at">x =</span> length, <span class="at">y =</span> gc_content)) <span class="sc">+</span></span>
+<span id="cb9-2"><a></a>  <span class="fu">geom_point</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="fragment">
+<p>Layers are added with <strong><code>+</code></strong> (not <code>|&gt;</code>!) ➕</p>
 <aside class="notes">
-<p>75–80 min. One pair shares their Q3 result.</p>
+<p>37–41 min. Draw it as a recipe: data → map columns → choose a shape. matplotlib: step by step (scatter, title, xlabel…). ggplot2: describe the plot, then add layers. The + vs |&gt; mix-up is the #1 error of the block.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="four-plots-you-will-actually-use" class="slide level2 smaller">
+<h2>Four plots you will actually use 📊</h2>
+<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a><span class="fu">ggplot</span>(seqs, <span class="fu">aes</span>(<span class="at">x =</span> gc_content)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">15</span>)    <span class="co"># distribution</span></span>
+<span id="cb10-2"><a></a><span class="fu">ggplot</span>(seqs, <span class="fu">aes</span>(<span class="at">x =</span> length, <span class="at">y =</span> gc_content)) <span class="sc">+</span> <span class="fu">geom_point</span>()     <span class="co"># relationship</span></span>
+<span id="cb10-3"><a></a><span class="fu">ggplot</span>(seqs, <span class="fu">aes</span>(<span class="at">x =</span> organism, <span class="at">y =</span> gc_content)) <span class="sc">+</span> <span class="fu">geom_boxplot</span>() <span class="co"># compare groups</span></span>
+<span id="cb10-4"><a></a><span class="fu">ggplot</span>(seqs, <span class="fu">aes</span>(<span class="at">x =</span> organism)) <span class="sc">+</span> <span class="fu">geom_bar</span>()                     <span class="co"># count per group</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ggplot2 🇷</th>
+<th>base R (last week)</th>
+<th>matplotlib 🐍</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>geom_histogram()</code></td>
+<td><code>hist()</code></td>
+<td><code>plt.hist()</code></td>
+</tr>
+<tr class="even">
+<td><code>geom_point()</code></td>
+<td><code>plot(x, y)</code></td>
+<td><code>plt.scatter()</code></td>
+</tr>
+<tr class="odd">
+<td><code>geom_boxplot()</code></td>
+<td><code>boxplot()</code></td>
+<td><code>df.boxplot()</code></td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>41–45 min. Run all four live. geom_bar counts rows itself, no group_by needed.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="colour-labels-a-clean-look" class="slide level2 smaller">
+<h2>Colour, labels, a clean look 🎨</h2>
+<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="fu">ggplot</span>(seqs, <span class="fu">aes</span>(<span class="at">x =</span> length, <span class="at">y =</span> gc_content, <span class="at">colour =</span> organism)) <span class="sc">+</span>   <span class="co"># colour = a column</span></span>
+<span id="cb11-2"><a></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb11-3"><a></a>  <span class="fu">labs</span>(<span class="at">title  =</span> <span class="st">"GC content vs sequence length"</span>,</span>
+<span id="cb11-4"><a></a>       <span class="at">x      =</span> <span class="st">"Length (bp)"</span>, <span class="at">y =</span> <span class="st">"GC content (%)"</span>,</span>
+<span id="cb11-5"><a></a>       <span class="at">colour =</span> <span class="st">"Organism"</span>) <span class="sc">+</span></span>
+<span id="cb11-6"><a></a>  <span class="fu">theme_minimal</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<ul>
+<li>Inside <code>aes()</code> = <strong>data</strong> (<code>colour = organism</code>) → legend appears <strong>automatically</strong> ✨</li>
+<li>Outside <code>aes()</code> = <strong>style</strong> (<code>fill = "steelblue"</code>)</li>
+<li>One panel per group: <code>+ facet_wrap(~ organism)</code> 🪟</li>
+</ul>
+<p>Colour by group in matplotlib = a <strong>loop</strong> over groups. In ggplot2 = <strong>one word</strong> 💪</p>
+<aside class="notes">
+<p>45–51 min. Rule of thumb: depends on a column → inside aes(); fixed value → outside. Try theme_bw(), theme_classic().</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="dplyr-ggplot2" class="slide level2 smaller">
+<h2>dplyr → ggplot2 🤝</h2>
+<p>Summarise first, then plot the summary:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>seqs <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a></a>  <span class="fu">group_by</span>(organism) <span class="sc">|&gt;</span></span>
+<span id="cb12-3"><a></a>  <span class="fu">summarise</span>(<span class="at">mean_length =</span> <span class="fu">mean</span>(length)) <span class="sc">|&gt;</span></span>
+<span id="cb12-4"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> organism, <span class="at">y =</span> mean_length)) <span class="sc">+</span></span>
+<span id="cb12-5"><a></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb12-6"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Mean length per organism"</span>, <span class="at">x =</span> <span class="st">"Organism"</span>, <span class="at">y =</span> <span class="st">"Mean length (bp)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<p><code>|&gt;</code> until the table is ready, then <strong><code>+</code></strong> for the layers ⚠️</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="fu">ggsave</span>(<span class="st">"results/mean_length.png"</span>, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">5</span>)    <span class="co"># saves the last plot 💾</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>No <code>png()</code> … <code>dev.off()</code> this time 🙌</p>
+<aside class="notes">
+<p>51–56 min. geom_col = bar heights from the data; geom_bar = counts rows. ggsave width/height in inches.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="exercise-2-three-plots" class="slide level2 smaller">
+<h2>Exercise 2: three plots 🖼️</h2>
+<p>⏱️ 20 min · breakout rooms · pairs · same file <strong><code>scripts/tidy.R</code></strong></p>
+<ol type="1">
+<li>📊 Histogram of <code>gc_content</code>, filled with a colour of your choice</li>
+<li>⚫ Scatter <code>length</code> vs <code>gc_content</code>, <strong>coloured by</strong> <code>organism</code></li>
+<li>📦 Bar chart of <strong>mean</strong> <code>length</code> per organism (dplyr → <code>geom_col</code>)</li>
+<li>Every plot: title + axis labels (<code>labs()</code>) + a theme</li>
+<li>Save all three with <code>ggsave()</code> into <code>results/</code></li>
+</ol>
+<p>💡 <strong>Bonus:</strong> <code>facet_wrap(~ organism)</code> on the scatter, or one plot from <strong>your project</strong> 🎯</p>
+<p><strong>Commit</strong> 💾 <code>tidy.R</code> (not the PNGs 🙈)</p>
+<aside class="notes">
+<p>56–76 min. Common issues: |&gt; instead of + (error “could not find function geom_point” or weird pipe errors), colour outside aes() with a column name, results/ folder missing.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="wrap-up-one-pipeline" class="slide level2 smaller">
+<h2>Wrap-up: one pipeline ✅</h2>
+<div class="sourceCode" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb14-2"><a></a></span>
+<span id="cb14-3"><a></a><span class="fu">read_csv</span>(<span class="st">"data/samples.csv"</span>) <span class="sc">|&gt;</span>          <span class="co"># read           (readr)</span></span>
+<span id="cb14-4"><a></a>  <span class="fu">filter</span>(length <span class="sc">&gt;</span> <span class="dv">1000</span>) <span class="sc">|&gt;</span>               <span class="co"># keep rows      (dplyr)</span></span>
+<span id="cb14-5"><a></a>  <span class="fu">mutate</span>(<span class="at">kb =</span> length <span class="sc">/</span> <span class="dv">1000</span>) <span class="sc">|&gt;</span>          <span class="co"># new column</span></span>
+<span id="cb14-6"><a></a>  <span class="fu">group_by</span>(organism) <span class="sc">|&gt;</span>                  <span class="co"># per group…</span></span>
+<span id="cb14-7"><a></a>  <span class="fu">summarise</span>(<span class="at">mean_kb =</span> <span class="fu">mean</span>(kb)) <span class="sc">|&gt;</span>       <span class="co"># …one number</span></span>
+<span id="cb14-8"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> organism, <span class="at">y =</span> mean_kb)) <span class="sc">+</span>   <span class="co"># plot        (ggplot2)</span></span>
+<span id="cb14-9"><a></a>  <span class="fu">geom_col</span>()</span>
+<span id="cb14-10"><a></a><span class="fu">ggsave</span>(<span class="st">"results/mean_kb.png"</span>)            <span class="co"># save</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<p>Next class: <strong>Python vs R</strong> side by side, and the last check before your deadline 🏁</p>
+<aside class="notes">
+<p>76–80 min. read_csv() (readr) vs read.csv() (base): same job, readr is faster and gives a tibble. One pair shares their scatter plot.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;

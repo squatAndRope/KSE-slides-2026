@@ -91,74 +91,95 @@
     "text": "Before you go 📌\n\nPush everything 💾\nExam date at the top of your README 📅\nCheck your project runs on a clean clone of your repo:\n\ngit clone &lt;your repo&gt; test-clone\ncd test-clone\npython3 -m venv .venv && source .venv/bin/activate   # ⭐ if you use a venv\npip install -r requirements.txt\npython scripts/main.py\n\nSee you at your exam 💛\n\n75–80 min. The clean-clone test catches missing files — a very common exam-day surprise."
   },
   {
-    "objectID": "week12-block2-ggplot2.html#warm-up",
-    "href": "week12-block2-ggplot2.html#warm-up",
-    "title": "Week 12 · Block 2 — Plots with ggplot2",
+    "objectID": "week12-block2-tidyverse.html#warm-up",
+    "href": "week12-block2-tidyverse.html#warm-up",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
     "section": "Warm-up 🔥",
-    "text": "Warm-up 🔥\n⏱️ 5 min · with dplyr\nlibrary(dplyr)\nseqs &lt;- read.csv(\"data/samples.csv\")\nPer organism: how many samples, and the mean length? 🤔\n\n0–5 min. group_by(organism) |&gt; summarise(n = n(), mean_length = mean(length)). We’ll plot exactly this later in the block."
+    "text": "Warm-up 🔥\n⏱️ 5 min · RStudio, base R\nseqs &lt;- read.csv(\"data/samples.csv\")\n\nHow many rows?\nOnly the rows with gc_content above 50\nThe mean length 🤔\n\n\n0–5 min. Base R recall: nrow(), seqs[seqs\\(gc_content &gt; 50, ], mean(seqs\\)length). Have samples.csv in the chat (columns: sample, organism, gc_content, length)."
   },
   {
-    "objectID": "week12-block2-ggplot2.html#the-idea-a-plot-is-built-in-layers",
-    "href": "week12-block2-ggplot2.html#the-idea-a-plot-is-built-in-layers",
-    "title": "Week 12 · Block 2 — Plots with ggplot2",
-    "section": "The idea: a plot is built in layers 🧱",
-    "text": "The idea: a plot is built in layers 🧱\nEvery ggplot has 3 parts:\n\n\n\n\n\n\n\n\nPart\nQuestion\nExample\n\n\n\n\ndata\nwhich table?\nseqs\n\n\naes (aesthetics)\nwhich column goes where?\nx = length, y = gc_content\n\n\ngeom\nwhich shape?\npoints, bars, boxes\n\n\n\n\nlibrary(ggplot2)\n\nggplot(seqs, aes(x = length, y = gc_content)) +\n  geom_point()\n\n\nLayers are added with + (not |&gt;!) ➕\n\n5–12 min. Draw it as a recipe: data → map columns → choose a shape. The + vs |&gt; mix-up is the #1 error of the block."
+    "objectID": "week12-block2-tidyverse.html#the-tidyverse",
+    "href": "week12-block2-tidyverse.html#the-tidyverse",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
+    "section": "The tidyverse 🌌",
+    "text": "The tidyverse 🌌\nA family of packages for data analysis, built to work together:\n\n\n\nPackage\nJob\nPython 🐍\n\n\n\n\ndplyr\nchange tables: filter, sort, group\npandas\n\n\nggplot2\nplots\nmatplotlib / seaborn\n\n\nreadr\nread CSV: read_csv()\npd.read_csv()\n\n\ntidyr, stringr, …\nreshape tables, text\n\n\n\n\n\ninstall.packages(\"tidyverse\")   # once, in the Console (takes a few minutes ☕)\nlibrary(tidyverse)              # at the top of every script: loads them all\nInstall failed? Install only what we need today: install.packages(c(\"dplyr\", \"ggplot2\")), then library(dplyr) + library(ggplot2) 🛟\n\n5–9 min. library(tidyverse) prints a list of “Conflicts”: dplyr::filter() masks stats::filter(). Normal, not an error. tidyverse = 100+ dependencies; on some Linux/conda setups it fails on system libraries: the two-package fallback always works. Python parallel: pip install pandas ↔︎ install.packages(); import pandas ↔︎ library(). renv = venv for R, just mention."
   },
   {
-    "objectID": "week12-block2-ggplot2.html#matplotlib-vs-ggplot2",
-    "href": "week12-block2-ggplot2.html#matplotlib-vs-ggplot2",
-    "title": "Week 12 · Block 2 — Plots with ggplot2",
-    "section": "matplotlib vs ggplot2 🐍🤝🇷",
-    "text": "matplotlib vs ggplot2 🐍🤝🇷\n\n\nmatplotlib 🐍: step by step\nplt.scatter(df[\"length\"], df[\"gc_content\"])\nplt.title(\"GC vs length\")\nplt.xlabel(\"Length (bp)\")\nplt.ylabel(\"GC (%)\")\nplt.savefig(\"results/gc.png\")\n\nggplot2 🇷: describe, then add layers\nggplot(df, aes(x = length, y = gc_content)) +\n  geom_point() +\n  labs(title = \"GC vs length\",\n       x = \"Length (bp)\", y = \"GC (%)\")\nggsave(\"results/gc.png\")\n\n\nColour by group: matplotlib needs a loop over groups, ggplot2 needs one word: colour = organism 🎨\n\n12–15 min. The colour-by-group point is the best argument for ggplot2; show it on the next slides."
+    "objectID": "week12-block2-tidyverse.html#base-r-works-but",
+    "href": "week12-block2-tidyverse.html#base-r-works-but",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
+    "section": "Base R works, but… 😵",
+    "text": "Base R works, but… 😵\nseqs[seqs$gc_content &gt; 50 & seqs$organism == \"Escherichia coli\", c(\"sample\", \"length\")]\nLots of $, [ , ] and repeating seqs 😩\n\ndplyr: verbs that read like sentences, joined with the pipe |&gt; ✨\nseqs |&gt;\n  filter(gc_content &gt; 50, organism == \"Escherichia coli\") |&gt;\n  select(sample, length)\n\n\n|&gt; = “and then”: the result on the left goes into the function on the right. Like | in Bash (week 2) 🐚\nShortcut: Ctrl/Cmd + Shift + M ⌨️\n\n9–13 min. Read the dplyr version out loud: “take seqs, then filter, then select”. You’ll see %&gt;% in tutorials: same idea, older. If the shortcut inserts %&gt;%: Tools → Global Options → Code → “Use native pipe operator”."
   },
   {
-    "objectID": "week12-block2-ggplot2.html#four-plots-you-will-actually-use",
-    "href": "week12-block2-ggplot2.html#four-plots-you-will-actually-use",
-    "title": "Week 12 · Block 2 — Plots with ggplot2",
+    "objectID": "week12-block2-tidyverse.html#dplyr-five-verbs-group_by",
+    "href": "week12-block2-tidyverse.html#dplyr-five-verbs-group_by",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
+    "section": "dplyr: five verbs + group_by 🧰",
+    "text": "dplyr: five verbs + group_by 🧰\n\n\n\ndplyr 🇷\nWhat it does\npandas 🐼\n\n\n\n\nfilter()\nkeep rows that match\ndf[df[\"x\"] &gt; 5]\n\n\nselect()\nkeep columns\ndf[[\"a\", \"b\"]]\n\n\narrange()\nsort rows\nsort_values()\n\n\nmutate()\nadd a new column\ndf[\"new\"] = ...\n\n\nsummarise()\none number from many\n.mean(), .count()\n\n\ngroup_by()\ndo it per group\ngroupby()\n\n\n\n\nNo quotes around column names, no seqs$ 🙌\n\n13–15 min. They already know every idea from pandas; only the names change."
+  },
+  {
+    "objectID": "week12-block2-tidyverse.html#filter-select-arrange-mutate",
+    "href": "week12-block2-tidyverse.html#filter-select-arrange-mutate",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
+    "section": "filter · select · arrange · mutate 🎯",
+    "text": "filter · select · arrange · mutate 🎯\nseqs |&gt; filter(gc_content &gt; 50)                                  # rows\nseqs |&gt; filter(organism == \"Escherichia coli\", length &gt; 1000)    # comma = AND\nseqs |&gt; filter(organism %in% c(\"Escherichia coli\", \"Mus musculus\"))\n\nseqs |&gt; select(sample, gc_content)          # columns\nseqs |&gt; select(-length)                     # all except length\n\nseqs |&gt; arrange(desc(length))               # longest first\nseqs |&gt; slice_max(length, n = 3)            # top 3 🥇\n\nseqs &lt;- seqs |&gt;\n  mutate(length_kb = length / 1000,\n         high_gc   = gc_content &gt; 50)\n⚠️ dplyr never changes seqs by itself: save the result with seqs &lt;- ...\n\n15–21 min. %in% from last block. desc() = descending. Same as pandas: a new table unless you assign it."
+  },
+  {
+    "objectID": "week12-block2-tidyverse.html#group_by-summarise",
+    "href": "week12-block2-tidyverse.html#group_by-summarise",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
+    "section": "group_by + summarise 👥",
+    "text": "group_by + summarise 👥\nThe most useful pair in data analysis:\nseqs |&gt;\n  group_by(organism) |&gt;\n  summarise(n_samples  = n(),\n            mean_gc    = mean(gc_content),\n            max_length = max(length))\n# A tibble: 3 × 4\n  organism         n_samples mean_gc max_length\n  &lt;chr&gt;                &lt;int&gt;   &lt;dbl&gt;      &lt;int&gt;\n1 Escherichia coli         4    51.1       2100\n2 Homo sapiens             4    41.2       1530\n3 Mus musculus             4    42.8       1410\n\nJust counting? seqs |&gt; count(organism, sort = TRUE) (= value_counts()) · Quick look? glimpse(seqs) (= str()) 👀\n\n21–25 min. A tibble = tidyverse’s data frame, prints more neatly (shows types, rounds). Compare with pandas: df.groupby(“organism”)[“gc_content”].mean(). n() = rows in the group."
+  },
+  {
+    "objectID": "week12-block2-tidyverse.html#exercise-1-ask-the-table-dplyr-style",
+    "href": "week12-block2-tidyverse.html#exercise-1-ask-the-table-dplyr-style",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
+    "section": "Exercise 1: ask the table, dplyr style 🧐",
+    "text": "Exercise 1: ask the table, dplyr style 🧐\n⏱️ 12 min · your own screen · file: scripts/tidy.R · react ✅\nUse data/samples.csv (or your own project data 🎯):\n\nOnly the Mus musculus samples, columns sample and length\nTop 3 samples by gc_content\nAdd length_kb, then sort by it\nPer organism: number of samples + mean gc_content + mean length\nHow many samples have length &gt; 1000?\n\n💡 Bonus: what % of all samples is that?\n\n25–37 min. Q5: seqs |&gt; filter(length &gt; 1000) |&gt; nrow() → 9. Bonus: mean(seqs$length &gt; 1000) * 100 → 75 (TRUE = 1). Common issues: forgot library() → “could not find function filter”; = instead of == inside filter()."
+  },
+  {
+    "objectID": "week12-block2-tidyverse.html#ggplot2-a-plot-is-built-in-layers",
+    "href": "week12-block2-tidyverse.html#ggplot2-a-plot-is-built-in-layers",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
+    "section": "ggplot2: a plot is built in layers 🧱",
+    "text": "ggplot2: a plot is built in layers 🧱\n\n\n\n\n\n\n\n\nPart\nQuestion\nExample\n\n\n\n\ndata\nwhich table?\nseqs\n\n\naes (aesthetics)\nwhich column goes where?\nx = length, y = gc_content\n\n\ngeom\nwhich shape?\npoints, bars, boxes\n\n\n\n\nggplot(seqs, aes(x = length, y = gc_content)) +\n  geom_point()\n\n\nLayers are added with + (not |&gt;!) ➕\n\n37–41 min. Draw it as a recipe: data → map columns → choose a shape. matplotlib: step by step (scatter, title, xlabel…). ggplot2: describe the plot, then add layers. The + vs |&gt; mix-up is the #1 error of the block."
+  },
+  {
+    "objectID": "week12-block2-tidyverse.html#four-plots-you-will-actually-use",
+    "href": "week12-block2-tidyverse.html#four-plots-you-will-actually-use",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
     "section": "Four plots you will actually use 📊",
-    "text": "Four plots you will actually use 📊\nggplot(seqs, aes(x = gc_content)) + geom_histogram(bins = 15)    # distribution\nggplot(seqs, aes(x = length, y = gc_content)) + geom_point()     # relationship\nggplot(seqs, aes(x = organism, y = gc_content)) + geom_boxplot() # compare groups\nggplot(seqs, aes(x = organism)) + geom_bar()                     # count per group\n\nSame plots as hist(), plot(), boxplot() last class, and matplotlib before that 🔁\n\n12–20 min. Run all four live. geom_bar counts rows itself, no group_by needed."
+    "text": "Four plots you will actually use 📊\nggplot(seqs, aes(x = gc_content)) + geom_histogram(bins = 15)    # distribution\nggplot(seqs, aes(x = length, y = gc_content)) + geom_point()     # relationship\nggplot(seqs, aes(x = organism, y = gc_content)) + geom_boxplot() # compare groups\nggplot(seqs, aes(x = organism)) + geom_bar()                     # count per group\n\n\n\n\nggplot2 🇷\nbase R (last week)\nmatplotlib 🐍\n\n\n\n\ngeom_histogram()\nhist()\nplt.hist()\n\n\ngeom_point()\nplot(x, y)\nplt.scatter()\n\n\ngeom_boxplot()\nboxplot()\ndf.boxplot()\n\n\n\n\n41–45 min. Run all four live. geom_bar counts rows itself, no group_by needed."
   },
   {
-    "objectID": "week12-block2-ggplot2.html#colour-another-column",
-    "href": "week12-block2-ggplot2.html#colour-another-column",
-    "title": "Week 12 · Block 2 — Plots with ggplot2",
-    "section": "Colour = another column 🎨",
-    "text": "Colour = another column 🎨\nInside aes(), colour is data:\nggplot(seqs, aes(x = length, y = gc_content, colour = organism)) +\n  geom_point(size = 3)\n\nOutside aes(), colour is just style:\nggplot(seqs, aes(x = gc_content)) +\n  geom_histogram(bins = 15, fill = \"steelblue\")\n\n\nThe legend appears automatically ✨\n\n20–25 min. Rule of thumb: depends on a column → inside aes(); fixed value → outside."
+    "objectID": "week12-block2-tidyverse.html#colour-labels-a-clean-look",
+    "href": "week12-block2-tidyverse.html#colour-labels-a-clean-look",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
+    "section": "Colour, labels, a clean look 🎨",
+    "text": "Colour, labels, a clean look 🎨\nggplot(seqs, aes(x = length, y = gc_content, colour = organism)) +   # colour = a column\n  geom_point(size = 3) +\n  labs(title  = \"GC content vs sequence length\",\n       x      = \"Length (bp)\", y = \"GC content (%)\",\n       colour = \"Organism\") +\n  theme_minimal()\n\n\nInside aes() = data (colour = organism) → legend appears automatically ✨\nOutside aes() = style (fill = \"steelblue\")\nOne panel per group: + facet_wrap(~ organism) 🪟\n\nColour by group in matplotlib = a loop over groups. In ggplot2 = one word 💪\n\n45–51 min. Rule of thumb: depends on a column → inside aes(); fixed value → outside. Try theme_bw(), theme_classic()."
   },
   {
-    "objectID": "week12-block2-ggplot2.html#labels-a-clean-look",
-    "href": "week12-block2-ggplot2.html#labels-a-clean-look",
-    "title": "Week 12 · Block 2 — Plots with ggplot2",
-    "section": "Labels & a clean look 🏷️",
-    "text": "Labels & a clean look 🏷️\nggplot(seqs, aes(x = length, y = gc_content, colour = organism)) +\n  geom_point(size = 3) +\n  labs(title  = \"GC content vs sequence length\",\n       x      = \"Length (bp)\",\n       y      = \"GC content (%)\",\n       colour = \"Organism\") +\n  theme_minimal()\n\nSmall multiples: one panel per group 🪟\n  + facet_wrap(~ organism)\n\n25–30 min. Try theme_bw(), theme_classic() too. facet_wrap is a ggplot superpower, matplotlib needs subplots for this."
-  },
-  {
-    "objectID": "week12-block2-ggplot2.html#dplyr-ggplot2",
-    "href": "week12-block2-ggplot2.html#dplyr-ggplot2",
-    "title": "Week 12 · Block 2 — Plots with ggplot2",
+    "objectID": "week12-block2-tidyverse.html#dplyr-ggplot2",
+    "href": "week12-block2-tidyverse.html#dplyr-ggplot2",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
     "section": "dplyr → ggplot2 🤝",
-    "text": "dplyr → ggplot2 🤝\nSummarise first, then plot the summary:\nseqs |&gt;\n  group_by(organism) |&gt;\n  summarise(mean_length = mean(length)) |&gt;\n  ggplot(aes(x = organism, y = mean_length)) +\n  geom_col(fill = \"steelblue\") +\n  labs(title = \"Mean length per organism\", x = \"Organism\", y = \"Mean length (bp)\")\n\n|&gt; until the table is ready, then + for the layers ⚠️\n\n30–35 min. geom_col = bars with heights from the data; geom_bar = counts rows."
+    "text": "dplyr → ggplot2 🤝\nSummarise first, then plot the summary:\nseqs |&gt;\n  group_by(organism) |&gt;\n  summarise(mean_length = mean(length)) |&gt;\n  ggplot(aes(x = organism, y = mean_length)) +\n  geom_col(fill = \"steelblue\") +\n  labs(title = \"Mean length per organism\", x = \"Organism\", y = \"Mean length (bp)\")\n\n|&gt; until the table is ready, then + for the layers ⚠️\nggsave(\"results/mean_length.png\", width = 8, height = 5)    # saves the last plot 💾\nNo png() … dev.off() this time 🙌\n\n51–56 min. geom_col = bar heights from the data; geom_bar = counts rows. ggsave width/height in inches."
   },
   {
-    "objectID": "week12-block2-ggplot2.html#saving",
-    "href": "week12-block2-ggplot2.html#saving",
-    "title": "Week 12 · Block 2 — Plots with ggplot2",
-    "section": "Saving 💾",
-    "text": "Saving 💾\np &lt;- ggplot(seqs, aes(x = gc_content)) +\n  geom_histogram(bins = 15)\n\nggsave(\"results/gc_histogram.png\", p, width = 8, height = 5)\n\nNo png() … dev.off() this time 🙌\n\n35–37 min. width/height in inches by default."
+    "objectID": "week12-block2-tidyverse.html#exercise-2-three-plots",
+    "href": "week12-block2-tidyverse.html#exercise-2-three-plots",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
+    "section": "Exercise 2: three plots 🖼️",
+    "text": "Exercise 2: three plots 🖼️\n⏱️ 20 min · breakout rooms · pairs · same file scripts/tidy.R\n\n📊 Histogram of gc_content, filled with a colour of your choice\n⚫ Scatter length vs gc_content, coloured by organism\n📦 Bar chart of mean length per organism (dplyr → geom_col)\nEvery plot: title + axis labels (labs()) + a theme\nSave all three with ggsave() into results/\n\n💡 Bonus: facet_wrap(~ organism) on the scatter, or one plot from your project 🎯\nCommit 💾 tidy.R (not the PNGs 🙈)\n\n56–76 min. Common issues: |&gt; instead of + (error “could not find function geom_point” or weird pipe errors), colour outside aes() with a column name, results/ folder missing."
   },
   {
-    "objectID": "week12-block2-ggplot2.html#exercise-three-plots",
-    "href": "week12-block2-ggplot2.html#exercise-three-plots",
-    "title": "Week 12 · Block 2 — Plots with ggplot2",
-    "section": "Exercise: three plots 🖼️",
-    "text": "Exercise: three plots 🖼️\n⏱️ 35 min · breakout rooms · pairs · file: scripts/plots.R\nUse data/samples.csv (or your own project data 🎯):\n\n📊 Histogram of gc_content, filled with a colour of your choice\n⚫ Scatter plot length vs gc_content, coloured by organism\n📦 Bar chart of mean length per organism (dplyr → geom_col)\nEvery plot: title + axis labels (labs()) + a theme\nSave all three with ggsave() into results/\n\n💡 Bonus: add facet_wrap(~ organism) to the scatter plot\nCommit 💾 plots.R (not the PNGs 🙈)\n\n37–75 min. Common issues: |&gt; instead of + (error “could not find function geom_point” or weird pipe errors), colour outside aes() with a column name, results/ folder missing."
-  },
-  {
-    "objectID": "week12-block2-ggplot2.html#wrap-up",
-    "href": "week12-block2-ggplot2.html#wrap-up",
-    "title": "Week 12 · Block 2 — Plots with ggplot2",
-    "section": "Wrap-up ✅",
-    "text": "Wrap-up ✅\nggplot(data, aes(x = ..., y = ..., colour = ...)) +   # what & where\n  geom_point() +                                     # which shape\n  labs(title = ..., x = ..., y = ...) +               # labels\n  theme_minimal()                                    # look\nggsave(\"results/plot.png\")                           # save\n\nNext class: Python vs R side by side, and the last check before your deadline 🏁\n\n75–80 min. Two pairs share their scatter plot."
+    "objectID": "week12-block2-tidyverse.html#wrap-up-one-pipeline",
+    "href": "week12-block2-tidyverse.html#wrap-up-one-pipeline",
+    "title": "Week 12 · Block 2 — tidyverse: dplyr + ggplot2",
+    "section": "Wrap-up: one pipeline ✅",
+    "text": "Wrap-up: one pipeline ✅\nlibrary(tidyverse)\n\nread_csv(\"data/samples.csv\") |&gt;          # read           (readr)\n  filter(length &gt; 1000) |&gt;               # keep rows      (dplyr)\n  mutate(kb = length / 1000) |&gt;          # new column\n  group_by(organism) |&gt;                  # per group…\n  summarise(mean_kb = mean(kb)) |&gt;       # …one number\n  ggplot(aes(x = organism, y = mean_kb)) +   # plot        (ggplot2)\n  geom_col()\nggsave(\"results/mean_kb.png\")            # save\n\nNext class: Python vs R side by side, and the last check before your deadline 🏁\n\n76–80 min. read_csv() (readr) vs read.csv() (base): same job, readr is faster and gives a tibble. One pair shares their scatter plot."
   },
   {
     "objectID": "week11-block2-r-plots.html#warm-up",
@@ -221,7 +242,7 @@
     "href": "week11-block2-r-plots.html#sort-top-n-per-group",
     "title": "Week 11 · Block 2 — Data & plots in R",
     "section": "Sort, top-N, per group 🔀🧺",
-    "text": "Sort, top-N, per group 🔀🧺\nseqs[order(seqs$length), ]                      # shortest first\nseqs[order(seqs$length, decreasing = TRUE), ]   # longest first\nhead(seqs[order(seqs$length, decreasing = TRUE), ], 3)   # top 3 🥇\n\ntapply(seqs$gc_content, seqs$organism, mean)    # mean GC per organism\nEscherichia coli     Homo sapiens     Mus musculus\n          51.075           41.150           42.775\n\n\n\n\n\n\n\n\n\nR 🇷\npandas 🐼\n\n\n\n\nseqs[order(seqs$length), ]\ndf.sort_values(\"length\")\n\n\nhead(..., 3)\n.head(3)\n\n\ntapply(seqs$gc_content, seqs$organism, mean)\ndf.groupby(\"organism\")[\"gc_content\"].mean()\n\n\n\n\nLooks clumsy? It is 😅 Next class dplyr makes this read like pandas.\n\n36–40 min. Same numbers as the groupby in week 9 — ask them to check. order() returns positions, seqs[positions, ] reorders the rows. Don’t go deeper: dplyr’s arrange() is next week."
+    "text": "Sort, top-N, per group 🔀🧺\nseqs[order(seqs$length), ]                      # shortest first\nseqs[order(seqs$length, decreasing = TRUE), ]   # longest first\nhead(seqs[order(seqs$length, decreasing = TRUE), ], 3)   # top 3 🥇\n\ntapply(seqs$gc_content, seqs$organism, mean)    # mean GC per organism\nEscherichia coli     Homo sapiens     Mus musculus\n          51.075           41.150           42.775\n\n\n\n\n\n\n\n\n\nR 🇷\npandas 🐼\n\n\n\n\nseqs[order(seqs$length), ]\ndf.sort_values(\"length\")\n\n\nhead(..., 3)\n.head(3)\n\n\ntapply(seqs$gc_content, seqs$organism, mean)\ndf.groupby(\"organism\")[\"gc_content\"].mean()\n\n\n\n\nLooks clumsy? It is 😅 Next class the tidyverse (dplyr) makes this read like pandas.\n\n36–40 min. Same numbers as the groupby in week 9 — ask them to check. order() returns positions, seqs[positions, ] reorders the rows. Don’t go deeper: dplyr’s arrange() is next week (Week 12 Block 2)."
   },
   {
     "objectID": "week11-block2-r-plots.html#exercise-1-ask-the-table",
@@ -256,7 +277,7 @@
     "href": "week11-block2-r-plots.html#a-word-on-ggplot2",
     "title": "Week 11 · Block 2 — Data & plots in R",
     "section": "A word on ggplot2 🎨",
-    "text": "A word on ggplot2 🎨\nlibrary(ggplot2)\n\nggplot(seqs, aes(x = length, y = gc_content)) +\n  geom_point() +\n  labs(title = \"GC vs length\")\n\nPrettier, more powerful, and a whole language of its own. Base R plots are enough for today: ggplot2 gets its own block next class 🌱\n\n63–64 min. Teaser only, Week 12 Block 2 is the full ggplot2 block."
+    "text": "A word on ggplot2 🎨\nlibrary(ggplot2)\n\nggplot(seqs, aes(x = length, y = gc_content)) +\n  geom_point() +\n  labs(title = \"GC vs length\")\n\nPrettier, more powerful, and a whole language of its own. Base R plots are enough for today: ggplot2 comes next class, together with dplyr 🌱\n\n63–64 min. Teaser only, Week 12 Block 2 covers dplyr + ggplot2 (tidyverse)."
   },
   {
     "objectID": "week11-block2-r-plots.html#exercise-2-analyse-your-own-data",
@@ -270,7 +291,7 @@
     "href": "week11-block2-r-plots.html#wrap-up",
     "title": "Week 11 · Block 2 — Data & plots in R",
     "section": "Wrap-up ✅",
-    "text": "Wrap-up ✅\n\n\n\n\n\n\n\n\n\nStep\nR 🇷\npandas 🐼\n\n\n\n\nwhere am I?\ngetwd() · RStudio Project\nos.getcwd()\n\n\nread\nread.csv()\npd.read_csv() 📄\n\n\nfirst look\nhead() dim() names() str() summary()\n.head() .shape .columns .dtypes .describe() 👀\n\n\ncategories\nunique() table()\n.unique() .value_counts() 🏷️\n\n\nholes\ncolSums(is.na()) na.rm = TRUE\n.isna().sum() 🕳️\n\n\nplots\nhist() plot() boxplot()\nplt.hist() plt.scatter() boxplot() 📊\n\n\nsave\npng() … dev.off() · write.csv()\nplt.savefig() · .to_csv() 💾\n\n\n\n\nCommit 💾 your R scripts.\n\nNext class: dplyr (pandas, the R way) and ggplot2 🎨\n\n76–80 min. Two students share their plot — first figures always get a nice reaction."
+    "text": "Wrap-up ✅\n\n\n\n\n\n\n\n\n\nStep\nR 🇷\npandas 🐼\n\n\n\n\nwhere am I?\ngetwd() · RStudio Project\nos.getcwd()\n\n\nread\nread.csv()\npd.read_csv() 📄\n\n\nfirst look\nhead() dim() names() str() summary()\n.head() .shape .columns .dtypes .describe() 👀\n\n\ncategories\nunique() table()\n.unique() .value_counts() 🏷️\n\n\nholes\ncolSums(is.na()) na.rm = TRUE\n.isna().sum() 🕳️\n\n\nplots\nhist() plot() boxplot()\nplt.hist() plt.scatter() boxplot() 📊\n\n\nsave\npng() … dev.off() · write.csv()\nplt.savefig() · .to_csv() 💾\n\n\n\n\nCommit 💾 your R scripts.\n\nNext class: R syntax (if, loops, functions) and the tidyverse (dplyr + ggplot2) 🎨\n\n76–80 min. Two students share their plot — first figures always get a nice reaction."
   },
   {
     "objectID": "week10-block2-venv.html#warm-up",
@@ -1173,7 +1194,7 @@
     "href": "index.html",
     "title": "Programming and Computing Basics",
     "section": "",
-    "text": "Slides open in a new tab. Homework is a Jupyter notebook with extra practice for each class: download it, open it in VS Code or Jupyter, write your code where you see ... and run the ✅ Check cell under each task. Weeks 11–13 use an R kernel.\n\n\n\n\n\nClass\nSlides\nHomework\nColab\n\n\n\n\nWeek 1 · Block 1 — Welcome!\nopen\n\n\n\n\nWeek 1 · Block 2 — First commit\nopen\n.ipynb\nColab\n\n\nWeek 2 · Block 1 — The terminal\nopen\n.ipynb\nColab\n\n\nWeek 2 · Block 2 — Bash on real data\nopen\n.ipynb\nColab\n\n\nWeek 3 · Block 1 — Hello, Python\nopen\n.ipynb\nColab\n\n\nWeek 3 · Block 2 — Strings are sequences\nopen\n.ipynb\nColab\n\n\nWeek 4 · Block 1 — Lists & tuples\nopen\n.ipynb\nColab\n\n\nWeek 4 · Block 2 — Making decisions\nopen\n.ipynb\nColab\n\n\nWeek 5 · Block 1 — Loops\nopen\n.ipynb\nColab\n\n\nWeek 5 · Block 2 — Putting it together\nopen\n.ipynb\nColab\n\n\nWeek 6 · Block 1 — Functions\nopen\n.ipynb\nColab\n\n\nWeek 6 · Block 2 — Dictionaries (first look)\nopen\n.ipynb\nColab\n\n\nWeek 7 · Block 1 — Files\nopen\n.ipynb\nColab\n\n\nWeek 7 · Block 2 — Errors & debugging\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 1 — Git in teams\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 2 — Protected main, conflicts & the pair assignment\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 3 — Pair project: results\nopen\n\n\n\n\nWeek 9 · Block 1 — Modules & libraries\nopen\n.ipynb\nColab\n\n\nWeek 9 · Block 2 — pandas basics\nopen\n.ipynb\nColab\n\n\nWeek 10 · Block 1 — numpy & plots\nopen\n.ipynb\nColab\n\n\nWeek 10 · Block 2 — Virtual environments & data from the internet\nopen\n.ipynb\nColab\n\n\nWeek 11 · Block 1 — Hello, R\nopen\n.ipynb\nColab\n\n\nWeek 11 · Block 2 — Data & plots in R\nopen\n.ipynb\nColab\n\n\nWeek 12 · Block 1 — dplyr: pandas, the R way\nopen\n.ipynb\nColab\n\n\nWeek 12 · Block 2 — Plots with ggplot2\nopen\n.ipynb\nColab\n\n\nWeek 13 · Block 1 — Python vs R\nopen\n.ipynb\nColab\n\n\nWeek 13 · Block 2 — Final stretch\nopen\n\n\n\n\nFinal project 🚀\nopen\n\n\n\n\nOral exams & goodbye\nopen"
+    "text": "Slides open in a new tab. Homework is a Jupyter notebook with extra practice for each class: download it, open it in VS Code or Jupyter, write your code where you see ... and run the ✅ Check cell under each task. Weeks 11–13 use an R kernel.\n\n\n\n\n\nClass\nSlides\nHomework\nColab\n\n\n\n\nWeek 1 · Block 1 — Welcome!\nopen\n\n\n\n\nWeek 1 · Block 2 — First commit\nopen\n.ipynb\nColab\n\n\nWeek 2 · Block 1 — The terminal\nopen\n.ipynb\nColab\n\n\nWeek 2 · Block 2 — Bash on real data\nopen\n.ipynb\nColab\n\n\nWeek 3 · Block 1 — Hello, Python\nopen\n.ipynb\nColab\n\n\nWeek 3 · Block 2 — Strings are sequences\nopen\n.ipynb\nColab\n\n\nWeek 4 · Block 1 — Lists & tuples\nopen\n.ipynb\nColab\n\n\nWeek 4 · Block 2 — Making decisions\nopen\n.ipynb\nColab\n\n\nWeek 5 · Block 1 — Loops\nopen\n.ipynb\nColab\n\n\nWeek 5 · Block 2 — Putting it together\nopen\n.ipynb\nColab\n\n\nWeek 6 · Block 1 — Functions\nopen\n.ipynb\nColab\n\n\nWeek 6 · Block 2 — Dictionaries (first look)\nopen\n.ipynb\nColab\n\n\nWeek 7 · Block 1 — Files\nopen\n.ipynb\nColab\n\n\nWeek 7 · Block 2 — Errors & debugging\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 1 — Git in teams\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 2 — Protected main, conflicts & the pair assignment\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 3 — Pair project: results\nopen\n\n\n\n\nWeek 9 · Block 1 — Modules & libraries\nopen\n.ipynb\nColab\n\n\nWeek 9 · Block 2 — pandas basics\nopen\n.ipynb\nColab\n\n\nWeek 10 · Block 1 — numpy & plots\nopen\n.ipynb\nColab\n\n\nWeek 10 · Block 2 — Virtual environments & data from the internet\nopen\n.ipynb\nColab\n\n\nWeek 11 · Block 1 — Hello, R\nopen\n.ipynb\nColab\n\n\nWeek 11 · Block 2 — Data & plots in R\nopen\n.ipynb\nColab\n\n\nWeek 12 · Block 1 — R syntax: the language itself\nopen\n.ipynb\nColab\n\n\nWeek 12 · Block 2 — tidyverse: dplyr + ggplot2\nopen\n.ipynb\nColab\n\n\nWeek 13 · Block 1 — Python vs R\nopen\n.ipynb\nColab\n\n\nWeek 13 · Block 2 — Final stretch\nopen\n\n\n\n\nFinal project 🚀\nopen\n\n\n\n\nOral exams & goodbye\nopen"
   },
   {
     "objectID": "week01-block2-git.html#warm-up-5-min",
@@ -2037,88 +2058,109 @@
     "text": "Wrap-up ✅\n\n\n\n\n\n\n\n\nR 🇷\nPython 🐍\nWhat it does\n\n\n\n\nx &lt;- c(1,2,3)\nnp.array([1,2,3])\nvector / array\n\n\nmean() max() sort()\n.mean() .max() np.sort()\nstats, no loop ⚡\n\n\ndf$column\ndf[\"column\"]\none column\n\n\ndf[df$x &gt; 5, ]\ndf[df[\"x\"] &gt; 5]\nfilter rows 🎯\n\n\n\nRemember: R counts from 1 ⚠️\n\nNext block: reading real data and plots 📈\n\n65–80 min. Two students share their data frame output."
   },
   {
-    "objectID": "week12-block1-dplyr.html#warm-up",
-    "href": "week12-block1-dplyr.html#warm-up",
-    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
-    "section": "Warm-up 🔥",
-    "text": "Warm-up 🔥\n⏱️ 5 min · RStudio\nseqs &lt;- read.csv(\"data/samples.csv\")\n\nHow many rows?\nOnly the rows with gc_content above 50\nThe mean length 🤔\n\n\n0–5 min. Base R recall from last class: nrow(), seqs[seqs\\(gc_content &gt; 50, ], mean(seqs\\)length). Have samples.csv in the chat (columns: sample, organism, gc_content, length)."
+    "objectID": "week12-block1-r-syntax.html#warm-up-guess-the-r",
+    "href": "week12-block1-r-syntax.html#warm-up-guess-the-r",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Warm-up: guess the R 🔥",
+    "text": "Warm-up: guess the R 🔥\n⏱️ 5 min · chat\nYou know this Python. What would it look like in R? Write your guess in the chat 🤔\ndna = \"ATGCGCATTA\"\nif len(dna) &gt; 5:\n    print(\"long\")\nfor base in dna:\n    print(base)\n\n0–5 min. Don’t correct yet: collect guesses, we’ll check them during the block. Typical guesses: len() → length() (wrong! that’s the first quirk), for base in dna (wrong, R can’t loop over a string)."
   },
   {
-    "objectID": "week12-block1-dplyr.html#base-r-works-but",
-    "href": "week12-block1-dplyr.html#base-r-works-but",
-    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
-    "section": "Base R works, but… 😵",
-    "text": "Base R works, but… 😵\nseqs[seqs$gc_content &gt; 50 & seqs$organism == \"Escherichia coli\", c(\"sample\", \"length\")]\n\nLots of $, [ , ] and repeating seqs 😩\n\n\ndplyr: a package with verbs that read like sentences ✨\nseqs |&gt;\n  filter(gc_content &gt; 50, organism == \"Escherichia coli\") |&gt;\n  select(sample, length)\n\n5–8 min. Read the dplyr version out loud: “take seqs, then filter, then select”."
+    "objectID": "week12-block1-r-syntax.html#today-r-as-a-programming-language",
+    "href": "week12-block1-r-syntax.html#today-r-as-a-programming-language",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Today: R as a programming language 🧰",
+    "text": "Today: R as a programming language 🧰\nLast week we used R as a calculator for tables. Today: the language underneath, the same things you learned in Python in weeks 3–6.\n\n\n\nPython week\nTopic\nR today\n\n\n\n\n3\nvariables, types, strings\n&lt;-, class(), paste()\n\n\n4\nconditions\nif () {} else {}\n\n\n5\nloops\nfor (x in ...) {}\n\n\n6\nfunctions, dictionaries\nfunction(), list()\n\n\n\n\nGood news: the ideas are the same. Only the punctuation changes ✏️\n\n5–7 min. Reference for students who want more: w3schools.com/r (short pages, one topic each, with “Try it” boxes)."
   },
   {
-    "objectID": "week12-block1-dplyr.html#install-once-load-every-time",
-    "href": "week12-block1-dplyr.html#install-once-load-every-time",
-    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
-    "section": "Install once, load every time 📦",
-    "text": "Install once, load every time 📦\ninstall.packages(c(\"dplyr\", \"ggplot2\"))   # once, in the Console\nlibrary(dplyr)                             # at the top of every script\n\nSame idea as Python:\n\n\n\nPython\nR\n\n\n\n\npip install pandas\ninstall.packages(\"dplyr\")\n\n\nimport pandas as pd\nlibrary(dplyr)\n\n\npip freeze &gt; requirements.txt\nrenv::snapshot() → renv.lock\n\n\n\n\n\n🌌 dplyr and ggplot2 belong to the tidyverse, a family of data packages. In tutorials you’ll see library(tidyverse): it loads them all at once (plus readr::read_csv(), tidyr, stringr…). Same functions, bigger install.\n\n8–12 min. Why not library(tidyverse) here: it pulls in 100+ dependencies (slow, sometimes fails on system libs); loading only what we use shows where each function comes from, like import in Python. Install ggplot2 now too, next block needs it. Messages about “masked objects” when loading dplyr are normal, not errors. renv = venv for R (week 10): renv::init() makes a project-local library, renv.lock is the shopping list, renv::restore() rebuilds it. Just mention it, not needed for the project. conda can install R packages too (r-dplyr)."
+    "objectID": "week12-block1-r-syntax.html#hello-r",
+    "href": "week12-block1-r-syntax.html#hello-r",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Hello, R 👋",
+    "text": "Hello, R 👋\n# a comment, same as Python\ngene &lt;- \"BRCA1\"            # assignment: &lt;-  (= works too, &lt;- is the convention)\nlength_bp &lt;- 81189\n\nprint(gene)                                  # [1] \"BRCA1\"\ncat(\"Gene\", gene, \"has\", length_bp, \"bp\\n\")  # Gene BRCA1 has 81189 bp\npaste(\"chr\", 17)                             # \"chr 17\"   (space between!)\npaste0(\"chr\", 17)                            # \"chr17\"    (no space)\nsprintf(\"%s: %d bp\", gene, 81189L)           # like Python's \"%s: %d\" % (...)\n\n\n\nNames 🏷️\n\nmy_gene, myGene and my.gene are all fine (yes, dots!)\nCase-sensitive: Gene ≠ gene\n\n\nPrinting 🖨️\n\nprint() shows one object, with [1] in front\ncat() glues things together, no quotes, add \"\\n\" yourself\n\n\n\n7–11 min. [1] = “this line starts at element 1 of the vector”: every value is a vector (week 11). sprintf is the closest thing to an f-string; the glue package gives real f-strings (glue(“Gene {gene}”)), just mention it."
   },
   {
-    "objectID": "week12-block1-dplyr.html#the-pipe",
-    "href": "week12-block1-dplyr.html#the-pipe",
-    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
-    "section": "The pipe |> 🚰",
-    "text": "The pipe |&gt; 🚰\n|&gt; = “and then”: the result on the left goes into the function on the right\nseqs |&gt; head()          # same as head(seqs)\nseqs |&gt; nrow()          # same as nrow(seqs)\n\nChain steps, top to bottom, like a recipe 📜\nseqs |&gt;\n  filter(length &gt; 1000) |&gt;\n  arrange(desc(gc_content)) |&gt;\n  head(3)\n\n\nKeyboard shortcut: Ctrl/Cmd + Shift + M ⌨️\n\n12–16 min. You may see %&gt;% in older code and tutorials: same idea, from the magrittr package. |&gt; needs R 4.1+. If the shortcut inserts %&gt;%: Tools → Global Options → Code → “Use native pipe operator”."
+    "objectID": "week12-block1-r-syntax.html#data-types",
+    "href": "week12-block1-r-syntax.html#data-types",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Data types 🏷️",
+    "text": "Data types 🏷️\nclass(3.14)      # \"numeric\"    ← decimals\nclass(5)         # \"numeric\"    ⚠️ NOT integer!\nclass(5L)        # \"integer\"    ← L makes it an integer\nclass(\"ATG\")     # \"character\"  ← text, ' or \" both fine\nclass(TRUE)      # \"logical\"    ← TRUE / FALSE (also T / F, don't!)\n\n\n\n\nPython 🐍\nR 🇷\nExample\n\n\n\n\nfloat\nnumeric (a.k.a. double)\n3.14, 5\n\n\nint\ninteger\n5L\n\n\nstr\ncharacter\n\"ATG\"\n\n\nbool\nlogical\nTRUE, FALSE\n\n\nNone\nNULL (nothing) / NA (missing)\n\n\n\n\n\n\n⚠️ No single values in R: \"ATG\" is a character vector of length 1. So length(\"ATGC\") is 1, not 4! Use nchar() 🤯\n\n11–16 min. The length(“ATGC”) == 1 trap is the #1 surprise for Python people (warm-up!). typeof(5) says “double”: numeric and double are the same thing. Integers matter rarely in practice."
   },
   {
-    "objectID": "week12-block1-dplyr.html#youve-piped-before",
-    "href": "week12-block1-dplyr.html#youve-piped-before",
-    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
-    "section": "You’ve piped before! 🐚",
-    "text": "You’ve piped before! 🐚\nWeek 2, Bash: | sends the output of one command into the next\ngrep -v \"^sample\" data/samples.csv | cut -d \",\" -f 2 | sort | uniq -c\n\nR, today: |&gt; sends a table into the next function\nseqs |&gt; count(organism)\n\n\n\n\n\nBash 🐚\ndplyr 🇷\npandas 🐼\n\n\n\n\n|\n|&gt;\n. method chaining\n\n\ngrep\nfilter()\ndf[df[\"x\"] &gt; 5]\n\n\ncut -f 2\nselect()\ndf[[\"a\"]]\n\n\nsort\narrange()\nsort_values()\n\n\nsort | uniq -c\ncount()\nvalue_counts()\n\n\nhead -n 3\nhead(3) / slice_head(n = 3)\n.head(3)\n\n\n\nSame idea, 3 languages: small steps, chained 🔗\n\n~4 min. The Bash version counts organisms from the CSV (assumes organism is column 2 and no commas inside values). Point: they already think in pipelines; dplyr is the table-aware version."
+    "objectID": "week12-block1-r-syntax.html#converting-types",
+    "href": "week12-block1-r-syntax.html#converting-types",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Converting types 🔄",
+    "text": "Converting types 🔄\nas.numeric(\"4.2\")     # 4.2\nas.integer(\"42\")      # 42\nas.integer(3.9)       # 3      ← cuts, doesn't round\nas.character(17)      # \"17\"\nas.logical(\"TRUE\")    # TRUE\nas.numeric(\"abc\")     # NA + Warning: NAs introduced by coercion\n\n\n\n\n\n\n\n\nPython 🐍\nR 🇷\n\n\n\n\nfloat(\"4.2\")\nas.numeric(\"4.2\")\n\n\nint(\"42\")\nas.integer(\"42\")\n\n\nstr(17)\nas.character(17)\n\n\ntype(x)\nclass(x)\n\n\nisinstance(x, str)\nis.character(x)\n\n\nfloat(\"abc\") → ValueError 💥\nas.numeric(\"abc\") → NA + warning 🤫\n\n\n\n\n16–19 min. Python crashes, R carries on with NA. Same story as reading a dirty CSV last class."
   },
   {
-    "objectID": "week12-block1-dplyr.html#five-verbs",
-    "href": "week12-block1-dplyr.html#five-verbs",
-    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
-    "section": "Five verbs 🧰",
-    "text": "Five verbs 🧰\n\n\n\ndplyr 🇷\nWhat it does\npandas 🐼\n\n\n\n\nfilter()\nkeep rows that match\ndf[df[\"x\"] &gt; 5]\n\n\nselect()\nkeep columns\ndf[[\"a\", \"b\"]]\n\n\narrange()\nsort rows\nsort_values()\n\n\nmutate()\nadd a new column\ndf[\"new\"] = ...\n\n\nsummarise()\none number from many\n.mean(), .count()\n\n\n\n\n\ngroup_by(): do it per group (= groupby()) 👥\n\n\n16–20 min. The pandas column is the key: they already know every one of these ideas."
+    "objectID": "week12-block1-r-syntax.html#operators",
+    "href": "week12-block1-r-syntax.html#operators",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Operators ➕",
+    "text": "Operators ➕\n\n\n7 / 2        # 3.5\n7 %/% 2      # 3     (Python: //)\n7 %% 2       # 1     (Python: %)\n2^10         # 1024  (Python: **)\n\nx &lt;- 5\nx &lt;- x + 1   # ⚠️ no x += 1 in R!\n\ngc &gt; 0.5 & len &gt; 100   # and\ngc &gt; 0.5 | len &gt; 100   # or\n!is.na(gc)             # not\n\"ATG\" %in% codons      # in\n\n\n\n\n\nPython 🐍\nR 🇷\n\n\n\n\nand / or / not\n& / | / !\n\n\nx in list\nx %in% vector\n\n\nx += 1\nx &lt;- x + 1\n\n\n==, !=, &lt;, &gt;=\nthe same ✅\n\n\n\n&& and || also exist: for one TRUE/FALSE, inside if () 🎯\n\n19–22 min. Same as pandas (week 9): & and | between conditions. && on a vector of length 2 is an error since R 4.3, that’s why “one TRUE/FALSE”."
   },
   {
-    "objectID": "week12-block1-dplyr.html#filter-select",
-    "href": "week12-block1-dplyr.html#filter-select",
-    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
-    "section": "filter & select 🎯",
-    "text": "filter & select 🎯\nseqs |&gt; filter(gc_content &gt; 50)                         # rows\nseqs |&gt; filter(organism == \"Escherichia coli\", length &gt; 1000)    # comma = AND\nseqs |&gt; filter(organism %in% c(\"Escherichia coli\", \"Mus musculus\"))\n\nseqs |&gt; select(sample, gc_content)                      # columns\nseqs |&gt; select(-length)                                 # all except length\n\nNo quotes around column names, no seqs$ 🙌\n\n20–25 min. %in% is the R version of Python’s “in”."
+    "objectID": "week12-block1-r-syntax.html#strings",
+    "href": "week12-block1-r-syntax.html#strings",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Strings 🔤",
+    "text": "Strings 🔤\ndna &lt;- \"ATGCGCATTA\"\n\nnchar(dna)                    # 10           len(dna)\ntoupper(\"atg\")                # \"ATG\"        \"atg\".upper()\nsubstr(dna, 1, 3)             # \"ATG\"        dna[0:3]   ⚠️ from 1, end included\ngsub(\"T\", \"U\", dna)           # \"AUGCGCAUUA\" dna.replace(\"T\", \"U\")\ngrepl(\"GCG\", dna)             # TRUE         \"GCG\" in dna\nstrsplit(dna, \"\")[[1]]        # \"A\" \"T\" \"G\"… list(dna)\npaste(c(\"A\", \"T\"), collapse = \"\")   # \"AT\"  \"\".join([\"A\", \"T\"])\n\nIn R the function comes first, the string goes inside: toupper(dna), not dna.upper() 🔁\n\n22–26 min. substr(dna, 1, 3): start AND end positions, both included. Python slices exclude the end. strsplit returns a list (one element per input string), hence [[1]]: on the week 13 cheat sheet too."
   },
   {
-    "objectID": "week12-block1-dplyr.html#arrange-mutate",
-    "href": "week12-block1-dplyr.html#arrange-mutate",
-    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
-    "section": "arrange & mutate 🔃",
-    "text": "arrange & mutate 🔃\nseqs |&gt; arrange(length)                # smallest first\nseqs |&gt; arrange(desc(length))          # largest first\n\nseqs |&gt; slice_max(length, n = 3)       # top 3 🥇\nseqs |&gt; slice_min(length, n = 3)       # bottom 3\n\nseqs &lt;- seqs |&gt;\n  mutate(length_kb = length / 1000,\n         high_gc   = gc_content &gt; 50)  # TRUE / FALSE\n\n\n⚠️ dplyr never changes seqs by itself: save with seqs &lt;- ...\n\n25–30 min. Same as pandas: a new DataFrame unless you assign it."
+    "objectID": "week12-block1-r-syntax.html#exercise-1-a-dna-string",
+    "href": "week12-block1-r-syntax.html#exercise-1-a-dna-string",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Exercise 1: a DNA string ✍️",
+    "text": "Exercise 1: a DNA string ✍️\n⏱️ 10 min · your own screen · file: scripts/syntax.R · react ✅\ndna &lt;- \"atgcgcattagcggataa\"\n\nMake it uppercase and save it back into dna\nHow long is it? (careful: not length()!)\nThe first codon and the last codon (substr())\nIs \"TAA\" in it? (grepl())\nGC content: count the G and C letters, divide by the length\nPrint one line with cat() or sprintf(): 18 bp, GC 0.44\n\n💡 Bonus: the RNA version (gsub()) and the reverse (rev() + paste(collapse = \"\"))\n\n26–36 min. Q5 two ways: sum(strsplit(dna, ““)[[1]] %in% c(”G”, “C”)) or nchar(gsub(“[AT]”, ““, dna)). Answers: 18 bp, first ATG, last TAA, 8 G/C → 0.44."
   },
   {
-    "objectID": "week12-block1-dplyr.html#group_by-summarise",
-    "href": "week12-block1-dplyr.html#group_by-summarise",
-    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
-    "section": "group_by + summarise 👥",
-    "text": "group_by + summarise 👥\nThe most useful pair in data analysis:\nseqs |&gt;\n  group_by(organism) |&gt;\n  summarise(n_samples   = n(),\n            mean_gc     = mean(gc_content),\n            max_length  = max(length))\n\nJust counting? There’s a shortcut:\nseqs |&gt; count(organism, sort = TRUE)\n\n30–35 min. Compare live with pandas: df.groupby(“organism”)[“gc_content”].mean(). n() = number of rows in the group."
+    "objectID": "week12-block1-r-syntax.html#if-else",
+    "href": "week12-block1-r-syntax.html#if-else",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "if / else 🔀",
+    "text": "if / else 🔀\ngc &lt;- 0.62\n\nif (gc &gt; 0.6) {\n  print(\"GC-rich\")\n} else if (gc &gt; 0.4) {\n  print(\"normal\")\n} else {\n  print(\"AT-rich\")\n}\n\n\n\n\nPython 🐍\nR 🇷\n\n\n\n\nif gc &gt; 0.6:\nif (gc &gt; 0.6) {\n\n\nindentation = block\n{ } = block (indent anyway! 🙏)\n\n\nelif\nelse if\n\n\n\n⚠️ else must be on the same line as the closing }. On a new line → Error: unexpected 'else' 🐛\n\n36–40 min. The else trap: R thinks the if is finished at the end of the } line. Show the error once."
   },
   {
-    "objectID": "week12-block1-dplyr.html#first-look-the-dplyr-way",
-    "href": "week12-block1-dplyr.html#first-look-the-dplyr-way",
-    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
-    "section": "First look, the dplyr way 👀",
-    "text": "First look, the dplyr way 👀\nLast week’s checklist, now with dplyr helpers:\nglimpse(seqs)                 # str(), but tidier: one line per column\nRows: 12\nColumns: 4\n$ sample     &lt;chr&gt; \"s01\", \"s02\", \"s03\", \"s04\", \"s05\", \"s06\", \"s07\", \"s08\", \"s0…\n$ organism   &lt;chr&gt; \"Homo sapiens\", \"Homo sapiens\", \"Homo sapiens\", \"Homo sapie…\n$ gc_content &lt;dbl&gt; 41.2, 39.8, 43.5, 40.1, 42.0, 44.3, 41.7, 50.8, 51.2, 52.4,…\n$ length     &lt;int&gt; 1200, 980, 1530, 1100, 1340, 870, 1020, 2100, 1850, 1960, 7…\nseqs |&gt; distinct(organism)                    # which organisms?    (unique)\nseqs |&gt; count(organism, sort = TRUE)          # how many each?      (value_counts)\nseqs |&gt; slice_max(gc_content, n = 3)          # top 3 by GC         (nlargest)\nseqs |&gt; summarise(across(everything(), ~ sum(is.na(.x))))   # NA per column (isna().sum())\n\n~3 min.  = “double” = numeric (pandas float64). glimpse() fits wide tables on screen where str() wraps. The across() line is the most “magic” one: read it as “for every column, count the NAs”. Don’t drill it."
+    "objectID": "week12-block1-r-syntax.html#one-value-or-a-whole-vector",
+    "href": "week12-block1-r-syntax.html#one-value-or-a-whole-vector",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "One value or a whole vector? 🎯",
+    "text": "One value or a whole vector? 🎯\nif checks one TRUE/FALSE:\ngcs &lt;- c(0.62, 0.45, 0.31)\nif (gcs &gt; 0.6) print(\"rich\")\n# Error: the condition has length &gt; 1  💥\n\nFor a whole vector: ifelse(), no loop needed ⚡\nifelse(gcs &gt; 0.6, \"GC-rich\", \"other\")   # \"GC-rich\" \"other\" \"other\"\n\n\nMany options? switch(), like Python’s match:\ncodon &lt;- \"TAA\"\nswitch(codon, \"ATG\" = \"start\", \"TAA\" = , \"TAG\" = , \"TGA\" = \"stop\", \"other\")   # \"stop\"\n\n40–43 min. ifelse is the R way and works on data frame columns too: seqs\\(class &lt;- ifelse(seqs\\)gc_content &gt; 45, “high”, “low”). switch: an empty “TAA” = falls through to the next value. Nice to know, not essential."
   },
   {
-    "objectID": "week12-block1-dplyr.html#exercise-your-project-questions-in-r",
-    "href": "week12-block1-dplyr.html#exercise-your-project-questions-in-r",
-    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
-    "section": "Exercise: your project questions, in R 🔄",
-    "text": "Exercise: your project questions, in R 🔄\n⏱️ 35 min · breakout rooms · pairs · file: scripts/questions.R\nUse data/samples.csv (or your own project data 🎯):\n\nQ1 · summary() of the numeric columns\nQ2 · top 3 and bottom 3 by length (slice_max / slice_min)\nQ3 · per organism: number of samples + mean gc_content\nQ4 · how many samples have length &gt; 1000? What % of all?\nQ5 · are length and gc_content related? cor(seqs$length, seqs$gc_content)\n\n💡 Bonus: mutate() a length_kb column and sort by it\nCommit 💾 questions.R\n\n35–75 min. These are exactly the 5 required project questions: they practise the logic twice. Q4 hint: nrow(filter(…)) and divide by nrow(seqs); or mean(seqs$length &gt; 1000) * 100 (TRUE = 1 trick from last class). Common issues: forgot library(dplyr) → “could not find function filter”; == vs =."
+    "objectID": "week12-block1-r-syntax.html#loops",
+    "href": "week12-block1-r-syntax.html#loops",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Loops 🔁",
+    "text": "Loops 🔁\n\n\nfor over a vector\nfor (base in c(\"A\", \"T\", \"G\")) {\n  print(base)\n}\n\nfor (i in 1:3) {\n  cat(\"round\", i, \"\\n\")\n}\n\nwhile\ni &lt;- 1\nwhile (i &lt;= 3) {\n  cat(i, \"\")\n  i &lt;- i + 1\n}\nbreak = break · next = Python’s continue\n\n\n⚠️ You can’t loop over a string’s letters directly. Split it first:\nfor (base in strsplit(dna, \"\")[[1]]) { ... }\n⚠️ 1:length(x) on an empty x gives 1 0 (two rounds!). Safe version: seq_along(x) 🛡️\n\n43–48 min. Answer to the warm-up: for (base in dna) runs ONCE, with the whole string. Tell them: in R, loops are fine but often unnecessary: vector maths (week 11) and ifelse() do the work."
   },
   {
-    "objectID": "week12-block1-dplyr.html#wrap-up",
-    "href": "week12-block1-dplyr.html#wrap-up",
-    "title": "Week 12 · Block 1 — dplyr: pandas, the R way",
-    "section": "Wrap-up ✅",
-    "text": "Wrap-up ✅\nseqs |&gt;                          # take the data, and then…\n  filter(length &gt; 1000) |&gt;       # keep some rows\n  mutate(kb = length / 1000) |&gt;  # add a column\n  group_by(organism) |&gt;          # per group…\n  summarise(mean_kb = mean(kb))  # …one number\n\nNext block: ggplot2, plots you can put in a thesis 🎨\n\n75–80 min. One pair shares their Q3 result."
+    "objectID": "week12-block1-r-syntax.html#functions",
+    "href": "week12-block1-r-syntax.html#functions",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Functions 🧩",
+    "text": "Functions 🧩\ngc_content &lt;- function(dna) {\n  bases &lt;- strsplit(dna, \"\")[[1]]\n  sum(bases %in% c(\"G\", \"C\")) / length(bases)    # last line = return value\n}\n\ngc_content(\"ATGCGC\")      # 0.6666667\n\nclassify &lt;- function(gc, cutoff = 0.6) {          # default value, like Python\n  if (gc &gt; cutoff) \"GC-rich\" else \"normal\"\n}\nclassify(0.62)                   # \"GC-rich\"\nclassify(0.62, cutoff = 0.7)     # \"normal\"    named argument\n\n\n\n\n\nPython 🐍\nR 🇷\n\n\n\n\ndef f(x):\nf &lt;- function(x) {\n\n\nreturn x\nlast line, or return(x) (with brackets!)\n\n\nraise ValueError(\"...\")\nstop(\"...\")\n\n\ntry: ... except:\ntryCatch(..., error = function(e) ...)\n\n\n\n\n48–54 min. A function is just a value stored in a variable with &lt;-. return without brackets is a common error. stop()/tryCatch: just show the table, not needed for the project."
+  },
+  {
+    "objectID": "week12-block1-r-syntax.html#lists-rs-dictionary",
+    "href": "week12-block1-r-syntax.html#lists-rs-dictionary",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Lists: R’s dictionary 📚",
+    "text": "Lists: R’s dictionary 📚\nA vector holds one type. A list holds anything, with names:\ncodons &lt;- list(ATG = \"Met\", TAA = \"Stop\")\ncodons[[\"ATG\"]]           # \"Met\"     d[\"ATG\"]\ncodons$TAA                # \"Stop\"    (shortcut)\ncodons[[\"GCC\"]] &lt;- \"Ala\"  # add       d[\"GCC\"] = \"Ala\"\nnames(codons)             # \"ATG\" \"TAA\" \"GCC\"     d.keys()\n\"ATG\" %in% names(codons)  # TRUE      \"ATG\" in d\n\ngene &lt;- list(name = \"TP53\", length = 19149, exons = c(1, 2, 3))   # mixed types ✅\nA data frame is a list of columns of the same length 📊\n\n\nApply a function to every element, without a loop:\nsapply(c(\"ATGC\", \"GGCC\", \"ATAT\"), gc_content)    # 0.5 1.0 0.0\n\n54–58 min. [[ ]] = the content, [ ] = a smaller list (week 13 quirks slide). sapply ≈ a list comprehension: [gc_content(s) for s in seqs]. lapply returns a list, sapply simplifies to a vector."
+  },
+  {
+    "objectID": "week12-block1-r-syntax.html#exercise-2-translate-your-python",
+    "href": "week12-block1-r-syntax.html#exercise-2-translate-your-python",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Exercise 2: translate your Python 🔄",
+    "text": "Exercise 2: translate your Python 🔄\n⏱️ 18 min · breakout rooms · pairs · same file scripts/syntax.R\nRewrite in R, step by step (these were your weeks 4–6 🐍):\n\nA function gc_content(dna) that returns a fraction\nA function classify(gc) → \"high\" (&gt; 0.6), \"medium\" (&gt; 0.4) or \"low\"\nA vector of 4 sequences. With a for loop, print for each: ATGCGC 0.67 high\nNow the same without a loop: sapply() + ifelse() 🚀\nA list codon_table with 4 codons → amino acids. Translate \"ATG\", and print \"unknown\" for a codon that isn’t there\n\n💡 Bonus: count_bases(dna): how many A, T, G, C? (hint: table())\nCommit 💾 syntax.R\n\n58–76 min. Q5 hint: if (“XXX” %in% names(codon_table)) … else “unknown”. Common issues: else on a new line, return x without brackets, length() vs nchar(), forgetting [[1]] after strsplit."
+  },
+  {
+    "objectID": "week12-block1-r-syntax.html#wrap-up-python-r",
+    "href": "week12-block1-r-syntax.html#wrap-up-python-r",
+    "title": "Week 12 · Block 1 — R syntax: the language itself",
+    "section": "Wrap-up: Python → R ✅",
+    "text": "Wrap-up: Python → R ✅\n\n\n\n\n\n\n\n\nPython 🐍\nR 🇷\n\n\n\n\nx = 5\nx &lt;- 5\n\n\nprint(f\"{x} bp\")\ncat(x, \"bp\\n\") · sprintf(\"%d bp\", x)\n\n\nlen(\"ATG\")\nnchar(\"ATG\") ⚠️\n\n\nif x &gt; 5: … elif … else:\nif (x &gt; 5) { … } else if () { … } else {\n\n\nfor b in seq:\nfor (b in strsplit(seq, \"\")[[1]]) {\n\n\ndef f(x): return x * 2\nf &lt;- function(x) { x * 2 }\n\n\n{\"ATG\": \"Met\"}\nlist(ATG = \"Met\")\n\n\n[f(s) for s in seqs]\nsapply(seqs, f)\n\n\n\n\n\nNext block: tidyverse: dplyr for tables + ggplot2 for plots 🌌\n\n76–80 min. Go back to the warm-up guesses: which were right?"
   },
   {
     "objectID": "week13-block1-python-vs-r.html#warm-up",
