@@ -403,23 +403,74 @@ sapply ≈ a list comprehension: [gc_content(s) for s in seqs]. lapply returns a
 
 ## Exercise 2: translate your Python 🔄 {.smaller}
 
-⏱️ 18 min · breakout rooms · pairs · same file **`scripts/syntax.R`**
+⏱️ 18 min · breakout rooms · pairs · same file **`scripts/syntax.R`** · start with this data:
 
-Rewrite in R, step by step (these were your weeks 4–6 🐍):
+```r
+seqs <- c("ATGCGC", "ATATAT", "GGGCCC", "ATGGCA")
+codon_table <- list(ATG = "Met", GCC = "Ala", TGA = "Stop", GGG = "Gly")
+```
 
-1. A function `gc_content(dna)` that returns a fraction
-2. A function `classify(gc)` → `"high"` (> 0.6), `"medium"` (> 0.4) or `"low"`
-3. A vector of 4 sequences. With a **`for`** loop, print for each: `ATGCGC 0.67 high`
-4. Now the same without a loop: `sapply()` + `ifelse()` 🚀
-5. A list `codon_table` with 4 codons → amino acids. Translate `"ATG"`, and print `"unknown"` for a codon that isn't there
+1. **`gc_content(dna)`**: (number of G + C) / (number of letters). Test: `gc_content("ATGCGC")` → `0.6666667`
+2. **`classify(gc)`**: `"high"` if > 0.6, `"medium"` if > 0.4, otherwise `"low"`. Test: `classify(0.5)` → `"medium"`
+3. **`for` loop** over `seqs`: print one line per sequence: name, GC with 2 decimals, class (`sprintf("%s %.2f %s\n", ...)`)
+4. **No loop:** `gcs <- sapply(seqs, gc_content)`, then the classes with `ifelse()` (hint: an `ifelse()` inside an `ifelse()`)
+5. **`translate(codon)`**: the amino acid from `codon_table`, or `"unknown"`. Test: `translate("ATG")` → `"Met"`, `translate("AAA")` → `"unknown"`
 
-💡 **Bonus:** `count_bases(dna)`: how many A, T, G, C? (hint: `table()`)
+💡 **Bonus:** `count_bases(dna)`: how many A, C, G, T? (hint: `table()` + `strsplit()`)
+
+::: notes
+58–76 min. Same ideas as their Python gc_content / classify from weeks 4–6. Expected output on the next slide: show it after ~10 min.
+Q5 hint: if (codon %in% names(codon_table)) codon_table[[codon]] else "unknown".
+Common issues: else on a new line, return x without brackets, length() vs nchar(), forgetting [[1]] after strsplit.
+:::
+
+## Exercise 2: check your output ✅ {.smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+**3 · the `for` loop**
+
+```
+ATGCGC 0.67 high
+ATATAT 0.00 low
+GGGCCC 1.00 high
+ATGGCA 0.50 medium
+```
+
+**4 · `sapply()` + `ifelse()`**
+
+```
+  ATGCGC   ATATAT   GGGCCC   ATGGCA
+  "high"    "low"   "high" "medium"
+```
+:::
+::: {.column width="50%"}
+**5 · `translate()`**
+
+```
+translate("ATG")   # "Met"
+translate("AAA")   # "unknown"
+```
+
+**Bonus · `count_bases("ATGCGC")`**
+
+```
+A C G T
+1 2 2 1
+```
+:::
+::::
+
+. . .
+
+Names above the values in 4? `sapply()` keeps the input as names. `unname()` removes them 🏷️
 
 **Commit** 💾 `syntax.R`
 
 ::: notes
-58–76 min. Q5 hint: if ("XXX" %in% names(codon_table)) ... else "unknown".
-Common issues: else on a new line, return x without brackets, length() vs nchar(), forgetting [[1]] after strsplit.
+Solution for the loop:
+for (dna in seqs) { gc <- gc_content(dna); cat(sprintf("%s %.2f %s\n", dna, gc, classify(gc))) }
+Solution for 4: ifelse(gcs > 0.6, "high", ifelse(gcs > 0.4, "medium", "low"))
 :::
 
 ## Wrap-up: Python → R ✅ {.smaller}
