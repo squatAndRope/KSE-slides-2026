@@ -561,15 +561,24 @@ Klaudia Brzezińska
 </section>
 <section id="if-else" class="slide level2 smaller">
 <h2><code>if</code> / <code>else</code> 🔀</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
 <div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>gc <span class="ot">&lt;-</span> <span class="fl">0.62</span></span>
-<span id="cb9-2"><a></a></span>
-<span id="cb9-3"><a></a><span class="cf">if</span> (gc <span class="sc">&gt;</span> <span class="fl">0.6</span>) {</span>
-<span id="cb9-4"><a></a>  <span class="fu">print</span>(<span class="st">"GC-rich"</span>)</span>
-<span id="cb9-5"><a></a>} <span class="cf">else</span> <span class="cf">if</span> (gc <span class="sc">&gt;</span> <span class="fl">0.4</span>) {</span>
-<span id="cb9-6"><a></a>  <span class="fu">print</span>(<span class="st">"normal"</span>)</span>
-<span id="cb9-7"><a></a>} <span class="cf">else</span> {</span>
-<span id="cb9-8"><a></a>  <span class="fu">print</span>(<span class="st">"AT-rich"</span>)</span>
-<span id="cb9-9"><a></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb9-2"><a></a><span class="cf">if</span> (gc <span class="sc">&gt;</span> <span class="fl">0.4</span>) {</span>
+<span id="cb9-3"><a></a>  <span class="fu">print</span>(<span class="st">"normal"</span>)</span>
+<span id="cb9-4"><a></a>} <span class="cf">else</span> <span class="cf">if</span> (gc <span class="sc">&gt;</span> <span class="fl">0.6</span>) {</span>
+<span id="cb9-5"><a></a>  <span class="fu">print</span>(<span class="st">"GC-rich"</span>)</span>
+<span id="cb9-6"><a></a>} <span class="cf">else</span> {</span>
+<span id="cb9-7"><a></a>  <span class="fu">print</span>(<span class="st">"AT-rich"</span>)</span>
+<span id="cb9-8"><a></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div><div class="column" style="width:50%;">
+<p><code>gc</code> is <strong>0.62</strong>: what does it print? 🤔</p>
+<div class="fragment">
+<p><code>[1] "normal"</code> 😱 a <strong>wrong answer</strong>, no error</p>
+<p>Only the <strong>first</strong> TRUE condition runs, from the top: <code>0.62 &gt; 0.4</code> is already TRUE.</p>
+<p>✅ Strictest condition first: <code>&gt; 0.6</code>, then <code>&gt; 0.4</code></p>
+</div>
+</div></div>
 <div class="fragment">
 <table class="caption-top">
 <thead>
@@ -593,43 +602,9 @@ Klaudia Brzezińska
 </tr>
 </tbody>
 </table>
-<p>⚠️ <code>else</code> must be on the <strong>same line</strong> as the closing <code>}</code>. On a new line → <code>Error: unexpected 'else'</code> 🐛</p>
+<p>⚠️ <code>else</code> on the <strong>same line</strong> as <code>}</code>, otherwise <code>Error: unexpected 'else'</code> 🐛</p>
 <aside class="notes">
-<p>36–40 min. The else trap: R thinks the if is finished at the end of the } line. Show the error once.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="spot-the-bug" class="slide level2 smaller">
-<h2>Spot the bug 🐛</h2>
-<p>A colleague’s code. <code>gc</code> is <strong>0.62</strong>, so the answer should be <code>"GC-rich"</code>… right? 🤔</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>gc <span class="ot">&lt;-</span> <span class="fl">0.62</span></span>
-<span id="cb10-2"><a></a></span>
-<span id="cb10-3"><a></a><span class="cf">if</span> (gc <span class="sc">&gt;</span> <span class="fl">0.4</span>) {</span>
-<span id="cb10-4"><a></a>  <span class="fu">print</span>(<span class="st">"normal"</span>)</span>
-<span id="cb10-5"><a></a>} <span class="cf">else</span> <span class="cf">if</span> (gc <span class="sc">&gt;</span> <span class="fl">0.6</span>) {</span>
-<span id="cb10-6"><a></a>  <span class="fu">print</span>(<span class="st">"GC-rich"</span>)</span>
-<span id="cb10-7"><a></a>} <span class="cf">else</span> {</span>
-<span id="cb10-8"><a></a>  <span class="fu">print</span>(<span class="st">"AT-rich"</span>)</span>
-<span id="cb10-9"><a></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>What does it print? Write your guess in the chat ✍️</p>
-<div class="fragment">
-<p><code>[1] "normal"</code> 😱 No error, no warning: just a <strong>wrong answer</strong>.</p>
-</div>
-<div class="fragment">
-<p>R checks the conditions <strong>from the top</strong> and runs only the <strong>first</strong> TRUE one. <code>0.62 &gt; 0.4</code> is already TRUE, so <code>gc &gt; 0.6</code> is never checked.</p>
-<p>✅ Fix: put the <strong>strictest</strong> condition first: <code>&gt; 0.6</code>, then <code>&gt; 0.4</code>, then <code>else</code>. Same in Python with <code>elif</code> 🐍</p>
-<aside class="notes">
-<p>40–43 min. Let them vote in the chat before revealing. Point: the “GC-rich” branch can NEVER run here, for any value: every gc &gt; 0.6 is also &gt; 0.4. Silent logic bugs are worse than errors (week 7 debugging): test with a value for each branch (0.7, 0.5, 0.3).</p>
+<p>36–41 min. Let them guess in the chat before revealing. The “GC-rich” branch can NEVER run here: every gc &gt; 0.6 is also &gt; 0.4. Same in Python with elif. Silent logic bugs are worse than errors (week 7): test one value per branch (0.7, 0.5, 0.3). The else trap: R thinks the if is finished at the end of the } line. Show the error once.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -646,22 +621,22 @@ Klaudia Brzezińska
 <section id="one-value-or-a-whole-vector" class="slide level2 smaller">
 <h2>One value or a whole vector? 🎯</h2>
 <p><code>if</code> checks <strong>one</strong> TRUE/FALSE:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a>gcs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.62</span>, <span class="fl">0.45</span>, <span class="fl">0.31</span>)</span>
-<span id="cb11-2"><a></a><span class="cf">if</span> (gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>) <span class="fu">print</span>(<span class="st">"rich"</span>)</span>
-<span id="cb11-3"><a></a><span class="co"># Error: the condition has length &gt; 1  💥</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>gcs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.62</span>, <span class="fl">0.45</span>, <span class="fl">0.31</span>)</span>
+<span id="cb10-2"><a></a><span class="cf">if</span> (gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>) <span class="fu">print</span>(<span class="st">"rich"</span>)</span>
+<span id="cb10-3"><a></a><span class="co"># Error: the condition has length &gt; 1  💥</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <p>A vector gives <strong>many</strong> TRUE/FALSE. What do you want to know?</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a><span class="fu">ifelse</span>(gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>, <span class="st">"GC-rich"</span>, <span class="st">"other"</span>)   <span class="co"># an answer for EACH:  "GC-rich" "other" "other"</span></span>
-<span id="cb12-2"><a></a><span class="cf">if</span> (<span class="fu">any</span>(gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>)) <span class="fu">print</span>(<span class="st">"some rich"</span>)  <span class="co"># is ANY of them TRUE?   → "some rich"</span></span>
-<span id="cb12-3"><a></a><span class="cf">if</span> (<span class="fu">all</span>(gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>)) <span class="fu">print</span>(<span class="st">"all rich"</span>)   <span class="co"># are ALL of them TRUE?  → (nothing)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="fu">ifelse</span>(gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>, <span class="st">"GC-rich"</span>, <span class="st">"other"</span>)   <span class="co"># an answer for EACH:  "GC-rich" "other" "other"</span></span>
+<span id="cb11-2"><a></a><span class="cf">if</span> (<span class="fu">any</span>(gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>)) <span class="fu">print</span>(<span class="st">"some rich"</span>)  <span class="co"># is ANY of them TRUE?   → "some rich"</span></span>
+<span id="cb11-3"><a></a><span class="cf">if</span> (<span class="fu">all</span>(gcs <span class="sc">&gt;</span> <span class="fl">0.6</span>)) <span class="fu">print</span>(<span class="st">"all rich"</span>)   <span class="co"># are ALL of them TRUE?  → (nothing)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Same as pandas: <code>if df["gc"] &gt; 0.6:</code> fails, use <code>.any()</code> / <code>.all()</code> 🐼</p>
 </div>
 <div class="fragment">
 <p>Many options for <strong>one</strong> value? <strong><code>switch()</code></strong>, like a dictionary lookup <code>d.get(codon, "other")</code>:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a>codon <span class="ot">&lt;-</span> <span class="st">"TAA"</span></span>
-<span id="cb13-2"><a></a><span class="cf">switch</span>(codon, <span class="st">"ATG"</span> <span class="ot">=</span> <span class="st">"start"</span>, <span class="st">"TAA"</span> <span class="ot">=</span> , <span class="st">"TAG"</span> <span class="ot">=</span> , <span class="st">"TGA"</span> <span class="ot">=</span> <span class="st">"stop"</span>, <span class="st">"other"</span>)   <span class="co"># "stop"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>codon <span class="ot">&lt;-</span> <span class="st">"TAA"</span></span>
+<span id="cb12-2"><a></a><span class="cf">switch</span>(codon, <span class="st">"ATG"</span> <span class="ot">=</span> <span class="st">"start"</span>, <span class="st">"TAA"</span> <span class="ot">=</span> , <span class="st">"TAG"</span> <span class="ot">=</span> , <span class="st">"TGA"</span> <span class="ot">=</span> <span class="st">"stop"</span>, <span class="st">"other"</span>)   <span class="co"># "stop"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <aside class="notes">
-<p>43–45 min. Before R 4.2 (2022) if() with a vector only WARNED and silently used the first element — a classic hidden bug. Since R 4.2 it’s an error. Older tutorials may still show the warning. ifelse works on data frame columns too: seqs<span class="math inline">\(class &lt;- ifelse(seqs\)</span>gc_content &gt; 45, “high”, “low”). switch: R looks for the argument named like the value; the last unnamed one is the default. An empty “TAA” = falls through to the next value (“stop”). Nice to know, not essential: same as if / else if / else.</p>
+<p>41–44 min. Before R 4.2 (2022) if() with a vector only WARNED and silently used the first element — a classic hidden bug. Since R 4.2 it’s an error. Older tutorials may still show the warning. ifelse works on data frame columns too: seqs<span class="math inline">\(class &lt;- ifelse(seqs\)</span>gc_content &gt; 45, “high”, “low”). switch: R looks for the argument named like the value; the last unnamed one is the default. An empty “TAA” = falls through to the next value (“stop”). Nice to know, not essential: same as if / else if / else.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -680,28 +655,28 @@ Klaudia Brzezińska
 <div class="columns">
 <div class="column" style="width:50%;">
 <p><strong><code>for</code></strong> over a vector</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a><span class="cf">for</span> (base <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"T"</span>, <span class="st">"G"</span>)) {</span>
-<span id="cb14-2"><a></a>  <span class="fu">print</span>(base)</span>
-<span id="cb14-3"><a></a>}</span>
-<span id="cb14-4"><a></a></span>
-<span id="cb14-5"><a></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>) {</span>
-<span id="cb14-6"><a></a>  <span class="fu">cat</span>(<span class="st">"round"</span>, i, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb14-7"><a></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="cf">for</span> (base <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"T"</span>, <span class="st">"G"</span>)) {</span>
+<span id="cb13-2"><a></a>  <span class="fu">print</span>(base)</span>
+<span id="cb13-3"><a></a>}</span>
+<span id="cb13-4"><a></a></span>
+<span id="cb13-5"><a></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>) {</span>
+<span id="cb13-6"><a></a>  <span class="fu">cat</span>(<span class="st">"round"</span>, i, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb13-7"><a></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div><div class="column" style="width:50%;">
 <p><strong><code>while</code></strong></p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a>i <span class="ot">&lt;-</span> <span class="dv">1</span></span>
-<span id="cb15-2"><a></a><span class="cf">while</span> (i <span class="sc">&lt;=</span> <span class="dv">3</span>) {</span>
-<span id="cb15-3"><a></a>  <span class="fu">cat</span>(i, <span class="st">""</span>)</span>
-<span id="cb15-4"><a></a>  i <span class="ot">&lt;-</span> i <span class="sc">+</span> <span class="dv">1</span></span>
-<span id="cb15-5"><a></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a>i <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb14-2"><a></a><span class="cf">while</span> (i <span class="sc">&lt;=</span> <span class="dv">3</span>) {</span>
+<span id="cb14-3"><a></a>  <span class="fu">cat</span>(i, <span class="st">""</span>)</span>
+<span id="cb14-4"><a></a>  i <span class="ot">&lt;-</span> i <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb14-5"><a></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p><code>break</code> = break · <code>next</code> = Python’s <code>continue</code></p>
 </div></div>
 <div class="fragment">
 <p>⚠️ You <strong>can’t</strong> loop over a string’s letters directly. Split it first:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a></a><span class="cf">for</span> (base <span class="cf">in</span> <span class="fu">strsplit</span>(dna, <span class="st">""</span>)[[<span class="dv">1</span>]]) { ... }</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a><span class="cf">for</span> (base <span class="cf">in</span> <span class="fu">strsplit</span>(dna, <span class="st">""</span>)[[<span class="dv">1</span>]]) { ... }</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>⚠️ <code>1:length(x)</code> on an <strong>empty</strong> <code>x</code> gives <code>1 0</code> (two rounds!). Safe version: <code>seq_along(x)</code> 🛡️</p>
 <aside class="notes">
-<p>45–49 min. Answer to the warm-up: for (base in dna) runs ONCE, with the whole string. Tell them: in R, loops are fine but often unnecessary: vector maths (week 11) and ifelse() do the work.</p>
+<p>44–49 min. Answer to the warm-up: for (base in dna) runs ONCE, with the whole string. Tell them: in R, loops are fine but often unnecessary: vector maths (week 11) and ifelse() do the work.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -717,18 +692,18 @@ Klaudia Brzezińska
 </section>
 <section id="functions" class="slide level2 smaller">
 <h2>Functions 🧩</h2>
-<div class="sourceCode" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a></a>gc_content <span class="ot">&lt;-</span> <span class="cf">function</span>(dna) {</span>
-<span id="cb17-2"><a></a>  bases <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(dna, <span class="st">""</span>)[[<span class="dv">1</span>]]</span>
-<span id="cb17-3"><a></a>  <span class="fu">sum</span>(bases <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"G"</span>, <span class="st">"C"</span>)) <span class="sc">/</span> <span class="fu">length</span>(bases)    <span class="co"># last line = return value</span></span>
-<span id="cb17-4"><a></a>}</span>
-<span id="cb17-5"><a></a></span>
-<span id="cb17-6"><a></a><span class="fu">gc_content</span>(<span class="st">"ATGCGC"</span>)      <span class="co"># 0.6666667</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a></a>gc_content <span class="ot">&lt;-</span> <span class="cf">function</span>(dna) {</span>
+<span id="cb16-2"><a></a>  bases <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(dna, <span class="st">""</span>)[[<span class="dv">1</span>]]</span>
+<span id="cb16-3"><a></a>  <span class="fu">sum</span>(bases <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"G"</span>, <span class="st">"C"</span>)) <span class="sc">/</span> <span class="fu">length</span>(bases)    <span class="co"># last line = return value</span></span>
+<span id="cb16-4"><a></a>}</span>
+<span id="cb16-5"><a></a></span>
+<span id="cb16-6"><a></a><span class="fu">gc_content</span>(<span class="st">"ATGCGC"</span>)      <span class="co"># 0.6666667</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
-<div class="sourceCode" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a></a>classify <span class="ot">&lt;-</span> <span class="cf">function</span>(gc, <span class="at">cutoff =</span> <span class="fl">0.6</span>) {          <span class="co"># default value, like Python</span></span>
-<span id="cb18-2"><a></a>  <span class="cf">if</span> (gc <span class="sc">&gt;</span> cutoff) <span class="st">"GC-rich"</span> <span class="cf">else</span> <span class="st">"normal"</span></span>
-<span id="cb18-3"><a></a>}</span>
-<span id="cb18-4"><a></a><span class="fu">classify</span>(<span class="fl">0.62</span>)                   <span class="co"># "GC-rich"</span></span>
-<span id="cb18-5"><a></a><span class="fu">classify</span>(<span class="fl">0.62</span>, <span class="at">cutoff =</span> <span class="fl">0.7</span>)     <span class="co"># "normal"    named argument</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a></a>classify <span class="ot">&lt;-</span> <span class="cf">function</span>(gc, <span class="at">cutoff =</span> <span class="fl">0.6</span>) {          <span class="co"># default value, like Python</span></span>
+<span id="cb17-2"><a></a>  <span class="cf">if</span> (gc <span class="sc">&gt;</span> cutoff) <span class="st">"GC-rich"</span> <span class="cf">else</span> <span class="st">"normal"</span></span>
+<span id="cb17-3"><a></a>}</span>
+<span id="cb17-4"><a></a><span class="fu">classify</span>(<span class="fl">0.62</span>)                   <span class="co"># "GC-rich"</span></span>
+<span id="cb17-5"><a></a><span class="fu">classify</span>(<span class="fl">0.62</span>, <span class="at">cutoff =</span> <span class="fl">0.7</span>)     <span class="co"># "normal"    named argument</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="fragment">
 <table class="caption-top">
@@ -775,19 +750,19 @@ Klaudia Brzezińska
 <section id="lists-rs-dictionary" class="slide level2 smaller">
 <h2>Lists: R’s dictionary 📚</h2>
 <p>A vector holds <strong>one type</strong>. A <strong>list</strong> holds anything, with names:</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a></a>codons <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">ATG =</span> <span class="st">"Met"</span>, <span class="at">TAA =</span> <span class="st">"Stop"</span>)</span>
-<span id="cb19-2"><a></a>codons[[<span class="st">"ATG"</span>]]           <span class="co"># "Met"     d["ATG"]</span></span>
-<span id="cb19-3"><a></a>codons<span class="sc">$</span>TAA                <span class="co"># "Stop"    (shortcut)</span></span>
-<span id="cb19-4"><a></a>codons[[<span class="st">"GCC"</span>]] <span class="ot">&lt;-</span> <span class="st">"Ala"</span>  <span class="co"># add       d["GCC"] = "Ala"</span></span>
-<span id="cb19-5"><a></a><span class="fu">names</span>(codons)             <span class="co"># "ATG" "TAA" "GCC"     d.keys()</span></span>
-<span id="cb19-6"><a></a><span class="st">"ATG"</span> <span class="sc">%in%</span> <span class="fu">names</span>(codons)  <span class="co"># TRUE      "ATG" in d</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a></a>codons <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">ATG =</span> <span class="st">"Met"</span>, <span class="at">TAA =</span> <span class="st">"Stop"</span>)</span>
+<span id="cb18-2"><a></a>codons[[<span class="st">"ATG"</span>]]           <span class="co"># "Met"     d["ATG"]</span></span>
+<span id="cb18-3"><a></a>codons<span class="sc">$</span>TAA                <span class="co"># "Stop"    (shortcut)</span></span>
+<span id="cb18-4"><a></a>codons[[<span class="st">"GCC"</span>]] <span class="ot">&lt;-</span> <span class="st">"Ala"</span>  <span class="co"># add       d["GCC"] = "Ala"</span></span>
+<span id="cb18-5"><a></a><span class="fu">names</span>(codons)             <span class="co"># "ATG" "TAA" "GCC"     d.keys()</span></span>
+<span id="cb18-6"><a></a><span class="st">"ATG"</span> <span class="sc">%in%</span> <span class="fu">names</span>(codons)  <span class="co"># TRUE      "ATG" in d</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
-<div class="sourceCode" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a></a>gene <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">name =</span> <span class="st">"TP53"</span>, <span class="at">length =</span> <span class="dv">19149</span>, <span class="at">exons =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>))   <span class="co"># mixed types ✅</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a></a>gene <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">name =</span> <span class="st">"TP53"</span>, <span class="at">length =</span> <span class="dv">19149</span>, <span class="at">exons =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>))   <span class="co"># mixed types ✅</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>A <strong>data frame</strong> is a list of columns of the same length 📊</p>
 </div>
 <div class="fragment">
 <p><strong>Apply a function to every element</strong>, without a loop:</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"ATGC"</span>, <span class="st">"GGCC"</span>, <span class="st">"ATAT"</span>), gc_content)    <span class="co"># 0.5 1.0 0.0</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"ATGC"</span>, <span class="st">"GGCC"</span>, <span class="st">"ATAT"</span>), gc_content)    <span class="co"># 0.5 1.0 0.0</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <aside class="notes">
 <p>54–58 min. [[ ]] = the content, [ ] = a smaller list (week 13 quirks slide). sapply ≈ a list comprehension: [gc_content(s) for s in seqs]. lapply returns a list, sapply simplifies to a vector.</p>
 <style type="text/css">
@@ -806,8 +781,8 @@ Klaudia Brzezińska
 <section id="exercise-2-translate-your-python" class="slide level2 smaller">
 <h2>Exercise 2: translate your Python 🔄</h2>
 <p>⏱️ 18 min · breakout rooms · pairs · same file <strong><code>scripts/syntax.R</code></strong> · start with this data:</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a></a>seqs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ATGCGC"</span>, <span class="st">"ATATAT"</span>, <span class="st">"GGGCCC"</span>, <span class="st">"ATGGCA"</span>)</span>
-<span id="cb22-2"><a></a>codon_table <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">ATG =</span> <span class="st">"Met"</span>, <span class="at">GCC =</span> <span class="st">"Ala"</span>, <span class="at">TGA =</span> <span class="st">"Stop"</span>, <span class="at">GGG =</span> <span class="st">"Gly"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a></a>seqs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ATGCGC"</span>, <span class="st">"ATATAT"</span>, <span class="st">"GGGCCC"</span>, <span class="st">"ATGGCA"</span>)</span>
+<span id="cb21-2"><a></a>codon_table <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">ATG =</span> <span class="st">"Met"</span>, <span class="at">GCC =</span> <span class="st">"Ala"</span>, <span class="at">TGA =</span> <span class="st">"Stop"</span>, <span class="at">GGG =</span> <span class="st">"Gly"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <ol type="1">
 <li><strong><code>gc_content(dna)</code></strong>: (number of G + C) / (number of letters). Test: <code>gc_content("ATGCGC")</code> → <code>0.6666667</code></li>
 <li><strong><code>classify(gc)</code></strong>: <code>"high"</code> if &gt; 0.6, <code>"medium"</code> if &gt; 0.4, otherwise <code>"low"</code>. Test: <code>classify(0.5)</code> → <code>"medium"</code></li>
