@@ -1,12 +1,12 @@
-`filter`, `select`, `arrange`, `mutate`, `group_by` + `summarise`, `count`, chained with `|>`. This notebook runs **R**.
+dplyr for tables, ggplot2 for plots: two parts of the tidyverse. This notebook runs **R**.
 
-Need the packages? Run once: `install.packages("dplyr")`
+Need the packages? Run once: `install.packages("tidyverse")` (or only `install.packages(c("dplyr", "ggplot2"))`)
 
 ## Setup · the data 🧪
 
 ```code
 library(dplyr)
-
+library(ggplot2)
 expr <- data.frame(
   sample = sprintf("S%02d", 1:14),
   tissue = c(rep("liver", 4), rep("brain", 5), rep("muscle", 5)),
@@ -17,6 +17,7 @@ expr <- data.frame(
   reads  = c(1520300, 1488210, 2310, 178900, 410, 3620, 231000, 121500, 133900,
              280, 1850, 452100, 975600, 930200)
 )
+dir.create("tidy-practice", showWarnings = FALSE)
 head(expr)
 ```
 
@@ -86,6 +87,38 @@ stopifnot(nrow(top_gene) == 1, top_gene$gene == "ACTA1")
 cat("✅ correct!\n")
 ```
 
-## Bonus · `count()` 🧮
+## Task 5 · Relationship, coloured by group 🎨
 
-How many samples per gene, most common first? One line.
+Scatter: `reads` (x) vs `tpm` (y), **coloured by** `tissue`, point size 3, `theme_minimal()`.
+Save it with `ggsave("tidy-practice/reads_vs_tpm.png", width = 7, height = 5)`.
+
+💡 Try `+ scale_x_log10() + scale_y_log10()`: what changes?
+
+```code
+...
+```
+
+## Task 6 · dplyr → ggplot2 🤝
+
+Bar chart of the **mean TPM per gene** (`geom_col`), sorted from highest to lowest.
+Save it as `tidy-practice/mean_tpm_per_gene.png`.
+
+💡 Sorting bars: `aes(x = reorder(gene, -mean_tpm), y = mean_tpm)`
+
+```code
+expr |>
+  group_by(gene) |>
+  summarise(mean_tpm = mean(tpm)) |>
+  ...
+```
+
+```code
+# ✅ Check
+stopifnot(file.exists("tidy-practice/reads_vs_tpm.png"))
+stopifnot(file.exists("tidy-practice/mean_tpm_per_gene.png"))
+cat("✅ correct!\n")
+```
+
+## Bonus · Small multiples 🪟
+
+Your scatter from task 5, with `+ facet_wrap(~ tissue)`. When is this better than colours?

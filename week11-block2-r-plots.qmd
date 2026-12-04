@@ -263,11 +263,11 @@ Escherichia coli     Homo sapiens     Mus musculus
 | `tapply(seqs$gc_content, seqs$organism, mean)` | `df.groupby("organism")["gc_content"].mean()` |
 :::
 
-Looks clumsy? It is 😅 Next class **dplyr** makes this read like pandas.
+Looks clumsy? It is 😅 Next class the **tidyverse** (dplyr) makes this read like pandas.
 
 ::: notes
 36–40 min. Same numbers as the groupby in week 9 — ask them to check.
-order() returns positions, seqs[positions, ] reorders the rows. Don't go deeper: dplyr's arrange() is next week.
+order() returns positions, seqs[positions, ] reorders the rows. Don't go deeper: dplyr's arrange() is next week (Week 12 Block 2).
 :::
 
 ## Exercise 1: Ask the table 🧐 {.smaller}
@@ -368,10 +368,10 @@ ggplot(seqs, aes(x = length, y = gc_content)) +
 . . .
 
 Prettier, more powerful, and a whole language of its own.
-Base R plots are enough for today: ggplot2 gets **its own block** next class 🌱
+Base R plots are enough for today: ggplot2 comes next class, together with dplyr 🌱
 
 ::: notes
-63–64 min. Teaser only, Week 12 Block 2 is the full ggplot2 block.
+63–64 min. Teaser only, Week 12 Block 2 covers dplyr + ggplot2 (tidyverse).
 :::
 
 ## Exercise 2: Analyse your own data 🧬 {.smaller}
@@ -411,7 +411,7 @@ Create `scripts/plot_report.R`:
 
 . . .
 
-Next class: **dplyr** (pandas, the R way) and **ggplot2** 🎨
+Next class: **R syntax** (if, loops, functions) and the **tidyverse** (dplyr + ggplot2) 🎨
 
 ::: notes
 76–80 min. Two students share their plot — first figures always get a nice reaction.

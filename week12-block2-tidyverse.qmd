@@ -1,0 +1,320 @@
+---
+title: "Week 12 · Block 2 — tidyverse: dplyr + ggplot2"
+subtitle: "Programming and Computing Basics · KSE 2026"
+author: "Klaudia Brzezińska"
+format:
+  revealjs:
+    theme: dark
+    highlight-style: github-dark
+    slide-number: true
+    code-copy: true
+    footer: "Programming and Computing Basics · Week 12"
+    transition: fade
+---
+
+## Warm-up 🔥 {.smaller}
+
+⏱️ 5 min · RStudio, base R
+
+```r
+seqs <- read.csv("data/samples.csv")
+```
+
+1. How many rows?
+2. Only the rows with `gc_content` above 50
+3. The mean `length` 🤔
+
+::: notes
+0–5 min. Base R recall: nrow(), seqs[seqs$gc_content > 50, ], mean(seqs$length).
+Have samples.csv in the chat (columns: sample, organism, gc_content, length).
+:::
+
+## The tidyverse 🌌 {.smaller}
+
+A **family of packages** for data analysis, built to work together:
+
+| Package | Job | Python 🐍 |
+|---|---|---|
+| **dplyr** | change tables: filter, sort, group | pandas |
+| **ggplot2** | plots | matplotlib / seaborn |
+| readr | read CSV: `read_csv()` | `pd.read_csv()` |
+| tidyr, stringr, … | reshape tables, text | |
+
+. . .
+
+```r
+install.packages("tidyverse")   # once, in the Console (takes a few minutes ☕)
+library(tidyverse)              # at the top of every script: loads them all
+```
+
+Install failed? Install only what we need today: `install.packages(c("dplyr", "ggplot2"))`, then `library(dplyr)` + `library(ggplot2)` 🛟
+
+::: notes
+5–9 min. library(tidyverse) prints a list of "Conflicts": dplyr::filter() masks stats::filter(). Normal, not an error.
+tidyverse = 100+ dependencies; on some Linux/conda setups it fails on system libraries: the two-package fallback always works.
+Python parallel: pip install pandas ↔ install.packages(); import pandas ↔ library(). renv = venv for R, just mention.
+:::
+
+## Base R works, but… 😵 {.smaller}
+
+```r
+seqs[seqs$gc_content > 50 & seqs$organism == "Escherichia coli", c("sample", "length")]
+```
+
+Lots of `$`, `[ , ]` and repeating `seqs` 😩
+
+. . .
+
+**dplyr**: **verbs** that read like sentences, joined with the pipe `|>` ✨
+
+```r
+seqs |>
+  filter(gc_content > 50, organism == "Escherichia coli") |>
+  select(sample, length)
+```
+
+. . .
+
+`|>` = **"and then"**: the result on the left goes into the function on the right. Like `|` in Bash (week 2) 🐚
+
+Shortcut: **Ctrl/Cmd + Shift + M** ⌨️
+
+::: notes
+9–13 min. Read the dplyr version out loud: "take seqs, then filter, then select".
+You'll see %>% in tutorials: same idea, older. If the shortcut inserts %>%: Tools → Global Options → Code → "Use native pipe operator".
+:::
+
+## dplyr: five verbs + group_by 🧰 {.smaller}
+
+| dplyr 🇷 | What it does | pandas 🐼 |
+|---|---|---|
+| `filter()` | keep **rows** that match | `df[df["x"] > 5]` |
+| `select()` | keep **columns** | `df[["a", "b"]]` |
+| `arrange()` | **sort** rows | `sort_values()` |
+| `mutate()` | add a **new column** | `df["new"] = ...` |
+| `summarise()` | **one number** from many | `.mean()`, `.count()` |
+| `group_by()` | do it **per group** | `groupby()` |
+
+. . .
+
+No quotes around column names, no `seqs$` 🙌
+
+::: notes
+13–15 min. They already know every idea from pandas; only the names change.
+:::
+
+## `filter` · `select` · `arrange` · `mutate` 🎯 {.smaller}
+
+```r
+seqs |> filter(gc_content > 50)                                  # rows
+seqs |> filter(organism == "Escherichia coli", length > 1000)    # comma = AND
+seqs |> filter(organism %in% c("Escherichia coli", "Mus musculus"))
+
+seqs |> select(sample, gc_content)          # columns
+seqs |> select(-length)                     # all except length
+
+seqs |> arrange(desc(length))               # longest first
+seqs |> slice_max(length, n = 3)            # top 3 🥇
+```
+
+. . .
+
+```r
+seqs <- seqs |>
+  mutate(length_kb = length / 1000,
+         high_gc   = gc_content > 50)
+```
+
+⚠️ dplyr **never changes** `seqs` by itself: save the result with `seqs <- ...`
+
+::: notes
+15–21 min. %in% from last block. desc() = descending. Same as pandas: a new table unless you assign it.
+:::
+
+## `group_by` + `summarise` 👥 {.smaller}
+
+The most useful pair in data analysis:
+
+```r
+seqs |>
+  group_by(organism) |>
+  summarise(n_samples  = n(),
+            mean_gc    = mean(gc_content),
+            max_length = max(length))
+```
+
+```
+# A tibble: 3 × 4
+  organism         n_samples mean_gc max_length
+  <chr>                <int>   <dbl>      <int>
+1 Escherichia coli         4    51.1       2100
+2 Homo sapiens             4    41.2       1530
+3 Mus musculus             4    42.8       1410
+```
+
+. . .
+
+Just counting? `seqs |> count(organism, sort = TRUE)` (= `value_counts()`) · Quick look? `glimpse(seqs)` (= `str()`) 👀
+
+::: notes
+21–25 min. A tibble = tidyverse's data frame, prints more neatly (shows types, rounds). Compare with pandas: df.groupby("organism")["gc_content"].mean(). n() = rows in the group.
+:::
+
+## Exercise 1: ask the table, dplyr style 🧐 {.smaller}
+
+⏱️ 12 min · your own screen · file: **`scripts/tidy.R`** · react ✅
+
+Use `data/samples.csv` (or **your own project data** 🎯):
+
+1. Only the *Mus musculus* samples, columns `sample` and `length`
+2. Top 3 samples by `gc_content`
+3. Add `length_kb`, then sort by it
+4. Per `organism`: number of samples + mean `gc_content` + mean `length`
+5. How many samples have `length > 1000`?
+
+💡 **Bonus:** what % of all samples is that?
+
+::: notes
+25–37 min. Q5: seqs |> filter(length > 1000) |> nrow()  → 9. Bonus: mean(seqs$length > 1000) * 100 → 75 (TRUE = 1).
+Common issues: forgot library() → "could not find function filter"; = instead of == inside filter().
+:::
+
+## ggplot2: a plot is built in layers 🧱 {.smaller}
+
+| Part | Question | Example |
+|---|---|---|
+| **data** | which table? | `seqs` |
+| **aes** (aesthetics) | which column goes **where**? | x = length, y = gc_content |
+| **geom** | which **shape**? | points, bars, boxes |
+
+. . .
+
+```r
+ggplot(seqs, aes(x = length, y = gc_content)) +
+  geom_point()
+```
+
+. . .
+
+Layers are added with **`+`** (not `|>`!) ➕
+
+::: notes
+37–41 min. Draw it as a recipe: data → map columns → choose a shape.
+matplotlib: step by step (scatter, title, xlabel...). ggplot2: describe the plot, then add layers.
+The + vs |> mix-up is the #1 error of the block.
+:::
+
+## Four plots you will actually use 📊 {.smaller}
+
+```r
+ggplot(seqs, aes(x = gc_content)) + geom_histogram(bins = 15)    # distribution
+ggplot(seqs, aes(x = length, y = gc_content)) + geom_point()     # relationship
+ggplot(seqs, aes(x = organism, y = gc_content)) + geom_boxplot() # compare groups
+ggplot(seqs, aes(x = organism)) + geom_bar()                     # count per group
+```
+
+. . .
+
+| ggplot2 🇷 | base R (last week) | matplotlib 🐍 |
+|---|---|---|
+| `geom_histogram()` | `hist()` | `plt.hist()` |
+| `geom_point()` | `plot(x, y)` | `plt.scatter()` |
+| `geom_boxplot()` | `boxplot()` | `df.boxplot()` |
+
+::: notes
+41–45 min. Run all four live. geom_bar counts rows itself, no group_by needed.
+:::
+
+## Colour, labels, a clean look 🎨 {.smaller}
+
+```r
+ggplot(seqs, aes(x = length, y = gc_content, colour = organism)) +   # colour = a column
+  geom_point(size = 3) +
+  labs(title  = "GC content vs sequence length",
+       x      = "Length (bp)", y = "GC content (%)",
+       colour = "Organism") +
+  theme_minimal()
+```
+
+. . .
+
+- Inside `aes()` = **data** (`colour = organism`) → legend appears **automatically** ✨
+- Outside `aes()` = **style** (`fill = "steelblue"`)
+- One panel per group: `+ facet_wrap(~ organism)` 🪟
+
+Colour by group in matplotlib = a **loop** over groups. In ggplot2 = **one word** 💪
+
+::: notes
+45–51 min. Rule of thumb: depends on a column → inside aes(); fixed value → outside.
+Try theme_bw(), theme_classic().
+:::
+
+## dplyr → ggplot2 🤝 {.smaller}
+
+Summarise first, then plot the summary:
+
+```r
+seqs |>
+  group_by(organism) |>
+  summarise(mean_length = mean(length)) |>
+  ggplot(aes(x = organism, y = mean_length)) +
+  geom_col(fill = "steelblue") +
+  labs(title = "Mean length per organism", x = "Organism", y = "Mean length (bp)")
+```
+
+. . .
+
+`|>` until the table is ready, then **`+`** for the layers ⚠️
+
+```r
+ggsave("results/mean_length.png", width = 8, height = 5)    # saves the last plot 💾
+```
+
+No `png()` … `dev.off()` this time 🙌
+
+::: notes
+51–56 min. geom_col = bar heights from the data; geom_bar = counts rows. ggsave width/height in inches.
+:::
+
+## Exercise 2: three plots 🖼️ {.smaller}
+
+⏱️ 20 min · breakout rooms · pairs · same file **`scripts/tidy.R`**
+
+1. 📊 Histogram of `gc_content`, filled with a colour of your choice
+2. ⚫ Scatter `length` vs `gc_content`, **coloured by** `organism`
+3. 📦 Bar chart of **mean** `length` per organism (dplyr → `geom_col`)
+4. Every plot: title + axis labels (`labs()`) + a theme
+5. Save all three with `ggsave()` into `results/`
+
+💡 **Bonus:** `facet_wrap(~ organism)` on the scatter, or one plot from **your project** 🎯
+
+**Commit** 💾 `tidy.R` (not the PNGs 🙈)
+
+::: notes
+56–76 min. Common issues: |> instead of + (error "could not find function geom_point" or weird pipe errors),
+colour outside aes() with a column name, results/ folder missing.
+:::
+
+## Wrap-up: one pipeline ✅ {.smaller}
+
+```r
+library(tidyverse)
+
+read_csv("data/samples.csv") |>          # read           (readr)
+  filter(length > 1000) |>               # keep rows      (dplyr)
+  mutate(kb = length / 1000) |>          # new column
+  group_by(organism) |>                  # per group…
+  summarise(mean_kb = mean(kb)) |>       # …one number
+  ggplot(aes(x = organism, y = mean_kb)) +   # plot        (ggplot2)
+  geom_col()
+ggsave("results/mean_kb.png")            # save
+```
+
+. . .
+
+Next class: **Python vs R** side by side, and the last check before your deadline 🏁
+
+::: notes
+76–80 min. read_csv() (readr) vs read.csv() (base): same job, readr is faster and gives a tibble.
+One pair shares their scatter plot.
+:::
