@@ -254,6 +254,40 @@ if (gc > 0.6) {
 36–40 min. The else trap: R thinks the if is finished at the end of the } line. Show the error once.
 :::
 
+## Spot the bug 🐛 {.smaller}
+
+A colleague's code. `gc` is **0.62**, so the answer should be `"GC-rich"`… right? 🤔
+
+```r
+gc <- 0.62
+
+if (gc > 0.4) {
+  print("normal")
+} else if (gc > 0.6) {
+  print("GC-rich")
+} else {
+  print("AT-rich")
+}
+```
+
+What does it print? Write your guess in the chat ✍️
+
+. . .
+
+`[1] "normal"` 😱 No error, no warning: just a **wrong answer**.
+
+. . .
+
+R checks the conditions **from the top** and runs only the **first** TRUE one. `0.62 > 0.4` is already TRUE, so `gc > 0.6` is never checked.
+
+✅ Fix: put the **strictest** condition first: `> 0.6`, then `> 0.4`, then `else`. Same in Python with `elif` 🐍
+
+::: notes
+40–43 min. Let them vote in the chat before revealing.
+Point: the "GC-rich" branch can NEVER run here, for any value: every gc > 0.6 is also > 0.4.
+Silent logic bugs are worse than errors (week 7 debugging): test with a value for each branch (0.7, 0.5, 0.3).
+:::
+
 ## One value or a whole vector? 🎯 {.smaller}
 
 `if` checks **one** TRUE/FALSE:
@@ -286,7 +320,7 @@ switch(codon, "ATG" = "start", "TAA" = , "TAG" = , "TGA" = "stop", "other")   # 
 ```
 
 ::: notes
-40–43 min. Before R 4.2 (2022) if() with a vector only WARNED and silently used the first element — a classic hidden bug.
+43–45 min. Before R 4.2 (2022) if() with a vector only WARNED and silently used the first element — a classic hidden bug.
 Since R 4.2 it's an error. Older tutorials may still show the warning.
 ifelse works on data frame columns too: seqs$class <- ifelse(seqs$gc_content > 45, "high", "low").
 switch: R looks for the argument named like the value; the last unnamed one is the default.
@@ -335,7 +369,7 @@ for (base in strsplit(dna, "")[[1]]) { ... }
 ⚠️ `1:length(x)` on an **empty** `x` gives `1 0` (two rounds!). Safe version: `seq_along(x)` 🛡️
 
 ::: notes
-43–48 min. Answer to the warm-up: for (base in dna) runs ONCE, with the whole string.
+45–49 min. Answer to the warm-up: for (base in dna) runs ONCE, with the whole string.
 Tell them: in R, loops are fine but often unnecessary: vector maths (week 11) and ifelse() do the work.
 :::
 
@@ -370,7 +404,7 @@ classify(0.62, cutoff = 0.7)     # "normal"    named argument
 | `try: ... except:` | `tryCatch(..., error = function(e) ...)` |
 
 ::: notes
-48–54 min. A function is just a value stored in a variable with <-.
+49–54 min. A function is just a value stored in a variable with <-.
 return without brackets is a common error. stop()/tryCatch: just show the table, not needed for the project.
 :::
 
