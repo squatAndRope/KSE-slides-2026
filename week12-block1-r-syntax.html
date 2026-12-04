@@ -768,19 +768,19 @@ Klaudia Brzezińska
 </section>
 <section id="exercise-2-translate-your-python" class="slide level2 smaller">
 <h2>Exercise 2: translate your Python 🔄</h2>
-<p>⏱️ 18 min · breakout rooms · pairs · same file <strong><code>scripts/syntax.R</code></strong></p>
-<p>Rewrite in R, step by step (these were your weeks 4–6 🐍):</p>
+<p>⏱️ 18 min · breakout rooms · pairs · same file <strong><code>scripts/syntax.R</code></strong> · start with this data:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a></a>seqs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ATGCGC"</span>, <span class="st">"ATATAT"</span>, <span class="st">"GGGCCC"</span>, <span class="st">"ATGGCA"</span>)</span>
+<span id="cb21-2"><a></a>codon_table <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">ATG =</span> <span class="st">"Met"</span>, <span class="at">GCC =</span> <span class="st">"Ala"</span>, <span class="at">TGA =</span> <span class="st">"Stop"</span>, <span class="at">GGG =</span> <span class="st">"Gly"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <ol type="1">
-<li>A function <code>gc_content(dna)</code> that returns a fraction</li>
-<li>A function <code>classify(gc)</code> → <code>"high"</code> (&gt; 0.6), <code>"medium"</code> (&gt; 0.4) or <code>"low"</code></li>
-<li>A vector of 4 sequences. With a <strong><code>for</code></strong> loop, print for each: <code>ATGCGC 0.67 high</code></li>
-<li>Now the same without a loop: <code>sapply()</code> + <code>ifelse()</code> 🚀</li>
-<li>A list <code>codon_table</code> with 4 codons → amino acids. Translate <code>"ATG"</code>, and print <code>"unknown"</code> for a codon that isn’t there</li>
+<li><strong><code>gc_content(dna)</code></strong>: (number of G + C) / (number of letters). Test: <code>gc_content("ATGCGC")</code> → <code>0.6666667</code></li>
+<li><strong><code>classify(gc)</code></strong>: <code>"high"</code> if &gt; 0.6, <code>"medium"</code> if &gt; 0.4, otherwise <code>"low"</code>. Test: <code>classify(0.5)</code> → <code>"medium"</code></li>
+<li><strong><code>for</code> loop</strong> over <code>seqs</code>: print one line per sequence: name, GC with 2 decimals, class (<code>sprintf("%s %.2f %s\n", ...)</code>)</li>
+<li><strong>No loop:</strong> <code>gcs &lt;- sapply(seqs, gc_content)</code>, then the classes with <code>ifelse()</code> (hint: an <code>ifelse()</code> inside an <code>ifelse()</code>)</li>
+<li><strong><code>translate(codon)</code></strong>: the amino acid from <code>codon_table</code>, or <code>"unknown"</code>. Test: <code>translate("ATG")</code> → <code>"Met"</code>, <code>translate("AAA")</code> → <code>"unknown"</code></li>
 </ol>
-<p>💡 <strong>Bonus:</strong> <code>count_bases(dna)</code>: how many A, T, G, C? (hint: <code>table()</code>)</p>
-<p><strong>Commit</strong> 💾 <code>syntax.R</code></p>
+<p>💡 <strong>Bonus:</strong> <code>count_bases(dna)</code>: how many A, C, G, T? (hint: <code>table()</code> + <code>strsplit()</code>)</p>
 <aside class="notes">
-<p>58–76 min. Q5 hint: if (“XXX” %in% names(codon_table)) … else “unknown”. Common issues: else on a new line, return x without brackets, length() vs nchar(), forgetting [[1]] after strsplit.</p>
+<p>58–76 min. Same ideas as their Python gc_content / classify from weeks 4–6. Expected output on the next slide: show it after ~10 min. Q5 hint: if (codon %in% names(codon_table)) codon_table[[codon]] else “unknown”. Common issues: else on a new line, return x without brackets, length() vs nchar(), forgetting [[1]] after strsplit.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -792,6 +792,44 @@ Klaudia Brzezińska
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+</section>
+<section id="exercise-2-check-your-output" class="slide level2 smaller">
+<h2>Exercise 2: check your output ✅</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>3 · the <code>for</code> loop</strong></p>
+<pre><code>ATGCGC 0.67 high
+ATATAT 0.00 low
+GGGCCC 1.00 high
+ATGGCA 0.50 medium</code></pre>
+<p><strong>4 · <code>sapply()</code> + <code>ifelse()</code></strong></p>
+<pre><code>  ATGCGC   ATATAT   GGGCCC   ATGGCA
+  "high"    "low"   "high" "medium"</code></pre>
+</div><div class="column" style="width:50%;">
+<p><strong>5 · <code>translate()</code></strong></p>
+<pre><code>translate("ATG")   # "Met"
+translate("AAA")   # "unknown"</code></pre>
+<p><strong>Bonus · <code>count_bases("ATGCGC")</code></strong></p>
+<pre><code>A C G T
+1 2 2 1</code></pre>
+</div></div>
+<div class="fragment">
+<p>Names above the values in 4? <code>sapply()</code> keeps the input as names. <code>unname()</code> removes them 🏷️</p>
+<p><strong>Commit</strong> 💾 <code>syntax.R</code></p>
+<aside class="notes">
+<p>Solution for the loop: for (dna in seqs) { gc &lt;- gc_content(dna); cat(sprintf(“%s %.2f %s”, dna, gc, classify(gc))) } Solution for 4: ifelse(gcs &gt; 0.6, “high”, ifelse(gcs &gt; 0.4, “medium”, “low”))</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
 </section>
 <section id="wrap-up-python-r" class="slide level2 smaller">
 <h2>Wrap-up: Python → R ✅</h2>
