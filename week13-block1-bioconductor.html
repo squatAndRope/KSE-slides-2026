@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.7.33">
 
   <meta name="author" content="Klaudia Brzezińska">
-  <title>Programming and Computing Basics – Week 13 · Block 1 — Bioinformatics in R: Bioconductor</title>
+  <title>Programming and Computing Basics – Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -193,7 +193,7 @@
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">Week 13 · Block 1 — Bioinformatics in R: Bioconductor</h1>
+  <h1 class="title">Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI</h1>
   <p class="subtitle">Programming and Computing Basics · KSE 2026</p>
 
 <div class="quarto-title-authors">
@@ -273,7 +273,7 @@ Klaudia Brzezińska
 <div class="fragment">
 <p>Every package comes with a tutorial: <code>browseVignettes("Biostrings")</code> 📖</p>
 <aside class="notes">
-<p>5–9 min. Python parallel: pip / PyPI vs bioconda. BiocManager picks the right Bioconductor release for their R (R 4.5 → Bioconductor 3.22, R 4.6 → 3.24), that’s why they must never mix install.packages() for Bioc packages. If it asks “Update all/some/none?”: answer n (none) during class, it saves 10 minutes. Vignettes are the best documentation in the R world: long worked examples, not just function lists.</p>
+<p>5–10 min. Python parallel: pip / PyPI vs bioconda. BiocManager picks the right Bioconductor release for their R (R 4.5 → Bioconductor 3.22, R 4.6 → 3.24), that’s why they must never mix install.packages() for Bioc packages. If it asks “Update all/some/none?”: answer n (none) during class, it saves 10 minutes. Vignettes are the best documentation in the R world: long worked examples, not just function lists.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -340,9 +340,9 @@ Klaudia Brzezińska
 </tr>
 </tbody>
 </table>
-<p>Bold = today 🎯 · also common: GenomicRanges (genomic intervals) ≈ pyranges</p>
+<p>Bold = this week 🎯 · also common: GenomicRanges (genomic intervals) ≈ pyranges</p>
 <aside class="notes">
-<p>9–12 min. Don’t read the table: point at the rows that match their projects. Differential expression and enrichment are where R is clearly ahead of Python: most papers use DESeq2/edgeR/limma.</p>
+<p>10–13 min. Don’t read the table: point at the rows that match their projects. Differential expression and enrichment are where R is clearly ahead of Python: most papers use DESeq2/edgeR/limma.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -392,7 +392,61 @@ Klaudia Brzezińska
 </table>
 <p>Writing them yourself was the point: now you know <strong>what</strong> these functions do 💡</p>
 <aside class="notes">
-<p>12–18 min. DNAString checks the alphabet: DNAString(“ATGX”) is an error, a plain string wouldn’t care. translate() uses the standard genetic code; * = stop codon. Python parallel: Bio.Seq.Seq(…).reverse_complement().</p>
+<p>13–19 min. DNAString checks the alphabet: DNAString(“ATGX”) is an error, a plain string wouldn’t care. translate() uses the standard genetic code; * = stop codon. Python parallel: Bio.Seq.Seq(…).reverse_complement().</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="one-sequence-more-questions" class="slide level2 smaller">
+<h2>One sequence, more questions 🔍</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">codons</span>(dna)                              <span class="co"># the sequence cut into codons: ATG GCC ATT GTA …</span></span>
+<span id="cb3-2"><a></a><span class="fu">dinucleotideFrequency</span>(dna)[<span class="fu">c</span>(<span class="st">"CG"</span>, <span class="st">"GC"</span>)]  <span class="co"># CG 2, GC 4</span></span>
+<span id="cb3-3"><a></a><span class="fu">oligonucleotideFrequency</span>(dna, <span class="at">width =</span> <span class="dv">3</span>) <span class="co"># every 3-letter word, counted</span></span>
+<span id="cb3-4"><a></a><span class="fu">countPattern</span>(<span class="st">"ATG"</span>, dna)                 <span class="co"># 2 start codons</span></span>
+<span id="cb3-5"><a></a><span class="fu">matchPattern</span>(<span class="st">"ATG"</span>, dna)                 <span class="co"># …and where they are</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Python 🐍 (by hand)</th>
+<th>Biostrings 🇷</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>how many CG pairs?</td>
+<td>loop over <code>seq[i:i+2]</code></td>
+<td><code>dinucleotideFrequency()</code></td>
+</tr>
+<tr class="even">
+<td>split into codons</td>
+<td><code>[seq[i:i+3] for i in range(0, len(seq), 3)]</code></td>
+<td><code>codons()</code></td>
+</tr>
+<tr class="odd">
+<td>where is a motif?</td>
+<td><code>seq.find()</code> in a loop</td>
+<td><code>matchPattern()</code></td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>19–23 min. CG dinucleotides matter in biology (CpG islands, methylation): a real reason to count pairs. oligonucleotideFrequency(width = 3) gives all 64 codons with counts: show length() of it = 64.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -408,21 +462,22 @@ Klaudia Brzezińska
 </section>
 <section id="many-sequences-fasta-files" class="slide level2 smaller">
 <h2>Many sequences: FASTA files 📄</h2>
-<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>seqs <span class="ot">&lt;-</span> <span class="fu">readDNAStringSet</span>(<span class="st">"data/sequences.fasta"</span>)   <span class="co"># the whole file, one line</span></span>
-<span id="cb3-2"><a></a></span>
-<span id="cb3-3"><a></a><span class="fu">names</span>(seqs)                                    <span class="co"># headers</span></span>
-<span id="cb3-4"><a></a><span class="fu">width</span>(seqs)                                    <span class="co"># lengths</span></span>
-<span id="cb3-5"><a></a><span class="fu">letterFrequency</span>(seqs, <span class="st">"GC"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)    <span class="co"># GC of every sequence, no loop</span></span>
-<span id="cb3-6"><a></a>seqs[<span class="fu">width</span>(seqs) <span class="sc">&gt;</span> <span class="dv">20</span>]                         <span class="co"># filter, like a vector</span></span>
-<span id="cb3-7"><a></a><span class="fu">writeXStringSet</span>(seqs[<span class="fu">width</span>(seqs) <span class="sc">&gt;</span> <span class="dv">20</span>], <span class="st">"results/long.fasta"</span>)   <span class="co"># save</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a>seqs <span class="ot">&lt;-</span> <span class="fu">readDNAStringSet</span>(<span class="st">"data/sequences.fasta"</span>)   <span class="co"># the whole file, one line</span></span>
+<span id="cb4-2"><a></a></span>
+<span id="cb4-3"><a></a><span class="fu">names</span>(seqs)                                    <span class="co"># headers</span></span>
+<span id="cb4-4"><a></a><span class="fu">width</span>(seqs)                                    <span class="co"># lengths</span></span>
+<span id="cb4-5"><a></a><span class="fu">letterFrequency</span>(seqs, <span class="st">"GC"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)    <span class="co"># GC of every sequence, no loop</span></span>
+<span id="cb4-6"><a></a><span class="fu">vcountPattern</span>(<span class="st">"ATG"</span>, seqs)                     <span class="co"># a pattern in every sequence</span></span>
+<span id="cb4-7"><a></a>seqs[<span class="fu">width</span>(seqs) <span class="sc">&gt;</span> <span class="dv">20</span>]                         <span class="co"># filter, like a vector</span></span>
+<span id="cb4-8"><a></a><span class="fu">writeXStringSet</span>(seqs[<span class="fu">width</span>(seqs) <span class="sc">&gt;</span> <span class="dv">20</span>], <span class="st">"results/long.fasta"</span>)   <span class="co"># save</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <p>Into a normal table, then dplyr and ggplot2 as usual 🤝</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a>genes <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">name   =</span> <span class="fu">names</span>(seqs),</span>
-<span id="cb4-2"><a></a>                    <span class="at">length =</span> <span class="fu">width</span>(seqs),</span>
-<span id="cb4-3"><a></a>                    <span class="at">gc     =</span> <span class="fu">as.vector</span>(<span class="fu">letterFrequency</span>(seqs, <span class="st">"GC"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)))</span>
-<span id="cb4-4"><a></a>genes <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(gc))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a>genes <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">name   =</span> <span class="fu">names</span>(seqs),</span>
+<span id="cb5-2"><a></a>                    <span class="at">length =</span> <span class="fu">width</span>(seqs),</span>
+<span id="cb5-3"><a></a>                    <span class="at">gc     =</span> <span class="fu">as.vector</span>(<span class="fu">letterFrequency</span>(seqs, <span class="st">"GC"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb5-4"><a></a>genes <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(gc))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <aside class="notes">
-<p>18–23 min. readDNAStringSet replaces their whole read_fasta() from week 7 (multi-line sequences included). as.vector() turns the one-column matrix from letterFrequency into a normal vector for the data frame.</p>
+<p>23–28 min. vcountPattern(“ATG”, seqs) = countPattern on every sequence at once (v = vector). readDNAStringSet replaces their whole read_fasta() from week 7 (multi-line sequences included). as.vector() turns the one-column matrix from letterFrequency into a normal vector for the data frame.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -450,7 +505,7 @@ Klaudia Brzezińska
 </ol>
 <p>💡 <strong>Bonus:</strong> compare with your Python results from week 7: same numbers? 🐍</p>
 <aside class="notes">
-<p>23–35 min. Install takes 1–3 min: start it during the previous slide. translate() warns “last 2 bases were ignored” if a length isn’t a multiple of 3: fine, read the warning out loud. Point 6: median(width(seqs)).</p>
+<p>28–40 min. Install takes 1–3 min: start it during the previous slide. translate() warns “last 2 bases were ignored” if a length isn’t a multiple of 3: fine, read the warning out loud. Point 6: median(width(seqs)).</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -463,19 +518,19 @@ Klaudia Brzezińska
           display:block!important;
       }</style></aside>
 </section>
-<section id="getting-data-1-ncbi-with-rentrez" class="slide level2 smaller">
-<h2>Getting data 1: NCBI with rentrez 🌐</h2>
-<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="fu">install.packages</span>(<span class="st">"rentrez"</span>)      <span class="co"># from CRAN</span></span>
-<span id="cb5-2"><a></a><span class="fu">library</span>(rentrez)</span>
-<span id="cb5-3"><a></a></span>
-<span id="cb5-4"><a></a>hits <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>,</span>
-<span id="cb5-5"><a></a>                      <span class="at">term =</span> <span class="st">"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]"</span>)</span>
-<span id="cb5-6"><a></a>hits<span class="sc">$</span>count                        <span class="co"># how many records? (30)</span></span>
-<span id="cb5-7"><a></a>hits<span class="sc">$</span>ids                          <span class="co"># their IDs (first 20)</span></span>
-<span id="cb5-8"><a></a></span>
-<span id="cb5-9"><a></a>fa <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)</span>
-<span id="cb5-10"><a></a><span class="fu">writeLines</span>(fa, <span class="st">"data/tp53.fasta"</span>)                <span class="co"># save the text as a file 💾</span></span>
-<span id="cb5-11"><a></a>tp53 <span class="ot">&lt;-</span> <span class="fu">readDNAStringSet</span>(<span class="st">"data/tp53.fasta"</span>)      <span class="co"># → Biostrings</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="getting-data-from-ncbi-rentrez" class="slide level2 smaller">
+<h2>Getting data from NCBI: rentrez 🌐</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="fu">install.packages</span>(<span class="st">"rentrez"</span>)      <span class="co"># from CRAN</span></span>
+<span id="cb6-2"><a></a><span class="fu">library</span>(rentrez)</span>
+<span id="cb6-3"><a></a></span>
+<span id="cb6-4"><a></a>hits <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>,</span>
+<span id="cb6-5"><a></a>                      <span class="at">term =</span> <span class="st">"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]"</span>)</span>
+<span id="cb6-6"><a></a>hits<span class="sc">$</span>count                        <span class="co"># how many records? (30)</span></span>
+<span id="cb6-7"><a></a>hits<span class="sc">$</span>ids                          <span class="co"># their IDs (first 20)</span></span>
+<span id="cb6-8"><a></a></span>
+<span id="cb6-9"><a></a>fa <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)</span>
+<span id="cb6-10"><a></a><span class="fu">writeLines</span>(fa, <span class="st">"data/tp53.fasta"</span>)                <span class="co"># save the text as a file 💾</span></span>
+<span id="cb6-11"><a></a>tp53 <span class="ot">&lt;-</span> <span class="fu">readDNAStringSet</span>(<span class="st">"data/tp53.fasta"</span>)      <span class="co"># → Biostrings</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <table class="caption-top">
 <colgroup>
@@ -501,7 +556,7 @@ Klaudia Brzezińska
 </table>
 <p>Same NCBI API (E-utilities), same search syntax as the NCBI website 🔍</p>
 <aside class="notes">
-<p>37–42 min. Search terms are exactly what they’d type on ncbi.nlm.nih.gov: test the query there first. NCBI allows 3 requests/second without an API key: don’t fetch in a fast loop. db = “protein”, “gene”, “pubmed” work too.</p>
+<p>40–46 min. Search terms are exactly what they’d type on ncbi.nlm.nih.gov: test the query there first. NCBI allows 3 requests/second without an API key: don’t fetch in a fast loop. db = “protein”, “gene”, “pubmed” work too.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -515,24 +570,22 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="getting-data-2-gene-annotation" class="slide level2 smaller">
-<h2>Getting data 2: gene annotation 🏷️</h2>
-<p>Converting IDs is half of bioinformatics 😅 Symbol ↔︎ Ensembl ↔︎ Entrez:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="st">"org.Hs.eg.db"</span>)     <span class="co"># human annotation, offline (Mm = mouse, Dm = fly…)</span></span>
-<span id="cb6-2"><a></a><span class="fu">library</span>(org.Hs.eg.db)</span>
-<span id="cb6-3"><a></a></span>
-<span id="cb6-4"><a></a><span class="fu">mapIds</span>(org.Hs.eg.db, <span class="at">keys =</span> <span class="fu">c</span>(<span class="st">"TP53"</span>, <span class="st">"BRCA1"</span>, <span class="st">"ALB"</span>),</span>
-<span id="cb6-5"><a></a>       <span class="at">keytype =</span> <span class="st">"SYMBOL"</span>, <span class="at">column =</span> <span class="st">"ENSEMBL"</span>)</span>
-<span id="cb6-6"><a></a><span class="co">#              TP53             BRCA1               ALB</span></span>
-<span id="cb6-7"><a></a><span class="co"># "ENSG00000141510" "ENSG00000012048" "ENSG00000163631"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="look-before-you-download" class="slide level2 smaller">
+<h2>Look before you download 👀</h2>
+<p>A FASTA can be big: ask for a <strong>summary</strong> first</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>s <span class="ot">&lt;-</span> <span class="fu">entrez_summary</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>)</span>
+<span id="cb7-2"><a></a>s<span class="sc">$</span>title      <span class="co"># "Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA"</span></span>
+<span id="cb7-3"><a></a>s<span class="sc">$</span>slen       <span class="co"># 2512  (length in bp)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
-<p>More details (positions, transcripts, other species) live in <strong>Ensembl</strong>: <code>biomaRt</code> asks it online</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a><span class="fu">library</span>(biomaRt)</span>
-<span id="cb7-2"><a></a>mart <span class="ot">&lt;-</span> <span class="fu">useEnsembl</span>(<span class="at">biomart =</span> <span class="st">"genes"</span>, <span class="at">dataset =</span> <span class="st">"hsapiens_gene_ensembl"</span>)</span>
-<span id="cb7-3"><a></a><span class="fu">getBM</span>(<span class="at">attributes =</span> <span class="fu">c</span>(<span class="st">"hgnc_symbol"</span>, <span class="st">"chromosome_name"</span>, <span class="st">"start_position"</span>, <span class="st">"end_position"</span>),</span>
-<span id="cb7-4"><a></a>      <span class="at">filters =</span> <span class="st">"hgnc_symbol"</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"TP53"</span>, <span class="st">"BRCA1"</span>), <span class="at">mart =</span> mart)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Not only sequences: NCBI has many databases, same three functions</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a>g <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"gene"</span>, <span class="at">term =</span> <span class="st">"TP53[Gene Name] AND Homo sapiens[Organism]"</span>)</span>
+<span id="cb8-2"><a></a>g<span class="sc">$</span>ids                                 <span class="co"># "7157"  ← the NCBI Gene ID</span></span>
+<span id="cb8-3"><a></a>gs <span class="ot">&lt;-</span> <span class="fu">entrez_summary</span>(<span class="at">db =</span> <span class="st">"gene"</span>, <span class="at">id =</span> <span class="st">"7157"</span>)</span>
+<span id="cb8-4"><a></a>gs<span class="sc">$</span>description                        <span class="co"># "tumor protein p53"</span></span>
+<span id="cb8-5"><a></a>gs<span class="sc">$</span>chromosome                         <span class="co"># "17"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>entrez_dbs()</code> lists them all: <code>"protein"</code>, <code>"pubmed"</code>, <code>"sra"</code>, … 📚</p>
 <aside class="notes">
-<p>42–46 min. org.Hs.eg.db = a local database, fast and works offline. biomaRt = online, everything Ensembl has, but the server is sometimes slow or down. Plan B output: BRCA1 chr17 43044292–43170245; TP53 chr17 7661779–7687546. keytypes(org.Hs.eg.db) lists what you can convert between.</p>
+<p>46–50 min. search → summary → fetch is the usual order. entrez_fetch on db = “gene” gives text, not FASTA: for sequences stay in “nucleotide” or “protein”.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -546,101 +599,20 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="getting-data-3-datasets" class="slide level2 smaller">
-<h2>Getting data 3: datasets 📚</h2>
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>Where</th>
-<th>How in R</th>
-<th>You get</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>GEO</strong></td>
-<td><code>GEOquery::getGEO("GSE52778")</code></td>
-<td>samples + files</td>
-</tr>
-<tr class="even">
-<td><strong>data packages</strong></td>
-<td><code>library(airway)</code></td>
-<td>a whole experiment</td>
-</tr>
-<tr class="odd">
-<td>any <strong>URL</strong></td>
-<td><code>download.file(url, "data/file.csv")</code></td>
-<td>a file on disk</td>
-</tr>
-</tbody>
-</table>
-<div class="fragment">
-<p><code>airway</code>: real RNA-seq, human airway cells <strong>± dexamethasone</strong> (Himes et al.&nbsp;2014)</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="st">"airway"</span>)</span>
-<span id="cb8-2"><a></a><span class="fu">library</span>(airway)</span>
-<span id="cb8-3"><a></a><span class="fu">data</span>(airway)</span>
-<span id="cb8-4"><a></a>airway         <span class="co"># RangedSummarizedExperiment · dim: 63677 8 (genes × samples)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p><strong>SummarizedExperiment</strong> = counts <code>assay()</code> + samples <code>colData()</code> + genes <code>rowData()</code>, one object 📦</p>
-<aside class="notes">
-<p>46–49 min. GSE52778 is exactly the airway study in GEO: the data package is the cleaned-up version. getGEO() now returns a list of SummarizedExperiment: colData(gse[[1]]) = 16 samples (title N61311_untreated, N61311_Dex…), 0 genes, because for RNA-seq the counts sit in supplementary files (getGEOSuppFiles(“GSE52778”)). SummarizedExperiment is the standard container in Bioconductor: DESeq2, edgeR etc. all take it.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="rna-seq-in-a-few-lines-deseq2" class="slide level2 smaller">
-<h2>RNA-seq in a few lines: DESeq2 🔬</h2>
-<p>“Which genes change when the cells get dexamethasone?”</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a><span class="fu">library</span>(DESeq2)</span>
-<span id="cb9-2"><a></a>dds <span class="ot">&lt;-</span> <span class="fu">DESeqDataSet</span>(airway, <span class="at">design =</span> <span class="sc">~</span> cell <span class="sc">+</span> dex)   <span class="co"># counts + experiment design</span></span>
-<span id="cb9-3"><a></a>dds<span class="sc">$</span>dex <span class="ot">&lt;-</span> <span class="fu">relevel</span>(dds<span class="sc">$</span>dex, <span class="at">ref =</span> <span class="st">"untrt"</span>)           <span class="co"># compare treated vs untreated</span></span>
-<span id="cb9-4"><a></a>dds <span class="ot">&lt;-</span> <span class="fu">DESeq</span>(dds)                                    <span class="co"># normalise + statistics, one line</span></span>
-<span id="cb9-5"><a></a>res <span class="ot">&lt;-</span> <span class="fu">results</span>(dds)</span>
-<span id="cb9-6"><a></a></span>
-<span id="cb9-7"><a></a><span class="fu">as.data.frame</span>(res) <span class="sc">|&gt;</span>                                <span class="co"># → dplyr, as usual</span></span>
-<span id="cb9-8"><a></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(padj)) <span class="sc">|&gt;</span></span>
-<span id="cb9-9"><a></a>  <span class="fu">arrange</span>(padj) <span class="sc">|&gt;</span></span>
-<span id="cb9-10"><a></a>  <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a><span class="fu">ggplot</span>(<span class="fu">as.data.frame</span>(res), <span class="fu">aes</span>(log2FoldChange, <span class="sc">-</span><span class="fu">log10</span>(padj), <span class="at">colour =</span> padj <span class="sc">&lt;</span> <span class="fl">0.05</span>)) <span class="sc">+</span></span>
-<span id="cb10-2"><a></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.5</span>)                             <span class="co"># a volcano plot 🌋</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<aside class="notes">
-<p>49–55 min. Run it live (DESeq() takes ~10 s). design = ~ cell + dex: compare treatment while accounting for the 4 cell lines. log2FoldChange = how much it changed (1 = doubled); padj = p-value corrected for testing ~30 000 genes. Don’t teach the statistics: show that the whole published analysis is 5 lines + their dplyr/ggplot2.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="exercise-2-fetch-and-analyse" class="slide level2 smaller">
-<h2>Exercise 2: fetch and analyse 🌐🧬</h2>
-<p>⏱️ 18 min · breakout rooms · pairs · same file <strong><code>scripts/bioc.R</code></strong></p>
+<section id="exercise-2-your-gene-from-ncbi" class="slide level2 smaller">
+<h2>Exercise 2: your gene from NCBI 🌐🧬</h2>
+<p>⏱️ 20 min · breakout rooms · pairs · same file <strong><code>scripts/bioc.R</code></strong></p>
 <ol type="1">
 <li>Pick a gene from <strong>your project</strong> (or <em>TP53</em>, <em>BRCA1</em>, <em>INS</em>…)</li>
-<li>Find its RefSeq mRNA with <code>entrez_search()</code>, check the ID on the NCBI website</li>
+<li><code>db = "gene"</code>: find its Gene ID, chromosome and description (<code>entrez_search()</code> + <code>entrez_summary()</code>)</li>
+<li><code>db = "nucleotide"</code>: find its RefSeq mRNA (<code>RefSeq[Filter]</code>), check the title with <code>entrez_summary()</code></li>
 <li>Download it with <code>entrez_fetch()</code>, save to <code>data/</code>, read it with <code>readDNAStringSet()</code></li>
-<li>Length, GC content, the first 30 bases</li>
-<li>Convert the symbol to an Ensembl ID with <code>mapIds()</code></li>
+<li>Length, GC content, CG count (<code>dinucleotideFrequency()</code>), how many <code>"ATG"</code></li>
 </ol>
-<p>💡 <strong>Bonus:</strong> run the DESeq2 airway example: how many genes have <code>padj &lt; 0.05</code>? Which is the top gene (<code>mapIds()</code> from Ensembl ID to symbol)?</p>
+<p>💡 <strong>Bonus:</strong> fetch the <strong>protein</strong> too (<code>db = "protein"</code>): does its length match the mRNA length / 3? 🤔</p>
 <p><strong>Commit</strong> 💾 <code>bioc.R</code> (not the downloaded files 🙈)</p>
 <aside class="notes">
-<p>55–73 min. If NCBI is slow for everyone at once: fetch NM_000546 (TP53) and share the file in the chat. Common issues: package not installed (BiocManager::install), working directory, term with typos (count = 0). Bonus answer is on the Python ↔︎ R slide notes.</p>
+<p>50–70 min. If NCBI is slow for everyone at once: fetch NM_000546 (TP53) and share the file in the chat. Common issues: package not installed, working directory, a typo in term (count = 0), 3 requests/second limit. Bonus: the mRNA also has UTRs, so protein length &lt; (mRNA length) / 3. TP53: 393 aa, mRNA 2512 bp.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -653,88 +625,41 @@ Klaudia Brzezińska
           display:block!important;
       }</style></aside>
 </section>
-<section id="bioinformatics-python-or-r" class="slide level2 smaller">
-<h2>Bioinformatics: Python 🐍 or R 🇷?</h2>
+<section id="wrap-up" class="slide level2 smaller">
+<h2>Wrap-up ✅</h2>
+<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a><span class="fu">library</span>(Biostrings); <span class="fu">library</span>(rentrez)</span>
+<span id="cb9-2"><a></a></span>
+<span id="cb9-3"><a></a>hits <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>,</span>
+<span id="cb9-4"><a></a>                     <span class="at">term =</span> <span class="st">"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]"</span>)  <span class="co"># search</span></span>
+<span id="cb9-5"><a></a>fa   <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)   <span class="co"># download</span></span>
+<span id="cb9-6"><a></a><span class="fu">writeLines</span>(fa, <span class="st">"data/tp53.fasta"</span>)</span>
+<span id="cb9-7"><a></a>tp53 <span class="ot">&lt;-</span> <span class="fu">readDNAStringSet</span>(<span class="st">"data/tp53.fasta"</span>)                                     <span class="co"># read</span></span>
+<span id="cb9-8"><a></a><span class="fu">letterFrequency</span>(tp53, <span class="st">"GC"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)                                     <span class="co"># analyse</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
 <table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
-<th>Task</th>
-<th>Usual choice</th>
+<th>Today</th>
+<th>Next block</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Parsing files, automating pipelines, servers</td>
-<td>Python 🐍 (Biopython, Snakemake)</td>
+<td>Bioconductor, <code>BiocManager</code></td>
+<td>gene IDs: <code>org.Hs.eg.db</code>, <code>biomaRt</code></td>
 </tr>
 <tr class="even">
-<td>Sequences</td>
-<td>both: Biopython ≈ Biostrings</td>
+<td>sequences: <code>Biostrings</code></td>
+<td>datasets: GEO, <code>airway</code></td>
 </tr>
 <tr class="odd">
-<td>Differential expression, statistics</td>
-<td><strong>R</strong> (DESeq2, edgeR, limma) 🇷</td>
-</tr>
-<tr class="even">
-<td>Enrichment, publication figures</td>
-<td><strong>R</strong> (clusterProfiler, ggplot2) 📊</td>
-</tr>
-<tr class="odd">
-<td>Single-cell</td>
-<td>both: scanpy ≈ Seurat</td>
-</tr>
-<tr class="even">
-<td>Machine learning</td>
-<td>Python 🤖</td>
+<td>NCBI: <code>rentrez</code></td>
+<td>RNA-seq: <code>DESeq2</code> + ggplot2 🌋</td>
 </tr>
 </tbody>
 </table>
-<div class="fragment">
-<p>Most bioinformaticians use <strong>both</strong>: Python to prepare data, R to analyse and plot it 💛</p>
-<blockquote>
-<p>You did not learn Python. You learned to program, in Python and R. 🎓</p>
-</blockquote>
 <aside class="notes">
-<p>73–77 min. Bonus answer (airway, Bioconductor 3.24): 3993 genes with padj &lt; 0.05; top gene ENSG00000152583 = SPARCL1 (then CACNB2, DUSP1, SAMHD1, MAOA). Exact numbers can shift slightly between versions.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="where-to-go-next" class="slide level2 smaller">
-<h2>Where to go next 🌱</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<p><strong>R / Bioconductor</strong> 🇷</p>
-<ul>
-<li>bioconductor.org → Workflows 🧪</li>
-<li><em>Orchestrating Single-Cell Analysis</em> (free book)</li>
-<li>DESeq2 vignette: <code>browseVignettes("DESeq2")</code></li>
-</ul>
-</div><div class="column" style="width:50%;">
-<p><strong>Python</strong> 🐍</p>
-<ul>
-<li>Biopython Tutorial &amp; Cookbook 📖</li>
-<li>Rosalind.info (puzzles) 🧩</li>
-<li>scanpy tutorials</li>
-</ul>
-</div></div>
-<div class="fragment">
-<p>And: The Carpentries lessons, free and biology-focused 🎓</p>
-<aside class="notes">
-<p>77–80 min. Put the actual links in the chat.</p>
+<p>70–80 min. Homework notebook: Biostrings + NCBI tasks. Ask them to install org.Hs.eg.db, DESeq2 and airway before the next block (BiocManager::install(c(“org.Hs.eg.db”, “DESeq2”, “airway”))): it can take 10+ minutes.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;

@@ -42,53 +42,102 @@
     "text": "Thank you 💛\nIt was a pleasure.\nStay in touch: [your contact] 📬\n\nFinal feedback survey: [link] 📱\n\nTODO: add contact and the feedback survey link. Ask for honest feedback — it shapes next year’s course."
   },
   {
-    "objectID": "week13-block2-final-stretch.html#almost-there",
-    "href": "week13-block2-final-stretch.html#almost-there",
-    "title": "Week 13 · Block 2 — Final stretch",
-    "section": "Almost there 📅",
-    "text": "Almost there 📅\n\n\n\n🗣️ Your oral exam\n📬 Your deadline\n\n\n\n\nMon 14 December 🏃\nFri 11 December\n\n\nFri 18 December 🐢\nMon 14 December\n\n\n\nToday:\n\nhow the exam will look 🎓\nlast checks on your project ✅\nwork time, I am here 🛟\n\n\n0–5 min. Calm, practical tone. Exam anxiety peaks now."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#warm-up",
+    "href": "week13-block2-bioconductor-rnaseq.html#warm-up",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "Warm-up 🔥",
+    "text": "Warm-up 🔥\n⏱️ 5 min · RStudio\nFrom memory, without your notes:\n\nInstall a Bioconductor package: which function? 📦\nDownload the FASTA of NM_000546 and read it into Biostrings 🌐\nIts GC content 🧬\n\nThen: is ENSG00000141510 the same gene as TP53? How would you check? 🤔\n\n0–5 min. 1: BiocManager::install(). 2: entrez_fetch + writeLines + readDNAStringSet. 3: letterFrequency(…, as.prob = TRUE). The last question leads into the annotation slides: yes, it is TP53’s Ensembl ID."
   },
   {
-    "objectID": "week13-block2-final-stretch.html#how-the-15-minutes-will-go",
-    "href": "week13-block2-final-stretch.html#how-the-15-minutes-will-go",
-    "title": "Week 13 · Block 2 — Final stretch",
-    "section": "How the 15 minutes will go 💬",
-    "text": "How the 15 minutes will go 💬\n\n\n\nMinutes\nWhat happens\n\n\n\n\n1–3\nYou share your screen and run your analysis ⚙️\n\n\n3–8\nYou walk me through the code 🚶\n\n\n8–13\nI ask questions about your choices 🤔\n\n\n13–15\nWhat was hardest, what would you change 💭\n\n\n\n\nNo memorising. No trick questions. Your code is open in front of you 📖\n\n5–15 min. Being explicit about the structure removes most of the fear."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#one-gene-many-names",
+    "href": "week13-block2-bioconductor-rnaseq.html#one-gene-many-names",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "One gene, many names 🏷️",
+    "text": "One gene, many names 🏷️\nConverting IDs is half of bioinformatics 😅 Symbol ↔︎ Ensembl ↔︎ Entrez:\nBiocManager::install(\"org.Hs.eg.db\")     # human annotation, offline (Mm = mouse, Dm = fly…)\nlibrary(org.Hs.eg.db)\n\nmapIds(org.Hs.eg.db, keys = c(\"TP53\", \"BRCA1\", \"ALB\"),\n       keytype = \"SYMBOL\", column = \"ENSEMBL\")\n#              TP53             BRCA1               ALB\n# \"ENSG00000141510\" \"ENSG00000012048\" \"ENSG00000163631\"\n\nSeveral columns at once = a table:\nAnnotationDbi::select(org.Hs.eg.db, keys = c(\"TP53\", \"BRCA1\"), keytype = \"SYMBOL\",\n                      columns = c(\"ENTREZID\", \"ENSEMBL\", \"GENENAME\"))\n#   SYMBOL ENTREZID         ENSEMBL                    GENENAME\n# 1   TP53     7157 ENSG00000141510           tumor protein p53\n# 2  BRCA1      672 ENSG00000012048 BRCA1 DNA repair associated\nkeytypes(org.Hs.eg.db): SYMBOL, ENTREZID, ENSEMBL, UNIPROT, GO, REFSEQ… 🗝️\n\n5–12 min. org.Hs.eg.db = a local database, fast and works offline. biomaRt = online, everything Ensembl has, but the server is sometimes slow or down. Plan B output: BRCA1 chr17 43044292–43170245; TP53 chr17 7661779–7687546. keytypes(org.Hs.eg.db) lists what you can convert between."
   },
   {
-    "objectID": "week13-block2-final-stretch.html#questions-i-will-probably-ask",
-    "href": "week13-block2-final-stretch.html#questions-i-will-probably-ask",
-    "title": "Week 13 · Block 2 — Final stretch",
-    "section": "Questions I will probably ask 🤔",
-    "text": "Questions I will probably ask 🤔\n\nWalk me through what happens when I run this command ⚙️\nWhy this plot? What does it tell us? 📊\nWhy a dictionary here and a list there?\nWhat happens if the data file is missing — or the API is down? 🛡️\nWhich part took you longest? 😅\nIf you had another week, what would you add?\nWhere did you get stuck, and how did you get unstuck? 🔍\n\n\n“I don’t know, but here is how I would find out” is a good answer 💛\n\n15–25 min. The last line matters — reward honesty over performance."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#ensembl-online-biomart",
+    "href": "week13-block2-bioconductor-rnaseq.html#ensembl-online-biomart",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "Ensembl online: biomaRt 🌍",
+    "text": "Ensembl online: biomaRt 🌍\nMore details (positions, transcripts, other species) live in Ensembl: biomaRt asks it online\nlibrary(biomaRt)\nmart &lt;- useEnsembl(biomart = \"genes\", dataset = \"hsapiens_gene_ensembl\")\ngetBM(attributes = c(\"hgnc_symbol\", \"chromosome_name\", \"start_position\", \"end_position\"),\n      filters = \"hgnc_symbol\", values = c(\"TP53\", \"BRCA1\"), mart = mart)\n#   hgnc_symbol chromosome_name start_position end_position\n# 1       BRCA1              17       43044292     43170245\n# 2        TP53              17        7661779      7687546\n\n\n\n\n\norg.Hs.eg.db\nbiomaRt\n\n\n\n\nwhere\non your disk 💾\nEnsembl server 🌍\n\n\nspeed\ninstant\nseconds, sometimes down\n\n\nwhat\nID conversion\neverything Ensembl has, any species\n\n\n\n\n12–16 min. Other species: dataset = “mmusculus_gene_ensembl” etc.; listDatasets(useEnsembl(“genes”)) lists them. If the server is down, the output is on the slide: that’s plan B."
   },
   {
-    "objectID": "week13-block2-final-stretch.html#final-checklist",
-    "href": "week13-block2-final-stretch.html#final-checklist",
-    "title": "Week 13 · Block 2 — Final stretch",
+    "objectID": "week13-block2-bioconductor-rnaseq.html#ready-made-datasets",
+    "href": "week13-block2-bioconductor-rnaseq.html#ready-made-datasets",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "Ready-made datasets 📚",
+    "text": "Ready-made datasets 📚\n\n\n\nWhere\nHow in R\nYou get\n\n\n\n\nGEO\nGEOquery::getGEO(\"GSE52778\")\nsamples + files\n\n\ndata packages\nlibrary(airway)\na whole experiment\n\n\nany URL\ndownload.file(url, \"data/file.csv\")\na file on disk\n\n\n\n\nairway: real RNA-seq, human airway cells ± dexamethasone (Himes et al. 2014)\nBiocManager::install(\"airway\")\nlibrary(airway)\ndata(airway)\nairway         # RangedSummarizedExperiment · dim: 63677 8 (genes × samples)\nSummarizedExperiment = counts assay() + samples colData() + genes rowData(), one object 📦\n\n16–20 min. GSE52778 is exactly the airway study in GEO: the data package is the cleaned-up version. getGEO() now returns a list of SummarizedExperiment: colData(gse[[1]]) = 16 samples (title N61311_untreated, N61311_Dex…), 0 genes, because for RNA-seq the counts sit in supplementary files (getGEOSuppFiles(“GSE52778”)). SummarizedExperiment is the standard container in Bioconductor: DESeq2, edgeR etc. all take it."
+  },
+  {
+    "objectID": "week13-block2-bioconductor-rnaseq.html#inside-a-summarizedexperiment",
+    "href": "week13-block2-bioconductor-rnaseq.html#inside-a-summarizedexperiment",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "Inside a SummarizedExperiment 📦",
+    "text": "Inside a SummarizedExperiment 📦\nassay(airway)[1:3, 1:4]          # counts: genes × samples\n#                 SRR1039508 SRR1039509 SRR1039512 SRR1039513\n# ENSG00000000003        679        448        873        408\n# ENSG00000000005          0          0          0          0\n# ENSG00000000419        467        515        621        365\n\ncolData(airway)[, c(\"cell\", \"dex\")]          # one row per sample: cell line, untrt / trt\nrowData(airway)[, c(\"gene_name\", \"gene_biotype\")]  # one row per gene: TSPAN6 protein_coding …\n\n\n\n\nSummarizedExperiment\nPython 🐍 (scanpy AnnData)\nWhat\n\n\n\n\nassay()\n.X\nthe numbers\n\n\ncolData()\n.obs\nabout the samples\n\n\nrowData()\n.var\nabout the genes\n\n\n\nairway$dex = a column of colData(), like df$col 💡\n\n20–25 min. Three tables that always stay in sync: subset genes or samples and all three follow. sum(rowSums(assay(airway)) == 0) → 30208 genes never seen: normal for RNA-seq."
+  },
+  {
+    "objectID": "week13-block2-bioconductor-rnaseq.html#rna-seq-in-a-few-lines-deseq2",
+    "href": "week13-block2-bioconductor-rnaseq.html#rna-seq-in-a-few-lines-deseq2",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "RNA-seq in a few lines: DESeq2 🔬",
+    "text": "RNA-seq in a few lines: DESeq2 🔬\n“Which genes change when the cells get dexamethasone?”\nlibrary(DESeq2)\ndds &lt;- DESeqDataSet(airway, design = ~ cell + dex)   # counts + experiment design\ndds$dex &lt;- relevel(dds$dex, ref = \"untrt\")           # compare treated vs untreated\ndds &lt;- DESeq(dds)                                    # normalise + statistics, one line\nres &lt;- results(dds)\n\nas.data.frame(res) |&gt;                                # → dplyr, as usual\n  filter(!is.na(padj)) |&gt;\n  arrange(padj) |&gt;\n  head()\n\nggplot(as.data.frame(res), aes(log2FoldChange, -log10(padj), colour = padj &lt; 0.05)) +\n  geom_point(size = 0.5)                             # a volcano plot 🌋\n\n25–32 min. Run it live (DESeq() takes ~10 s). design = ~ cell + dex: compare treatment while accounting for the 4 cell lines. log2FoldChange = how much it changed (1 = doubled); padj = p-value corrected for testing ~30 000 genes. Don’t teach the statistics: show that the whole published analysis is 5 lines + their dplyr/ggplot2."
+  },
+  {
+    "objectID": "week13-block2-bioconductor-rnaseq.html#reading-the-results",
+    "href": "week13-block2-bioconductor-rnaseq.html#reading-the-results",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "Reading the results 🌋",
+    "text": "Reading the results 🌋\nres_df &lt;- as.data.frame(res) |&gt; filter(!is.na(padj))\nsum(res_df$padj &lt; 0.05)                               # 3993 genes changed\nres_df |&gt; filter(padj &lt; 0.05, log2FoldChange &gt; 0) |&gt; nrow()   # 2196 up ⬆️ (1797 down ⬇️)\n\nTop gene ENSG00000152583 = SPARCL1 (mapIds()!): what do the counts look like?\npc &lt;- plotCounts(dds, gene = \"ENSG00000152583\", intgroup = \"dex\", returnData = TRUE)\nggplot(pc, aes(x = dex, y = count)) +\n  geom_point(size = 3) + scale_y_log10() +\n  labs(title = \"SPARCL1\", y = \"normalised count (log scale)\")\nuntrt ~60–86 → trt ~1400–2300: ~25× more with dexamethasone 💊\n\n32–37 min. log2FoldChange 4.57 → 2^4.57 ≈ 24: matches the counts. Always look at the raw data behind a p-value."
+  },
+  {
+    "objectID": "week13-block2-bioconductor-rnaseq.html#exercise-annotate-and-analyse",
+    "href": "week13-block2-bioconductor-rnaseq.html#exercise-annotate-and-analyse",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "Exercise: annotate and analyse 🔬",
+    "text": "Exercise: annotate and analyse 🔬\n⏱️ 18 min · breakout rooms · pairs · file scripts/rnaseq.R\n\nmapIds(): the Ensembl IDs of 3 genes from your project (or TP53, BRCA1, INS)\nAnnotationDbi::select(): a table of your genes with ENTREZID + GENENAME\nairway: how many genes, how many samples, which cell lines?\nRun DESeq2 (the slide): how many genes have padj &lt; 0.05? How many up, how many down?\nThe top 10 genes as a table with symbols (mapIds() from Ensembl IDs)\nA volcano plot with labs() + ggsave() into results/\n\n💡 Bonus: the counts plot for gene #2 of your top 10\n\n37–55 min. Answers (Bioconductor 3.24): 63677 genes × 8 samples, 4 cell lines; 3993 padj &lt; 0.05, 2196 up, 1797 down; top 5: SPARCL1, CACNB2, DUSP1, SAMHD1, MAOA. Some Ensembl IDs have no symbol: NA is fine, say why."
+  },
+  {
+    "objectID": "week13-block2-bioconductor-rnaseq.html#bioinformatics-python-or-r",
+    "href": "week13-block2-bioconductor-rnaseq.html#bioinformatics-python-or-r",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "Bioinformatics: Python 🐍 or R 🇷?",
+    "text": "Bioinformatics: Python 🐍 or R 🇷?\n\n\n\n\n\n\n\nTask\nUsual choice\n\n\n\n\nParsing files, automating pipelines, servers\nPython 🐍 (Biopython, Snakemake)\n\n\nSequences\nboth: Biopython ≈ Biostrings\n\n\nDifferential expression, statistics\nR (DESeq2, edgeR, limma) 🇷\n\n\nEnrichment, publication figures\nR (clusterProfiler, ggplot2) 📊\n\n\nSingle-cell\nboth: scanpy ≈ Seurat\n\n\nMachine learning\nPython 🤖\n\n\n\n\nMost bioinformaticians use both: Python to prepare data, R to analyse and plot it 💛\n\nYou did not learn Python. You learned to program, in Python and R. 🎓\n\n\n55–59 min. The “You learned to program” line is the takeaway for the whole course."
+  },
+  {
+    "objectID": "week13-block2-bioconductor-rnaseq.html#where-to-go-next",
+    "href": "week13-block2-bioconductor-rnaseq.html#where-to-go-next",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "Where to go next 🌱",
+    "text": "Where to go next 🌱\n\n\nR / Bioconductor 🇷\n\nbioconductor.org → Workflows 🧪\nOrchestrating Single-Cell Analysis (free book)\nDESeq2 vignette: browseVignettes(\"DESeq2\")\n\n\nPython 🐍\n\nBiopython Tutorial & Cookbook 📖\nRosalind.info (puzzles) 🧩\nscanpy tutorials\n\n\n\nAnd: The Carpentries lessons, free and biology-focused 🎓\n\n59–61 min. Put the actual links in the chat."
+  },
+  {
+    "objectID": "week13-block2-bioconductor-rnaseq.html#r-quirks-values",
+    "href": "week13-block2-bioconductor-rnaseq.html#r-quirks-values",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "R quirks 🪤 values",
+    "text": "R quirks 🪤 values\n\n\nx &lt;- 5    # the convention ✅\nx = 5     # works too\n5 -&gt; x    # works, please don't\n\nT &lt;- 0    # T is just a variable 😱\nTRUE      # can't be overwritten ✅\n\nf &lt;- factor(c(\"10\", \"20\"))\nas.numeric(f)       # 1 2 😱 levels!\nas.numeric(as.character(f))  # 10 20\n\nNA == NA          # NA (not TRUE!)\nmean(c(1, NA))    # NA\nmean(c(1, NA), na.rm = TRUE)  # 1\nis.na(c(1, NA))   # FALSE TRUE ✅\n\n\n\nR\nmeans\nPython\n\n\n\n\nNA\nvalue unknown\nNone / np.nan\n\n\nNULL\nnothing at all\nNone\n\n\nNaN\nnot a number (0/0)\nfloat(\"nan\")\n\n\n\n\n\n61–64 min. Rule of thumb: always &lt;-, always TRUE/FALSE, always is.na(). NA == NA is NA because “unknown equals unknown?” is itself unknown. Factors: colData(airway)$dex is a factor, that’s why relevel() worked on it."
+  },
+  {
+    "objectID": "week13-block2-bioconductor-rnaseq.html#r-quirks-silent-surprises",
+    "href": "week13-block2-bioconductor-rnaseq.html#r-quirks-silent-surprises",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "R quirks 🪤 silent surprises",
+    "text": "R quirks 🪤 silent surprises\nl &lt;- list(gene = \"TP53\", tpm = 12.4)\nl[1]       # a list with one element\nl[[1]]     # \"TP53\"  ← the content\nl$ge       # \"TP53\"  😱 partial name match! (l[[\"gene\"]] never guesses)\nx &lt;- c(10, 20, 30)\nx[10]      # NA      😱 no IndexError\n\nPackage order 📦: library(dplyr) hides stats::filter, Bioconductor hides dplyr::select. Write dplyr::select() to be sure\nRecycling ♻️: c(1, 2, 3, 4) + c(10, 20) → 11 22 13 24, no error\nc() converts quietly 🔀: c(1, \"A\", TRUE) → \"1\" \"A\" \"TRUE\"\n\n\nIn R’s defence 💛 it grew from S (1970s) for interactive analysis, not big programs. Python has traps too: def f(x=[]) 🐍🪤\n\n64–67 min. The select() clash is exactly what they hit today: org.Hs.eg.db / AnnotationDbi loaded after dplyr. The error then looks like: unable to find an inherited method for function ‘select’ for signature x = “data.frame”."
+  },
+  {
+    "objectID": "week13-block2-bioconductor-rnaseq.html#your-exam",
+    "href": "week13-block2-bioconductor-rnaseq.html#your-exam",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
+    "section": "Your exam 🎓",
+    "text": "Your exam 🎓\n📬 Deadline Fri 11 Dec → 🗣️ exam Mon 14 Dec 🏃 · 📬 deadline Mon 14 Dec → 🗣️ exam Fri 18 Dec 🐢\n\n\n\nMin\nWhat happens in 15 minutes\n\n\n\n\n1–3\nyou run your analysis ⚙️\n\n\n3–8\nyou walk me through the code 🚶\n\n\n8–13\nmy questions about your choices 🤔\n\n\n13–15\nhardest part, what you’d change 💭\n\n\n\n\nLikely: What happens when I run this? Why this plot? What if the file is missing? Where did you get stuck? “I don’t know, but here is how I’d find out” is a good answer 💛 · Used AI? Fine, but you explain every line 📖\n\n67–72 min. Calm, practical tone. Exam anxiety peaks now."
+  },
+  {
+    "objectID": "week13-block2-bioconductor-rnaseq.html#final-checklist",
+    "href": "week13-block2-bioconductor-rnaseq.html#final-checklist",
+    "title": "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq",
     "section": "Final checklist ✅",
-    "text": "Final checklist ✅\n\n\nProject\n\nRuns from start to end, following your README ▶️\nData in data/: ≥ 50 rows, 2 numeric + 1 category column 📄\nExploration: shape, types, missing values 🔍\nQ1–Q5 answered 🔢\n2 own questions 🧪\n≥ 3 plots, different types, titles + labels, in results/ 📊\nCode split into files, ≥ 2 functions 🗂️\nFriendly message if the data file is missing 🛡️\n\n\nRepo & README\n\nPublic repo, squatAndRope invited 📬\n.gitignore (.venv/, __pycache__/) 🙈\nREADME: exam date, how to run, data, answers, conclusions, problems 📖\nCommits spread over several days 📈\n⭐ Bonus: requirements.txt\nYou can explain every line 🗣️\n\n\n\n25–30 min. Ask them to tick these live and put the count in the chat — instant picture of readiness."
-  },
-  {
-    "objectID": "week13-block2-final-stretch.html#two-honest-reminders",
-    "href": "week13-block2-final-stretch.html#two-honest-reminders",
-    "title": "Week 13 · Block 2 — Final stretch",
-    "section": "Two honest reminders 💛",
-    "text": "Two honest reminders 💛\nSmall and working &gt; big and broken 🌱\nIf something is half-finished, say so in the README. Honesty is not a penalty.\n\nIf you used AI, that’s allowed, but at the exam you explain the code yourself. So go through it now, line by line. 📖\n\n30–40 min. Non-accusatory framing. The message is “protect yourself”, not “I’m watching you”."
-  },
-  {
-    "objectID": "week13-block2-final-stretch.html#work-time",
-    "href": "week13-block2-final-stretch.html#work-time",
-    "title": "Week 13 · Block 2 — Final stretch",
-    "section": "Work time 🛠️",
-    "text": "Work time 🛠️\n⏱️ Rest of the block\n\n✋ Raise your hand — I join your room\n👥 Rooms open for pair debugging\n💬 Chat for quick questions\n\nPractice tip: explain your code out loud to your partner. If you can explain it, you’re ready. 🗣️\n\n40–75 min. Rubber-duck explaining is the single best exam preparation."
-  },
-  {
-    "objectID": "week13-block2-final-stretch.html#before-you-go",
-    "href": "week13-block2-final-stretch.html#before-you-go",
-    "title": "Week 13 · Block 2 — Final stretch",
-    "section": "Before you go 📌",
-    "text": "Before you go 📌\n\nPush everything 💾\nExam date at the top of your README 📅\nCheck your project runs on a clean clone of your repo:\n\ngit clone &lt;your repo&gt; test-clone\ncd test-clone\npython3 -m venv .venv && source .venv/bin/activate   # ⭐ if you use a venv\npip install -r requirements.txt\npython scripts/main.py\n\nSee you at your exam 💛\n\n75–80 min. The clean-clone test catches missing files — a very common exam-day surprise."
+    "text": "Final checklist ✅\n\n\nProject\n\nRuns start to end, following your README ▶️\ndata/: ≥ 50 rows, 2 numeric + 1 category + exploration 🔍\nQ1–Q5 + 2 own questions 🔢\n≥ 3 plots, titles + labels, in results/ 📊\n≥ 2 functions, code in files 🗂️\nFriendly message if the data is missing 🛡️\n\n\nRepo & README\n\nPublic repo, squatAndRope invited 📬\n.gitignore (.venv/, __pycache__/) 🙈\nREADME: exam date, how to run, answers, problems 📖\nCommits over several days 📈\nWorks from a clean clone (git clone → run) 🧪\n\n\nSmall and working &gt; big and broken 🌱\n\n72–80 min. Ask them to tick these live and put the count in the chat. The clean-clone test catches missing files."
   },
   {
     "objectID": "week12-block2-tidyverse.html#warm-up",
@@ -1194,7 +1243,7 @@
     "href": "index.html",
     "title": "Programming and Computing Basics",
     "section": "",
-    "text": "Slides open in a new tab. Homework is a Jupyter notebook with extra practice for each class: download it, open it in VS Code or Jupyter, write your code where you see ... and run the ✅ Check cell under each task. Weeks 11–13 use an R kernel.\n\n\n\n\n\nClass\nSlides\nHomework\nColab\n\n\n\n\nWeek 1 · Block 1 — Welcome!\nopen\n\n\n\n\nWeek 1 · Block 2 — First commit\nopen\n.ipynb\nColab\n\n\nWeek 2 · Block 1 — The terminal\nopen\n.ipynb\nColab\n\n\nWeek 2 · Block 2 — Bash on real data\nopen\n.ipynb\nColab\n\n\nWeek 3 · Block 1 — Hello, Python\nopen\n.ipynb\nColab\n\n\nWeek 3 · Block 2 — Strings are sequences\nopen\n.ipynb\nColab\n\n\nWeek 4 · Block 1 — Lists & tuples\nopen\n.ipynb\nColab\n\n\nWeek 4 · Block 2 — Making decisions\nopen\n.ipynb\nColab\n\n\nWeek 5 · Block 1 — Loops\nopen\n.ipynb\nColab\n\n\nWeek 5 · Block 2 — Putting it together\nopen\n.ipynb\nColab\n\n\nWeek 6 · Block 1 — Functions\nopen\n.ipynb\nColab\n\n\nWeek 6 · Block 2 — Dictionaries (first look)\nopen\n.ipynb\nColab\n\n\nWeek 7 · Block 1 — Files\nopen\n.ipynb\nColab\n\n\nWeek 7 · Block 2 — Errors & debugging\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 1 — Git in teams\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 2 — Protected main, conflicts & the pair assignment\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 3 — Pair project: results\nopen\n\n\n\n\nWeek 9 · Block 1 — Modules & libraries\nopen\n.ipynb\nColab\n\n\nWeek 9 · Block 2 — pandas basics\nopen\n.ipynb\nColab\n\n\nWeek 10 · Block 1 — numpy & plots\nopen\n.ipynb\nColab\n\n\nWeek 10 · Block 2 — Virtual environments & data from the internet\nopen\n.ipynb\nColab\n\n\nWeek 11 · Block 1 — Hello, R\nopen\n.ipynb\nColab\n\n\nWeek 11 · Block 2 — Data & plots in R\nopen\n.ipynb\nColab\n\n\nWeek 12 · Block 1 — R syntax: the language itself\nopen\n.ipynb\nColab\n\n\nWeek 12 · Block 2 — tidyverse: dplyr + ggplot2\nopen\n.ipynb\nColab\n\n\nWeek 13 · Block 1 — Bioinformatics in R: Bioconductor\nopen\n.ipynb\nColab\n\n\nWeek 13 · Block 2 — Final stretch\nopen\n\n\n\n\nFinal project 🚀\nopen\n\n\n\n\nOral exams & goodbye\nopen"
+    "text": "Slides open in a new tab. Homework is a Jupyter notebook with extra practice for each class: download it, open it in VS Code or Jupyter, write your code where you see ... and run the ✅ Check cell under each task. Weeks 11–13 use an R kernel.\n\n\n\n\n\nClass\nSlides\nHomework\nColab\n\n\n\n\nWeek 1 · Block 1 — Welcome!\nopen\n\n\n\n\nWeek 1 · Block 2 — First commit\nopen\n.ipynb\nColab\n\n\nWeek 2 · Block 1 — The terminal\nopen\n.ipynb\nColab\n\n\nWeek 2 · Block 2 — Bash on real data\nopen\n.ipynb\nColab\n\n\nWeek 3 · Block 1 — Hello, Python\nopen\n.ipynb\nColab\n\n\nWeek 3 · Block 2 — Strings are sequences\nopen\n.ipynb\nColab\n\n\nWeek 4 · Block 1 — Lists & tuples\nopen\n.ipynb\nColab\n\n\nWeek 4 · Block 2 — Making decisions\nopen\n.ipynb\nColab\n\n\nWeek 5 · Block 1 — Loops\nopen\n.ipynb\nColab\n\n\nWeek 5 · Block 2 — Putting it together\nopen\n.ipynb\nColab\n\n\nWeek 6 · Block 1 — Functions\nopen\n.ipynb\nColab\n\n\nWeek 6 · Block 2 — Dictionaries (first look)\nopen\n.ipynb\nColab\n\n\nWeek 7 · Block 1 — Files\nopen\n.ipynb\nColab\n\n\nWeek 7 · Block 2 — Errors & debugging\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 1 — Git in teams\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 2 — Protected main, conflicts & the pair assignment\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 3 — Pair project: results\nopen\n\n\n\n\nWeek 9 · Block 1 — Modules & libraries\nopen\n.ipynb\nColab\n\n\nWeek 9 · Block 2 — pandas basics\nopen\n.ipynb\nColab\n\n\nWeek 10 · Block 1 — numpy & plots\nopen\n.ipynb\nColab\n\n\nWeek 10 · Block 2 — Virtual environments & data from the internet\nopen\n.ipynb\nColab\n\n\nWeek 11 · Block 1 — Hello, R\nopen\n.ipynb\nColab\n\n\nWeek 11 · Block 2 — Data & plots in R\nopen\n.ipynb\nColab\n\n\nWeek 12 · Block 1 — R syntax: the language itself\nopen\n.ipynb\nColab\n\n\nWeek 12 · Block 2 — tidyverse: dplyr + ggplot2\nopen\n.ipynb\nColab\n\n\nWeek 13 · Block 1 — Bioinformatics in R: sequences and NCBI\nopen\n.ipynb\nColab\n\n\nWeek 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq\nopen\n.ipynb\nColab\n\n\nFinal project 🚀\nopen\n\n\n\n\nOral exams & goodbye\nopen"
   },
   {
     "objectID": "week01-block2-git.html#warm-up-5-min",
@@ -2172,93 +2221,79 @@
   {
     "objectID": "week13-block1-bioconductor.html#warm-up",
     "href": "week13-block1-bioconductor.html#warm-up",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
+    "title": "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI",
     "section": "Warm-up 🔥",
     "text": "Warm-up 🔥\n⏱️ 5 min · chat\n\nWhere did the data for your project come from? A website, a paper, a lab, NCBI…? 🌐\nWhich of your Python functions would you not want to write again from scratch? 🧬\n\n\n0–5 min. Collect answers: we’ll see that most of their hand-written functions (GC, reverse complement, translate) already exist in Bioconductor, and that NCBI / Ensembl / GEO can be queried straight from R."
   },
   {
     "objectID": "week13-block1-bioconductor.html#two-app-stores-for-r",
     "href": "week13-block1-bioconductor.html#two-app-stores-for-r",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
+    "title": "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI",
     "section": "Two app stores for R 📦",
-    "text": "Two app stores for R 📦\n\n\n\n\n\n\n\n\n\nCRAN\nBioconductor\n\n\n\n\nwhat\ngeneral packages\nbiology packages (~2 300)\n\n\nexamples\ndplyr, ggplot2, rentrez\nBiostrings, DESeq2, biomaRt\n\n\ninstall\ninstall.packages(\"dplyr\")\nBiocManager::install(\"DESeq2\")\n\n\nreleases\nany time\ntwice a year, tied to your R version\n\n\n\n\ninstall.packages(\"BiocManager\")          # once: the installer itself (from CRAN)\nBiocManager::install(\"Biostrings\")       # then any Bioconductor package\nlibrary(Biostrings)                      # load it, as usual\nBiocManager::version()                   # which Bioconductor matches my R? (R 4.6 → 3.24)\n\n\nEvery package comes with a tutorial: browseVignettes(\"Biostrings\") 📖\n\n5–9 min. Python parallel: pip / PyPI vs bioconda. BiocManager picks the right Bioconductor release for their R (R 4.5 → Bioconductor 3.22, R 4.6 → 3.24), that’s why they must never mix install.packages() for Bioc packages. If it asks “Update all/some/none?”: answer n (none) during class, it saves 10 minutes. Vignettes are the best documentation in the R world: long worked examples, not just function lists."
+    "text": "Two app stores for R 📦\n\n\n\n\n\n\n\n\n\nCRAN\nBioconductor\n\n\n\n\nwhat\ngeneral packages\nbiology packages (~2 300)\n\n\nexamples\ndplyr, ggplot2, rentrez\nBiostrings, DESeq2, biomaRt\n\n\ninstall\ninstall.packages(\"dplyr\")\nBiocManager::install(\"DESeq2\")\n\n\nreleases\nany time\ntwice a year, tied to your R version\n\n\n\n\ninstall.packages(\"BiocManager\")          # once: the installer itself (from CRAN)\nBiocManager::install(\"Biostrings\")       # then any Bioconductor package\nlibrary(Biostrings)                      # load it, as usual\nBiocManager::version()                   # which Bioconductor matches my R? (R 4.6 → 3.24)\n\n\nEvery package comes with a tutorial: browseVignettes(\"Biostrings\") 📖\n\n5–10 min. Python parallel: pip / PyPI vs bioconda. BiocManager picks the right Bioconductor release for their R (R 4.5 → Bioconductor 3.22, R 4.6 → 3.24), that’s why they must never mix install.packages() for Bioc packages. If it asks “Update all/some/none?”: answer n (none) during class, it saves 10 minutes. Vignettes are the best documentation in the R world: long worked examples, not just function lists."
   },
   {
     "objectID": "week13-block1-bioconductor.html#the-bioconductor-map",
     "href": "week13-block1-bioconductor.html#the-bioconductor-map",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
+    "title": "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI",
     "section": "The Bioconductor map 🗺️",
-    "text": "The Bioconductor map 🗺️\n\n\n\n\n\n\n\n\nI want to…\nR package\nPython 🐍\n\n\n\n\nwork with sequences (DNA, RNA, protein)\nBiostrings\nBiopython Seq\n\n\ndownload from NCBI\nrentrez (CRAN)\nBiopython Entrez\n\n\ngene annotation, ID conversion\norg.Hs.eg.db, biomaRt\npybiomart, mygene\n\n\ndownload expression datasets\nGEOquery\nGEOparse\n\n\ndifferential expression (RNA-seq)\nDESeq2, edgeR, limma\npydeseq2\n\n\nenrichment (GO, KEGG)\nclusterProfiler\ngseapy\n\n\nsingle-cell\nSeurat (CRAN), scran\nscanpy\n\n\n\nBold = today 🎯 · also common: GenomicRanges (genomic intervals) ≈ pyranges\n\n9–12 min. Don’t read the table: point at the rows that match their projects. Differential expression and enrichment are where R is clearly ahead of Python: most papers use DESeq2/edgeR/limma."
+    "text": "The Bioconductor map 🗺️\n\n\n\n\n\n\n\n\nI want to…\nR package\nPython 🐍\n\n\n\n\nwork with sequences (DNA, RNA, protein)\nBiostrings\nBiopython Seq\n\n\ndownload from NCBI\nrentrez (CRAN)\nBiopython Entrez\n\n\ngene annotation, ID conversion\norg.Hs.eg.db, biomaRt\npybiomart, mygene\n\n\ndownload expression datasets\nGEOquery\nGEOparse\n\n\ndifferential expression (RNA-seq)\nDESeq2, edgeR, limma\npydeseq2\n\n\nenrichment (GO, KEGG)\nclusterProfiler\ngseapy\n\n\nsingle-cell\nSeurat (CRAN), scran\nscanpy\n\n\n\nBold = this week 🎯 · also common: GenomicRanges (genomic intervals) ≈ pyranges\n\n10–13 min. Don’t read the table: point at the rows that match their projects. Differential expression and enrichment are where R is clearly ahead of Python: most papers use DESeq2/edgeR/limma."
   },
   {
     "objectID": "week13-block1-bioconductor.html#biostrings-sequences-done-right",
     "href": "week13-block1-bioconductor.html#biostrings-sequences-done-right",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
+    "title": "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI",
     "section": "Biostrings: sequences done right 🧬",
-    "text": "Biostrings: sequences done right 🧬\nlibrary(Biostrings)\ndna &lt;- DNAString(\"ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG\")\n\nlength(dna)                                    # 39       (not 1, like a plain string!)\nreverseComplement(dna)                         # CTATCGGGCACCCTTTCAGCGGCCCATTACAATGGCCAT\ntranslate(dna)                                 # MAIVMGR*KGAR*\nletterFrequency(dna, \"GC\", as.prob = TRUE)     # 0.564\nalphabetFrequency(dna, baseOnly = TRUE)        # A C G T other\nmatchPattern(\"GGG\", dna)                       # where is GGG?\nsubseq(dna, 1, 3)                              # ATG\n\n\n\n\nYou wrote by hand (weeks 3–12)\nBiostrings\n\n\n\n\ngc_content()\nletterFrequency(x, \"GC\", as.prob = TRUE)\n\n\nreverse complement with a dict/loop\nreverseComplement(x)\n\n\ncodon table + loop\ntranslate(x)\n\n\n\nWriting them yourself was the point: now you know what these functions do 💡\n\n12–18 min. DNAString checks the alphabet: DNAString(“ATGX”) is an error, a plain string wouldn’t care. translate() uses the standard genetic code; * = stop codon. Python parallel: Bio.Seq.Seq(…).reverse_complement()."
+    "text": "Biostrings: sequences done right 🧬\nlibrary(Biostrings)\ndna &lt;- DNAString(\"ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG\")\n\nlength(dna)                                    # 39       (not 1, like a plain string!)\nreverseComplement(dna)                         # CTATCGGGCACCCTTTCAGCGGCCCATTACAATGGCCAT\ntranslate(dna)                                 # MAIVMGR*KGAR*\nletterFrequency(dna, \"GC\", as.prob = TRUE)     # 0.564\nalphabetFrequency(dna, baseOnly = TRUE)        # A C G T other\nmatchPattern(\"GGG\", dna)                       # where is GGG?\nsubseq(dna, 1, 3)                              # ATG\n\n\n\n\nYou wrote by hand (weeks 3–12)\nBiostrings\n\n\n\n\ngc_content()\nletterFrequency(x, \"GC\", as.prob = TRUE)\n\n\nreverse complement with a dict/loop\nreverseComplement(x)\n\n\ncodon table + loop\ntranslate(x)\n\n\n\nWriting them yourself was the point: now you know what these functions do 💡\n\n13–19 min. DNAString checks the alphabet: DNAString(“ATGX”) is an error, a plain string wouldn’t care. translate() uses the standard genetic code; * = stop codon. Python parallel: Bio.Seq.Seq(…).reverse_complement()."
+  },
+  {
+    "objectID": "week13-block1-bioconductor.html#one-sequence-more-questions",
+    "href": "week13-block1-bioconductor.html#one-sequence-more-questions",
+    "title": "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI",
+    "section": "One sequence, more questions 🔍",
+    "text": "One sequence, more questions 🔍\ncodons(dna)                              # the sequence cut into codons: ATG GCC ATT GTA …\ndinucleotideFrequency(dna)[c(\"CG\", \"GC\")]  # CG 2, GC 4\noligonucleotideFrequency(dna, width = 3) # every 3-letter word, counted\ncountPattern(\"ATG\", dna)                 # 2 start codons\nmatchPattern(\"ATG\", dna)                 # …and where they are\n\n\n\n\n\n\n\n\n\nQuestion\nPython 🐍 (by hand)\nBiostrings 🇷\n\n\n\n\nhow many CG pairs?\nloop over seq[i:i+2]\ndinucleotideFrequency()\n\n\nsplit into codons\n[seq[i:i+3] for i in range(0, len(seq), 3)]\ncodons()\n\n\nwhere is a motif?\nseq.find() in a loop\nmatchPattern()\n\n\n\n\n19–23 min. CG dinucleotides matter in biology (CpG islands, methylation): a real reason to count pairs. oligonucleotideFrequency(width = 3) gives all 64 codons with counts: show length() of it = 64."
   },
   {
     "objectID": "week13-block1-bioconductor.html#many-sequences-fasta-files",
     "href": "week13-block1-bioconductor.html#many-sequences-fasta-files",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
+    "title": "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI",
     "section": "Many sequences: FASTA files 📄",
-    "text": "Many sequences: FASTA files 📄\nseqs &lt;- readDNAStringSet(\"data/sequences.fasta\")   # the whole file, one line\n\nnames(seqs)                                    # headers\nwidth(seqs)                                    # lengths\nletterFrequency(seqs, \"GC\", as.prob = TRUE)    # GC of every sequence, no loop\nseqs[width(seqs) &gt; 20]                         # filter, like a vector\nwriteXStringSet(seqs[width(seqs) &gt; 20], \"results/long.fasta\")   # save\n\nInto a normal table, then dplyr and ggplot2 as usual 🤝\ngenes &lt;- data.frame(name   = names(seqs),\n                    length = width(seqs),\n                    gc     = as.vector(letterFrequency(seqs, \"GC\", as.prob = TRUE)))\ngenes |&gt; arrange(desc(gc))\n\n18–23 min. readDNAStringSet replaces their whole read_fasta() from week 7 (multi-line sequences included). as.vector() turns the one-column matrix from letterFrequency into a normal vector for the data frame."
+    "text": "Many sequences: FASTA files 📄\nseqs &lt;- readDNAStringSet(\"data/sequences.fasta\")   # the whole file, one line\n\nnames(seqs)                                    # headers\nwidth(seqs)                                    # lengths\nletterFrequency(seqs, \"GC\", as.prob = TRUE)    # GC of every sequence, no loop\nvcountPattern(\"ATG\", seqs)                     # a pattern in every sequence\nseqs[width(seqs) &gt; 20]                         # filter, like a vector\nwriteXStringSet(seqs[width(seqs) &gt; 20], \"results/long.fasta\")   # save\n\nInto a normal table, then dplyr and ggplot2 as usual 🤝\ngenes &lt;- data.frame(name   = names(seqs),\n                    length = width(seqs),\n                    gc     = as.vector(letterFrequency(seqs, \"GC\", as.prob = TRUE)))\ngenes |&gt; arrange(desc(gc))\n\n23–28 min. vcountPattern(“ATG”, seqs) = countPattern on every sequence at once (v = vector). readDNAStringSet replaces their whole read_fasta() from week 7 (multi-line sequences included). as.vector() turns the one-column matrix from letterFrequency into a normal vector for the data frame."
   },
   {
     "objectID": "week13-block1-bioconductor.html#exercise-1-your-fasta-the-bioconductor-way",
     "href": "week13-block1-bioconductor.html#exercise-1-your-fasta-the-bioconductor-way",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
+    "title": "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI",
     "section": "Exercise 1: your FASTA, the Bioconductor way 🧪",
-    "text": "Exercise 1: your FASTA, the Bioconductor way 🧪\n⏱️ 12 min · your own screen · file: scripts/bioc.R · react ✅\nUse data/sequences.fasta from your project (or any FASTA you have):\n\nInstall and load Biostrings\nRead the file: how many sequences? Their names and lengths?\nGC content of every sequence\nThe reverse complement and the protein (translate()) of the first sequence\nA data frame name · length · gc, sorted by GC\nSave the sequences longer than the median length into results/long.fasta\n\n💡 Bonus: compare with your Python results from week 7: same numbers? 🐍\n\n23–35 min. Install takes 1–3 min: start it during the previous slide. translate() warns “last 2 bases were ignored” if a length isn’t a multiple of 3: fine, read the warning out loud. Point 6: median(width(seqs))."
+    "text": "Exercise 1: your FASTA, the Bioconductor way 🧪\n⏱️ 12 min · your own screen · file: scripts/bioc.R · react ✅\nUse data/sequences.fasta from your project (or any FASTA you have):\n\nInstall and load Biostrings\nRead the file: how many sequences? Their names and lengths?\nGC content of every sequence\nThe reverse complement and the protein (translate()) of the first sequence\nA data frame name · length · gc, sorted by GC\nSave the sequences longer than the median length into results/long.fasta\n\n💡 Bonus: compare with your Python results from week 7: same numbers? 🐍\n\n28–40 min. Install takes 1–3 min: start it during the previous slide. translate() warns “last 2 bases were ignored” if a length isn’t a multiple of 3: fine, read the warning out loud. Point 6: median(width(seqs))."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#getting-data-1-ncbi-with-rentrez",
-    "href": "week13-block1-bioconductor.html#getting-data-1-ncbi-with-rentrez",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
-    "section": "Getting data 1: NCBI with rentrez 🌐",
-    "text": "Getting data 1: NCBI with rentrez 🌐\ninstall.packages(\"rentrez\")      # from CRAN\nlibrary(rentrez)\n\nhits &lt;- entrez_search(db = \"nucleotide\",\n                      term = \"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]\")\nhits$count                        # how many records? (30)\nhits$ids                          # their IDs (first 20)\n\nfa &lt;- entrez_fetch(db = \"nucleotide\", id = \"NM_000546\", rettype = \"fasta\")\nwriteLines(fa, \"data/tp53.fasta\")                # save the text as a file 💾\ntp53 &lt;- readDNAStringSet(\"data/tp53.fasta\")      # → Biostrings\n\n\n\n\n\n\n\n\nPython 🐍 (Biopython)\nR 🇷 (rentrez)\n\n\n\n\nEntrez.esearch(db=..., term=...)\nentrez_search(db = ..., term = ...)\n\n\nEntrez.efetch(db=..., id=..., rettype=\"fasta\")\nentrez_fetch(db = ..., id = ..., rettype = \"fasta\")\n\n\n\nSame NCBI API (E-utilities), same search syntax as the NCBI website 🔍\n\n37–42 min. Search terms are exactly what they’d type on ncbi.nlm.nih.gov: test the query there first. NCBI allows 3 requests/second without an API key: don’t fetch in a fast loop. db = “protein”, “gene”, “pubmed” work too."
+    "objectID": "week13-block1-bioconductor.html#getting-data-from-ncbi-rentrez",
+    "href": "week13-block1-bioconductor.html#getting-data-from-ncbi-rentrez",
+    "title": "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI",
+    "section": "Getting data from NCBI: rentrez 🌐",
+    "text": "Getting data from NCBI: rentrez 🌐\ninstall.packages(\"rentrez\")      # from CRAN\nlibrary(rentrez)\n\nhits &lt;- entrez_search(db = \"nucleotide\",\n                      term = \"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]\")\nhits$count                        # how many records? (30)\nhits$ids                          # their IDs (first 20)\n\nfa &lt;- entrez_fetch(db = \"nucleotide\", id = \"NM_000546\", rettype = \"fasta\")\nwriteLines(fa, \"data/tp53.fasta\")                # save the text as a file 💾\ntp53 &lt;- readDNAStringSet(\"data/tp53.fasta\")      # → Biostrings\n\n\n\n\n\n\n\n\nPython 🐍 (Biopython)\nR 🇷 (rentrez)\n\n\n\n\nEntrez.esearch(db=..., term=...)\nentrez_search(db = ..., term = ...)\n\n\nEntrez.efetch(db=..., id=..., rettype=\"fasta\")\nentrez_fetch(db = ..., id = ..., rettype = \"fasta\")\n\n\n\nSame NCBI API (E-utilities), same search syntax as the NCBI website 🔍\n\n40–46 min. Search terms are exactly what they’d type on ncbi.nlm.nih.gov: test the query there first. NCBI allows 3 requests/second without an API key: don’t fetch in a fast loop. db = “protein”, “gene”, “pubmed” work too."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#getting-data-2-gene-annotation",
-    "href": "week13-block1-bioconductor.html#getting-data-2-gene-annotation",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
-    "section": "Getting data 2: gene annotation 🏷️",
-    "text": "Getting data 2: gene annotation 🏷️\nConverting IDs is half of bioinformatics 😅 Symbol ↔︎ Ensembl ↔︎ Entrez:\nBiocManager::install(\"org.Hs.eg.db\")     # human annotation, offline (Mm = mouse, Dm = fly…)\nlibrary(org.Hs.eg.db)\n\nmapIds(org.Hs.eg.db, keys = c(\"TP53\", \"BRCA1\", \"ALB\"),\n       keytype = \"SYMBOL\", column = \"ENSEMBL\")\n#              TP53             BRCA1               ALB\n# \"ENSG00000141510\" \"ENSG00000012048\" \"ENSG00000163631\"\n\nMore details (positions, transcripts, other species) live in Ensembl: biomaRt asks it online\nlibrary(biomaRt)\nmart &lt;- useEnsembl(biomart = \"genes\", dataset = \"hsapiens_gene_ensembl\")\ngetBM(attributes = c(\"hgnc_symbol\", \"chromosome_name\", \"start_position\", \"end_position\"),\n      filters = \"hgnc_symbol\", values = c(\"TP53\", \"BRCA1\"), mart = mart)\n\n42–46 min. org.Hs.eg.db = a local database, fast and works offline. biomaRt = online, everything Ensembl has, but the server is sometimes slow or down. Plan B output: BRCA1 chr17 43044292–43170245; TP53 chr17 7661779–7687546. keytypes(org.Hs.eg.db) lists what you can convert between."
+    "objectID": "week13-block1-bioconductor.html#look-before-you-download",
+    "href": "week13-block1-bioconductor.html#look-before-you-download",
+    "title": "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI",
+    "section": "Look before you download 👀",
+    "text": "Look before you download 👀\nA FASTA can be big: ask for a summary first\ns &lt;- entrez_summary(db = \"nucleotide\", id = \"NM_000546\")\ns$title      # \"Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA\"\ns$slen       # 2512  (length in bp)\n\nNot only sequences: NCBI has many databases, same three functions\ng &lt;- entrez_search(db = \"gene\", term = \"TP53[Gene Name] AND Homo sapiens[Organism]\")\ng$ids                                 # \"7157\"  ← the NCBI Gene ID\ngs &lt;- entrez_summary(db = \"gene\", id = \"7157\")\ngs$description                        # \"tumor protein p53\"\ngs$chromosome                         # \"17\"\nentrez_dbs() lists them all: \"protein\", \"pubmed\", \"sra\", … 📚\n\n46–50 min. search → summary → fetch is the usual order. entrez_fetch on db = “gene” gives text, not FASTA: for sequences stay in “nucleotide” or “protein”."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#getting-data-3-datasets",
-    "href": "week13-block1-bioconductor.html#getting-data-3-datasets",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
-    "section": "Getting data 3: datasets 📚",
-    "text": "Getting data 3: datasets 📚\n\n\n\nWhere\nHow in R\nYou get\n\n\n\n\nGEO\nGEOquery::getGEO(\"GSE52778\")\nsamples + files\n\n\ndata packages\nlibrary(airway)\na whole experiment\n\n\nany URL\ndownload.file(url, \"data/file.csv\")\na file on disk\n\n\n\n\nairway: real RNA-seq, human airway cells ± dexamethasone (Himes et al. 2014)\nBiocManager::install(\"airway\")\nlibrary(airway)\ndata(airway)\nairway         # RangedSummarizedExperiment · dim: 63677 8 (genes × samples)\nSummarizedExperiment = counts assay() + samples colData() + genes rowData(), one object 📦\n\n46–49 min. GSE52778 is exactly the airway study in GEO: the data package is the cleaned-up version. getGEO() now returns a list of SummarizedExperiment: colData(gse[[1]]) = 16 samples (title N61311_untreated, N61311_Dex…), 0 genes, because for RNA-seq the counts sit in supplementary files (getGEOSuppFiles(“GSE52778”)). SummarizedExperiment is the standard container in Bioconductor: DESeq2, edgeR etc. all take it."
+    "objectID": "week13-block1-bioconductor.html#exercise-2-your-gene-from-ncbi",
+    "href": "week13-block1-bioconductor.html#exercise-2-your-gene-from-ncbi",
+    "title": "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI",
+    "section": "Exercise 2: your gene from NCBI 🌐🧬",
+    "text": "Exercise 2: your gene from NCBI 🌐🧬\n⏱️ 20 min · breakout rooms · pairs · same file scripts/bioc.R\n\nPick a gene from your project (or TP53, BRCA1, INS…)\ndb = \"gene\": find its Gene ID, chromosome and description (entrez_search() + entrez_summary())\ndb = \"nucleotide\": find its RefSeq mRNA (RefSeq[Filter]), check the title with entrez_summary()\nDownload it with entrez_fetch(), save to data/, read it with readDNAStringSet()\nLength, GC content, CG count (dinucleotideFrequency()), how many \"ATG\"\n\n💡 Bonus: fetch the protein too (db = \"protein\"): does its length match the mRNA length / 3? 🤔\nCommit 💾 bioc.R (not the downloaded files 🙈)\n\n50–70 min. If NCBI is slow for everyone at once: fetch NM_000546 (TP53) and share the file in the chat. Common issues: package not installed, working directory, a typo in term (count = 0), 3 requests/second limit. Bonus: the mRNA also has UTRs, so protein length &lt; (mRNA length) / 3. TP53: 393 aa, mRNA 2512 bp."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#rna-seq-in-a-few-lines-deseq2",
-    "href": "week13-block1-bioconductor.html#rna-seq-in-a-few-lines-deseq2",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
-    "section": "RNA-seq in a few lines: DESeq2 🔬",
-    "text": "RNA-seq in a few lines: DESeq2 🔬\n“Which genes change when the cells get dexamethasone?”\nlibrary(DESeq2)\ndds &lt;- DESeqDataSet(airway, design = ~ cell + dex)   # counts + experiment design\ndds$dex &lt;- relevel(dds$dex, ref = \"untrt\")           # compare treated vs untreated\ndds &lt;- DESeq(dds)                                    # normalise + statistics, one line\nres &lt;- results(dds)\n\nas.data.frame(res) |&gt;                                # → dplyr, as usual\n  filter(!is.na(padj)) |&gt;\n  arrange(padj) |&gt;\n  head()\n\nggplot(as.data.frame(res), aes(log2FoldChange, -log10(padj), colour = padj &lt; 0.05)) +\n  geom_point(size = 0.5)                             # a volcano plot 🌋\n\n49–55 min. Run it live (DESeq() takes ~10 s). design = ~ cell + dex: compare treatment while accounting for the 4 cell lines. log2FoldChange = how much it changed (1 = doubled); padj = p-value corrected for testing ~30 000 genes. Don’t teach the statistics: show that the whole published analysis is 5 lines + their dplyr/ggplot2."
-  },
-  {
-    "objectID": "week13-block1-bioconductor.html#exercise-2-fetch-and-analyse",
-    "href": "week13-block1-bioconductor.html#exercise-2-fetch-and-analyse",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
-    "section": "Exercise 2: fetch and analyse 🌐🧬",
-    "text": "Exercise 2: fetch and analyse 🌐🧬\n⏱️ 18 min · breakout rooms · pairs · same file scripts/bioc.R\n\nPick a gene from your project (or TP53, BRCA1, INS…)\nFind its RefSeq mRNA with entrez_search(), check the ID on the NCBI website\nDownload it with entrez_fetch(), save to data/, read it with readDNAStringSet()\nLength, GC content, the first 30 bases\nConvert the symbol to an Ensembl ID with mapIds()\n\n💡 Bonus: run the DESeq2 airway example: how many genes have padj &lt; 0.05? Which is the top gene (mapIds() from Ensembl ID to symbol)?\nCommit 💾 bioc.R (not the downloaded files 🙈)\n\n55–73 min. If NCBI is slow for everyone at once: fetch NM_000546 (TP53) and share the file in the chat. Common issues: package not installed (BiocManager::install), working directory, term with typos (count = 0). Bonus answer is on the Python ↔︎ R slide notes."
-  },
-  {
-    "objectID": "week13-block1-bioconductor.html#bioinformatics-python-or-r",
-    "href": "week13-block1-bioconductor.html#bioinformatics-python-or-r",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
-    "section": "Bioinformatics: Python 🐍 or R 🇷?",
-    "text": "Bioinformatics: Python 🐍 or R 🇷?\n\n\n\n\n\n\n\nTask\nUsual choice\n\n\n\n\nParsing files, automating pipelines, servers\nPython 🐍 (Biopython, Snakemake)\n\n\nSequences\nboth: Biopython ≈ Biostrings\n\n\nDifferential expression, statistics\nR (DESeq2, edgeR, limma) 🇷\n\n\nEnrichment, publication figures\nR (clusterProfiler, ggplot2) 📊\n\n\nSingle-cell\nboth: scanpy ≈ Seurat\n\n\nMachine learning\nPython 🤖\n\n\n\n\nMost bioinformaticians use both: Python to prepare data, R to analyse and plot it 💛\n\nYou did not learn Python. You learned to program, in Python and R. 🎓\n\n\n73–77 min. Bonus answer (airway, Bioconductor 3.24): 3993 genes with padj &lt; 0.05; top gene ENSG00000152583 = SPARCL1 (then CACNB2, DUSP1, SAMHD1, MAOA). Exact numbers can shift slightly between versions."
-  },
-  {
-    "objectID": "week13-block1-bioconductor.html#where-to-go-next",
-    "href": "week13-block1-bioconductor.html#where-to-go-next",
-    "title": "Week 13 · Block 1 — Bioinformatics in R: Bioconductor",
-    "section": "Where to go next 🌱",
-    "text": "Where to go next 🌱\n\n\nR / Bioconductor 🇷\n\nbioconductor.org → Workflows 🧪\nOrchestrating Single-Cell Analysis (free book)\nDESeq2 vignette: browseVignettes(\"DESeq2\")\n\n\nPython 🐍\n\nBiopython Tutorial & Cookbook 📖\nRosalind.info (puzzles) 🧩\nscanpy tutorials\n\n\n\nAnd: The Carpentries lessons, free and biology-focused 🎓\n\n77–80 min. Put the actual links in the chat."
+    "objectID": "week13-block1-bioconductor.html#wrap-up",
+    "href": "week13-block1-bioconductor.html#wrap-up",
+    "title": "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI",
+    "section": "Wrap-up ✅",
+    "text": "Wrap-up ✅\nlibrary(Biostrings); library(rentrez)\n\nhits &lt;- entrez_search(db = \"nucleotide\",\n                     term = \"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]\")  # search\nfa   &lt;- entrez_fetch(db = \"nucleotide\", id = \"NM_000546\", rettype = \"fasta\")   # download\nwriteLines(fa, \"data/tp53.fasta\")\ntp53 &lt;- readDNAStringSet(\"data/tp53.fasta\")                                     # read\nletterFrequency(tp53, \"GC\", as.prob = TRUE)                                     # analyse\n\n\n\n\nToday\nNext block\n\n\n\n\nBioconductor, BiocManager\ngene IDs: org.Hs.eg.db, biomaRt\n\n\nsequences: Biostrings\ndatasets: GEO, airway\n\n\nNCBI: rentrez\nRNA-seq: DESeq2 + ggplot2 🌋\n\n\n\n\n70–80 min. Homework notebook: Biostrings + NCBI tasks. Ask them to install org.Hs.eg.db, DESeq2 and airway before the next block (BiocManager::install(c(“org.Hs.eg.db”, “DESeq2”, “airway”))): it can take 10+ minutes."
   },
   {
     "objectID": "week15-final-project.html#your-role-data-analyst",
