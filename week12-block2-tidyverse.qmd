@@ -312,7 +312,7 @@ ggsave("results/mean_kb.png")            # save
 
 . . .
 
-Next class: **Python vs R** side by side, and the last check before your deadline 🏁
+Next class: **bioinformatics in R**: Bioconductor packages and downloading data 🧬
 
 ::: notes
 76–80 min. read_csv() (readr) vs read.csv() (base): same job, readr is faster and gives a tibble.
