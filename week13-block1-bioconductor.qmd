@@ -1,5 +1,5 @@
 ---
-title: "Week 13 · Block 1 — Bioinformatics in R: Bioconductor"
+title: "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI"
 subtitle: "Programming and Computing Basics · KSE 2026"
 author: "Klaudia Brzezińska"
 format:
@@ -47,7 +47,7 @@ BiocManager::version()                   # which Bioconductor matches my R? (R 4
 Every package comes with a tutorial: `browseVignettes("Biostrings")` 📖
 
 ::: notes
-5–9 min. Python parallel: pip / PyPI vs bioconda. BiocManager picks the right Bioconductor release for their R
+5–10 min. Python parallel: pip / PyPI vs bioconda. BiocManager picks the right Bioconductor release for their R
 (R 4.5 → Bioconductor 3.22, R 4.6 → 3.24), that's why they must never mix install.packages() for Bioc packages.
 If it asks "Update all/some/none?": answer n (none) during class, it saves 10 minutes.
 Vignettes are the best documentation in the R world: long worked examples, not just function lists.
@@ -65,10 +65,10 @@ Vignettes are the best documentation in the R world: long worked examples, not j
 | **enrichment** (GO, KEGG) | clusterProfiler | gseapy |
 | **single-cell** | Seurat (CRAN), scran | scanpy |
 
-Bold = today 🎯 · also common: GenomicRanges (genomic intervals) ≈ pyranges
+Bold = this week 🎯 · also common: GenomicRanges (genomic intervals) ≈ pyranges
 
 ::: notes
-9–12 min. Don't read the table: point at the rows that match their projects.
+10–13 min. Don't read the table: point at the rows that match their projects.
 Differential expression and enrichment are where R is clearly ahead of Python: most papers use DESeq2/edgeR/limma.
 :::
 
@@ -98,8 +98,31 @@ subseq(dna, 1, 3)                              # ATG
 Writing them yourself was the point: now you know **what** these functions do 💡
 
 ::: notes
-12–18 min. DNAString checks the alphabet: DNAString("ATGX") is an error, a plain string wouldn't care.
+13–19 min. DNAString checks the alphabet: DNAString("ATGX") is an error, a plain string wouldn't care.
 translate() uses the standard genetic code; * = stop codon. Python parallel: Bio.Seq.Seq(...).reverse_complement().
+:::
+
+## One sequence, more questions 🔍 {.smaller}
+
+```r
+codons(dna)                              # the sequence cut into codons: ATG GCC ATT GTA …
+dinucleotideFrequency(dna)[c("CG", "GC")]  # CG 2, GC 4
+oligonucleotideFrequency(dna, width = 3) # every 3-letter word, counted
+countPattern("ATG", dna)                 # 2 start codons
+matchPattern("ATG", dna)                 # …and where they are
+```
+
+. . .
+
+| Question | Python 🐍 (by hand) | Biostrings 🇷 |
+|---|---|---|
+| how many CG pairs? | loop over `seq[i:i+2]` | `dinucleotideFrequency()` |
+| split into codons | `[seq[i:i+3] for i in range(0, len(seq), 3)]` | `codons()` |
+| where is a motif? | `seq.find()` in a loop | `matchPattern()` |
+
+::: notes
+19–23 min. CG dinucleotides matter in biology (CpG islands, methylation): a real reason to count pairs.
+oligonucleotideFrequency(width = 3) gives all 64 codons with counts: show length() of it = 64.
 :::
 
 ## Many sequences: FASTA files 📄 {.smaller}
@@ -110,6 +133,7 @@ seqs <- readDNAStringSet("data/sequences.fasta")   # the whole file, one line
 names(seqs)                                    # headers
 width(seqs)                                    # lengths
 letterFrequency(seqs, "GC", as.prob = TRUE)    # GC of every sequence, no loop
+vcountPattern("ATG", seqs)                     # a pattern in every sequence
 seqs[width(seqs) > 20]                         # filter, like a vector
 writeXStringSet(seqs[width(seqs) > 20], "results/long.fasta")   # save
 ```
@@ -126,7 +150,8 @@ genes |> arrange(desc(gc))
 ```
 
 ::: notes
-18–23 min. readDNAStringSet replaces their whole read_fasta() from week 7 (multi-line sequences included).
+23–28 min. vcountPattern("ATG", seqs) = countPattern on every sequence at once (v = vector).
+readDNAStringSet replaces their whole read_fasta() from week 7 (multi-line sequences included).
 as.vector() turns the one-column matrix from letterFrequency into a normal vector for the data frame.
 :::
 
@@ -146,12 +171,12 @@ Use `data/sequences.fasta` from your project (or any FASTA you have):
 💡 **Bonus:** compare with your Python results from week 7: same numbers? 🐍
 
 ::: notes
-23–35 min. Install takes 1–3 min: start it during the previous slide.
+28–40 min. Install takes 1–3 min: start it during the previous slide.
 translate() warns "last 2 bases were ignored" if a length isn't a multiple of 3: fine, read the warning out loud.
 Point 6: median(width(seqs)).
 :::
 
-## Getting data 1: NCBI with rentrez 🌐 {.smaller}
+## Getting data from NCBI: rentrez 🌐 {.smaller}
 
 ```r
 install.packages("rentrez")      # from CRAN
@@ -177,165 +202,81 @@ tp53 <- readDNAStringSet("data/tp53.fasta")      # → Biostrings
 Same NCBI API (E-utilities), same search syntax as the NCBI website 🔍
 
 ::: notes
-37–42 min. Search terms are exactly what they'd type on ncbi.nlm.nih.gov: test the query there first.
+40–46 min. Search terms are exactly what they'd type on ncbi.nlm.nih.gov: test the query there first.
 NCBI allows 3 requests/second without an API key: don't fetch in a fast loop. db = "protein", "gene", "pubmed" work too.
 :::
 
-## Getting data 2: gene annotation 🏷️ {.smaller}
+## Look before you download 👀 {.smaller}
 
-Converting IDs is half of bioinformatics 😅 Symbol ↔ Ensembl ↔ Entrez:
+A FASTA can be big: ask for a **summary** first
 
 ```r
-BiocManager::install("org.Hs.eg.db")     # human annotation, offline (Mm = mouse, Dm = fly…)
-library(org.Hs.eg.db)
-
-mapIds(org.Hs.eg.db, keys = c("TP53", "BRCA1", "ALB"),
-       keytype = "SYMBOL", column = "ENSEMBL")
-#              TP53             BRCA1               ALB
-# "ENSG00000141510" "ENSG00000012048" "ENSG00000163631"
+s <- entrez_summary(db = "nucleotide", id = "NM_000546")
+s$title      # "Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA"
+s$slen       # 2512  (length in bp)
 ```
 
 . . .
 
-More details (positions, transcripts, other species) live in **Ensembl**: `biomaRt` asks it online
+Not only sequences: NCBI has many databases, same three functions
 
 ```r
-library(biomaRt)
-mart <- useEnsembl(biomart = "genes", dataset = "hsapiens_gene_ensembl")
-getBM(attributes = c("hgnc_symbol", "chromosome_name", "start_position", "end_position"),
-      filters = "hgnc_symbol", values = c("TP53", "BRCA1"), mart = mart)
+g <- entrez_search(db = "gene", term = "TP53[Gene Name] AND Homo sapiens[Organism]")
+g$ids                                 # "7157"  ← the NCBI Gene ID
+gs <- entrez_summary(db = "gene", id = "7157")
+gs$description                        # "tumor protein p53"
+gs$chromosome                         # "17"
 ```
+
+`entrez_dbs()` lists them all: `"protein"`, `"pubmed"`, `"sra"`, … 📚
 
 ::: notes
-42–46 min. org.Hs.eg.db = a local database, fast and works offline. biomaRt = online, everything Ensembl has,
-but the server is sometimes slow or down. Plan B output:
-BRCA1 chr17 43044292–43170245; TP53 chr17 7661779–7687546.
-keytypes(org.Hs.eg.db) lists what you can convert between.
+46–50 min. search → summary → fetch is the usual order. entrez_fetch on db = "gene" gives text, not FASTA:
+for sequences stay in "nucleotide" or "protein".
 :::
 
-## Getting data 3: datasets 📚 {.smaller}
+## Exercise 2: your gene from NCBI 🌐🧬 {.smaller}
 
-| Where | How in R | You get |
-|---|---|---|
-| **GEO** | `GEOquery::getGEO("GSE52778")` | samples + files |
-| **data packages** | `library(airway)` | a whole experiment |
-| any **URL** | `download.file(url, "data/file.csv")` | a file on disk |
-
-. . .
-
-`airway`: real RNA-seq, human airway cells **± dexamethasone** (Himes et al. 2014)
-
-```r
-BiocManager::install("airway")
-library(airway)
-data(airway)
-airway         # RangedSummarizedExperiment · dim: 63677 8 (genes × samples)
-```
-
-**SummarizedExperiment** = counts `assay()` + samples `colData()` + genes `rowData()`, one object 📦
-
-::: notes
-46–49 min. GSE52778 is exactly the airway study in GEO: the data package is the cleaned-up version.
-getGEO() now returns a list of SummarizedExperiment: colData(gse[[1]]) = 16 samples (title N61311_untreated, N61311_Dex…),
-0 genes, because for RNA-seq the counts sit in supplementary files (getGEOSuppFiles("GSE52778")).
-SummarizedExperiment is the standard container in Bioconductor: DESeq2, edgeR etc. all take it.
-:::
-
-## RNA-seq in a few lines: DESeq2 🔬 {.smaller}
-
-"Which genes change when the cells get dexamethasone?"
-
-```r
-library(DESeq2)
-dds <- DESeqDataSet(airway, design = ~ cell + dex)   # counts + experiment design
-dds$dex <- relevel(dds$dex, ref = "untrt")           # compare treated vs untreated
-dds <- DESeq(dds)                                    # normalise + statistics, one line
-res <- results(dds)
-
-as.data.frame(res) |>                                # → dplyr, as usual
-  filter(!is.na(padj)) |>
-  arrange(padj) |>
-  head()
-```
-
-. . .
-
-```r
-ggplot(as.data.frame(res), aes(log2FoldChange, -log10(padj), colour = padj < 0.05)) +
-  geom_point(size = 0.5)                             # a volcano plot 🌋
-```
-
-::: notes
-49–55 min. Run it live (DESeq() takes ~10 s). design = ~ cell + dex: compare treatment while accounting for the 4 cell lines.
-log2FoldChange = how much it changed (1 = doubled); padj = p-value corrected for testing ~30 000 genes.
-Don't teach the statistics: show that the whole published analysis is 5 lines + their dplyr/ggplot2.
-:::
-
-## Exercise 2: fetch and analyse 🌐🧬 {.smaller}
-
-⏱️ 18 min · breakout rooms · pairs · same file **`scripts/bioc.R`**
+⏱️ 20 min · breakout rooms · pairs · same file **`scripts/bioc.R`**
 
 1. Pick a gene from **your project** (or *TP53*, *BRCA1*, *INS*…)
-2. Find its RefSeq mRNA with `entrez_search()`, check the ID on the NCBI website
-3. Download it with `entrez_fetch()`, save to `data/`, read it with `readDNAStringSet()`
-4. Length, GC content, the first 30 bases
-5. Convert the symbol to an Ensembl ID with `mapIds()`
+2. `db = "gene"`: find its Gene ID, chromosome and description (`entrez_search()` + `entrez_summary()`)
+3. `db = "nucleotide"`: find its RefSeq mRNA (`RefSeq[Filter]`), check the title with `entrez_summary()`
+4. Download it with `entrez_fetch()`, save to `data/`, read it with `readDNAStringSet()`
+5. Length, GC content, CG count (`dinucleotideFrequency()`), how many `"ATG"`
 
-💡 **Bonus:** run the DESeq2 airway example: how many genes have `padj < 0.05`? Which is the top gene (`mapIds()` from Ensembl ID to symbol)?
+💡 **Bonus:** fetch the **protein** too (`db = "protein"`): does its length match the mRNA length / 3? 🤔
 
 **Commit** 💾 `bioc.R` (not the downloaded files 🙈)
 
 ::: notes
-55–73 min. If NCBI is slow for everyone at once: fetch NM_000546 (TP53) and share the file in the chat.
-Common issues: package not installed (BiocManager::install), working directory, term with typos (count = 0).
-Bonus answer is on the Python ↔ R slide notes.
+50–70 min. If NCBI is slow for everyone at once: fetch NM_000546 (TP53) and share the file in the chat.
+Common issues: package not installed, working directory, a typo in term (count = 0), 3 requests/second limit.
+Bonus: the mRNA also has UTRs, so protein length < (mRNA length) / 3. TP53: 393 aa, mRNA 2512 bp.
 :::
 
-## Bioinformatics: Python 🐍 or R 🇷? {.smaller}
+## Wrap-up ✅ {.smaller}
 
-| Task | Usual choice |
+```r
+library(Biostrings); library(rentrez)
+
+hits <- entrez_search(db = "nucleotide",
+                     term = "TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]")  # search
+fa   <- entrez_fetch(db = "nucleotide", id = "NM_000546", rettype = "fasta")   # download
+writeLines(fa, "data/tp53.fasta")
+tp53 <- readDNAStringSet("data/tp53.fasta")                                     # read
+letterFrequency(tp53, "GC", as.prob = TRUE)                                     # analyse
+```
+
+. . .
+
+| Today | Next block |
 |---|---|
-| Parsing files, automating pipelines, servers | Python 🐍 (Biopython, Snakemake) |
-| Sequences | both: Biopython ≈ Biostrings |
-| Differential expression, statistics | **R** (DESeq2, edgeR, limma) 🇷 |
-| Enrichment, publication figures | **R** (clusterProfiler, ggplot2) 📊 |
-| Single-cell | both: scanpy ≈ Seurat |
-| Machine learning | Python 🤖 |
-
-. . .
-
-Most bioinformaticians use **both**: Python to prepare data, R to analyse and plot it 💛
-
-> You did not learn Python. You learned to program, in Python and R. 🎓
+| Bioconductor, `BiocManager` | gene IDs: `org.Hs.eg.db`, `biomaRt` |
+| sequences: `Biostrings` | datasets: GEO, `airway` |
+| NCBI: `rentrez` | RNA-seq: `DESeq2` + ggplot2 🌋 |
 
 ::: notes
-73–77 min. Bonus answer (airway, Bioconductor 3.24): 3993 genes with padj < 0.05; top gene ENSG00000152583 = SPARCL1
-(then CACNB2, DUSP1, SAMHD1, MAOA). Exact numbers can shift slightly between versions.
-:::
-
-## Where to go next 🌱 {.smaller}
-
-:::: {.columns}
-::: {.column width="50%"}
-**R / Bioconductor** 🇷
-
-- bioconductor.org → Workflows 🧪
-- *Orchestrating Single-Cell Analysis* (free book)
-- DESeq2 vignette: `browseVignettes("DESeq2")`
-:::
-::: {.column width="50%"}
-**Python** 🐍
-
-- Biopython Tutorial & Cookbook 📖
-- Rosalind.info (puzzles) 🧩
-- scanpy tutorials
-:::
-::::
-
-. . .
-
-And: The Carpentries lessons, free and biology-focused 🎓
-
-::: notes
-77–80 min. Put the actual links in the chat.
+70–80 min. Homework notebook: Biostrings + NCBI tasks. Ask them to install org.Hs.eg.db, DESeq2 and airway
+before the next block (BiocManager::install(c("org.Hs.eg.db", "DESeq2", "airway"))): it can take 10+ minutes.
 :::

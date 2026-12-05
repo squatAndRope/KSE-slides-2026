@@ -1,4 +1,4 @@
-Bioconductor in practice: Biostrings for sequences, rentrez for NCBI, org.Hs.eg.db for gene IDs. This notebook runs **R**.
+Bioconductor in practice: Biostrings for sequences, rentrez for NCBI. This notebook runs **R**.
 
 ⏳ The first cell installs the packages: in Colab it can take 5–10 minutes, start it first and read the tasks meanwhile.
 
@@ -6,15 +6,12 @@ Bioconductor in practice: Biostrings for sequences, rentrez for NCBI, org.Hs.eg.
 
 ```code
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-for (p in c("Biostrings", "org.Hs.eg.db")) {
-  if (!requireNamespace(p, quietly = TRUE)) BiocManager::install(p, update = FALSE, ask = FALSE)
-}
+if (!requireNamespace("Biostrings", quietly = TRUE)) BiocManager::install("Biostrings", update = FALSE, ask = FALSE)
 if (!requireNamespace("rentrez", quietly = TRUE)) install.packages("rentrez")
 
 suppressMessages({
   library(Biostrings)
   library(rentrez)
-  library(org.Hs.eg.db)
 })
 ```
 
@@ -121,29 +118,7 @@ stopifnot(width(tp53) > 2000, tp53_gc > 0.5, tp53_gc < 0.6)
 cat("✅ correct!\n")
 ```
 
-## Task 5 · Gene IDs 🏷️
+## Bonus · CG pairs and codons 🔍
 
-With `mapIds()` and `org.Hs.eg.db`:
-
-1. `ens`: the Ensembl IDs of `c("TP53", "BRCA1", "INS")`
-2. `full`: their full names (`column = "GENENAME"`)
-3. `sym`: the symbol of `"ENSG00000152583"` (the other way round: `keytype = "ENSEMBL"`)
-
-```code
-ens <- ...
-full <- ...
-sym <- ...
-full
-```
-
-```code
-# ✅ Check
-stopifnot(ens[["TP53"]] == "ENSG00000141510", ens[["BRCA1"]] == "ENSG00000012048")
-stopifnot(full[["INS"]] == "insulin", sym == "SPARCL1")
-cat("✅ correct!\n")
-```
-
-## Bonus · RNA-seq with DESeq2 🔬
-
-Install `DESeq2` and `airway` with `BiocManager::install()`, then follow the DESeq2 slide:
-how many genes have `padj < 0.05`? Which gene is at the top? Draw the volcano plot with ggplot2.
+For `tp53`: how many `"CG"` pairs (`dinucleotideFrequency()`), and how many `"ATG"` (`vcountPattern()`)?
+Then search `db = "gene"` for TP53 and read its chromosome with `entrez_summary()`.
