@@ -2104,7 +2104,7 @@
     "href": "week12-block1-r-syntax.html#strings",
     "title": "Week 12 · Block 1 — R syntax: the language itself",
     "section": "Strings 🔤",
-    "text": "Strings 🔤\ndna &lt;- \"ATGCGCATTA\"\n\nnchar(dna)                    # 10           len(dna)\ntoupper(\"atg\")                # \"ATG\"        \"atg\".upper()\nsubstr(dna, 1, 3)             # \"ATG\"        dna[0:3]   ⚠️ from 1, end included\ngsub(\"T\", \"U\", dna)           # \"AUGCGCAUUA\" dna.replace(\"T\", \"U\")\ngrepl(\"GCG\", dna)             # TRUE         \"GCG\" in dna\nstrsplit(dna, \"\")[[1]]        # \"A\" \"T\" \"G\"… list(dna)\npaste(c(\"A\", \"T\"), collapse = \"\")   # \"AT\"  \"\".join([\"A\", \"T\"])\n\nIn R the function comes first, the string goes inside: toupper(dna), not dna.upper() 🔁\n\n22–26 min. substr(dna, 1, 3): start AND end positions, both included. Python slices exclude the end. strsplit returns a list (one element per input string), hence [[1]]."
+    "text": "Strings 🔤\ndna &lt;- \"ATGCGCATTA\"\n\nnchar(dna)                    # 10           len(dna)\ntoupper(\"atg\")                # \"ATG\"        \"atg\".upper()\nsubstr(dna, 1, 3)             # \"ATG\"        dna[0:3]   ⚠️ from 1, end included\ngsub(\"T\", \"U\", dna)           # \"AUGCGCAUUA\" dna.replace(\"T\", \"U\")\ngrepl(\"GCG\", dna)             # TRUE         \"GCG\" in dna\nstrsplit(dna, \"\")[[1]]        # \"A\" \"T\" \"G\"… list(dna)\npaste(c(\"A\", \"T\"), collapse = \"\")   # \"AT\"  \"\".join([\"A\", \"T\"])\n\nIn R the function comes first, the string goes inside: toupper(dna), not dna.upper() 🔁\n\n22–26 min. substr(dna, 1, 3): start AND end positions, both included. Python slices exclude the end. strsplit returns a list (one element per input string), hence [[1]]: on the week 13 cheat sheet too."
   },
   {
     "objectID": "week12-block1-r-syntax.html#exercise-1-a-dna-string",
@@ -2146,7 +2146,7 @@
     "href": "week12-block1-r-syntax.html#lists-rs-dictionary",
     "title": "Week 12 · Block 1 — R syntax: the language itself",
     "section": "Lists: R’s dictionary 📚",
-    "text": "Lists: R’s dictionary 📚\nA vector holds one type. A list holds anything, with names:\ncodons &lt;- list(ATG = \"Met\", TAA = \"Stop\")\ncodons[[\"ATG\"]]           # \"Met\"     d[\"ATG\"]\ncodons$TAA                # \"Stop\"    (shortcut)\ncodons[[\"GCC\"]] &lt;- \"Ala\"  # add       d[\"GCC\"] = \"Ala\"\nnames(codons)             # \"ATG\" \"TAA\" \"GCC\"     d.keys()\n\"ATG\" %in% names(codons)  # TRUE      \"ATG\" in d\n\ngene &lt;- list(name = \"TP53\", length = 19149, exons = c(1, 2, 3))   # mixed types ✅\nA data frame is a list of columns of the same length 📊\n\n\nApply a function to every element, without a loop:\nsapply(c(\"ATGC\", \"GGCC\", \"ATAT\"), gc_content)    # 0.5 1.0 0.0\n\n54–58 min. [[ ]] = the content, [ ] = a smaller list (extra quirks slide at the end). sapply ≈ a list comprehension: [gc_content(s) for s in seqs]. lapply returns a list, sapply simplifies to a vector."
+    "text": "Lists: R’s dictionary 📚\nA vector holds one type. A list holds anything, with names:\ncodons &lt;- list(ATG = \"Met\", TAA = \"Stop\")\ncodons[[\"ATG\"]]           # \"Met\"     d[\"ATG\"]\ncodons$TAA                # \"Stop\"    (shortcut)\ncodons[[\"GCC\"]] &lt;- \"Ala\"  # add       d[\"GCC\"] = \"Ala\"\nnames(codons)             # \"ATG\" \"TAA\" \"GCC\"     d.keys()\n\"ATG\" %in% names(codons)  # TRUE      \"ATG\" in d\n\ngene &lt;- list(name = \"TP53\", length = 19149, exons = c(1, 2, 3))   # mixed types ✅\nA data frame is a list of columns of the same length 📊\n\n\nApply a function to every element, without a loop:\nsapply(c(\"ATGC\", \"GGCC\", \"ATAT\"), gc_content)    # 0.5 1.0 0.0\n\n54–58 min. [[ ]] = the content, [ ] = a smaller list (week 13 quirks slide). sapply ≈ a list comprehension: [gc_content(s) for s in seqs]. lapply returns a list, sapply simplifies to a vector."
   },
   {
     "objectID": "week12-block1-r-syntax.html#exercise-2-translate-your-python",
@@ -2168,34 +2168,6 @@
     "title": "Week 12 · Block 1 — R syntax: the language itself",
     "section": "Wrap-up: Python → R ✅",
     "text": "Wrap-up: Python → R ✅\n\n\n\n\n\n\n\n\nPython 🐍\nR 🇷\n\n\n\n\nx = 5\nx &lt;- 5\n\n\nprint(f\"{x} bp\")\ncat(x, \"bp\\n\") · sprintf(\"%d bp\", x)\n\n\nlen(\"ATG\")\nnchar(\"ATG\") ⚠️\n\n\nif x &gt; 5: … elif … else:\nif (x &gt; 5) { … } else if () { … } else {\n\n\nfor b in seq:\nfor (b in strsplit(seq, \"\")[[1]]) {\n\n\ndef f(x): return x * 2\nf &lt;- function(x) { x * 2 }\n\n\n{\"ATG\": \"Met\"}\nlist(ATG = \"Met\")\n\n\n[f(s) for s in seqs]\nsapply(seqs, f)\n\n\n\n\n\nNext block: tidyverse: dplyr for tables + ggplot2 for plots 🌌\n\n76–80 min. Go back to the warm-up guesses: which were right?"
-  },
-  {
-    "objectID": "week12-block1-r-syntax.html#extra-files-and-error-messages",
-    "href": "week12-block1-r-syntax.html#extra-files-and-error-messages",
-    "title": "Week 12 · Block 1 — R syntax: the language itself",
-    "section": "Extra · files and error messages 🧰",
-    "text": "Extra · files and error messages 🧰\n\n\n\n\n\n\n\n\nWhat\nPython 🐍\nR 🇷\n\n\n\n\ncount each item\nCounter(bases)\ntable(bases)\n\n\nread / write lines\nreadlines() / write()\nreadLines(f) / writeLines(x, f)\n\n\n\n\n\n\n\n\n\n\n\nPython error 🐍\nR message 🇷\n\n\n\n\nNameError\nobject 'x' not found\n\n\nModuleNotFoundError\nthere is no package called 'dplyr' → install\n\n\nforgot import\ncould not find function \"filter\" → library()\n\n\nFileNotFoundError\ncannot open file ... → check getwd()\n\n\nIndexError\nno error! x[10] just gives NA 🤫\n\n\n\n\nExtra slide: show if time, otherwise point students to it. The IndexError row is a silent bug (week 7): R prefers NA to crashing. print() debugging works exactly the same in R."
-  },
-  {
-    "objectID": "week12-block1-r-syntax.html#extra-r-quirks-assignment-true-na",
-    "href": "week12-block1-r-syntax.html#extra-r-quirks-assignment-true-na",
-    "title": "Week 12 · Block 1 — R syntax: the language itself",
-    "section": "Extra · R quirks 🪤 assignment, TRUE, NA",
-    "text": "Extra · R quirks 🪤 assignment, TRUE, NA\n\n\nThree arrows ➡️\nx &lt;- 5        # the convention ✅\nx = 5         # works too\n5 -&gt; x        # works, please don't\nmean(x = c(1, 2))   # here = is an ARGUMENT\nT and F are just variables 😱\nT &lt;- 0        # nothing stops you...\nTRUE          # can't be overwritten ✅\n\nMissing ≠ missing 🕳️\nNA == NA                  # NA  (not TRUE!)\nmean(c(1, NA))            # NA\nmean(c(1, NA), na.rm = TRUE)  # 1\nis.na(c(1, NA))           # FALSE TRUE ✅\n\n\n\nR\nmeans\nPython\n\n\n\n\nNA\nvalue unknown\nNone / np.nan\n\n\nNULL\nnothing at all\nNone\n\n\nNaN\nnot a number (0/0)\nfloat(\"nan\")\n\n\n\n\n\nExtra slide (~3 min). Rule of thumb for them: always &lt;-, always TRUE/FALSE, always is.na(). NA == NA is NA because “unknown equals unknown?” is itself unknown."
-  },
-  {
-    "objectID": "week12-block1-r-syntax.html#extra-r-quirks-factors-and-brackets",
-    "href": "week12-block1-r-syntax.html#extra-r-quirks-factors-and-brackets",
-    "title": "Week 12 · Block 1 — R syntax: the language itself",
-    "section": "Extra · R quirks 🪤 factors and brackets",
-    "text": "Extra · R quirks 🪤 factors and brackets\nFactors: labels on top of numbers 🏷️\nf &lt;- factor(c(\"10\", \"20\"))\nas.numeric(f)                # 1 2   😱 level numbers, not values!\nas.numeric(as.character(f))  # 10 20 ✅\nOne column = no longer a table 📉\nsamples &lt;- read.csv(\"data/samples.csv\")\nclass(samples[, \"gc_content\"])                # \"numeric\"\nclass(samples[, \"gc_content\", drop = FALSE])  # \"data.frame\" ✅\n[, [[ and $ are different 🧰 (Python: d[\"gene\"] is always the content, a wrong key is a KeyError)\nl &lt;- list(gene = \"TP53\", tpm = 12.4)\nl[1]       # a list with one element\nl[[1]]     # \"TP53\"  ← the content\nl$ge       # \"TP53\"  😱 partial name match!\n\nExtra slide (~3 min). The factor trap shows up when a numeric column was read as text (old read.csv used stringsAsFactors = TRUE by default before R 4.0 — they’ll meet it in old code). Partial matching with $: safer to use l[[“gene”]], which never guesses."
-  },
-  {
-    "objectID": "week12-block1-r-syntax.html#extra-r-quirks-silent-surprises",
-    "href": "week12-block1-r-syntax.html#extra-r-quirks-silent-surprises",
-    "title": "Week 12 · Block 1 — R syntax: the language itself",
-    "section": "Extra · R quirks 🪤 silent surprises",
-    "text": "Extra · R quirks 🪤 silent surprises\n\nPackage order matters 📦: library(dplyr) hides stats::filter. Write dplyr::filter() to be explicit. Python never hides names silently: you write pd.read_csv, np.mean.\nRecycling ♻️: c(1, 2, 3, 4) + c(10, 20) → 11 22 13 24, no error (a warning only if the lengths don’t divide)\nc() converts quietly 🔀: c(1, \"A\", TRUE) → \"1\" \"A\" \"TRUE\", everything is text\nInconsistent names 🔤: read.csv, readRDS, is.na, nchar, plus three object systems (S3, S4, R6)\n\n\nIn R’s defence 💛 it grew from S (1970s), built for interactive analysis, not big programs. The tidyverse smooths out most of this. And Python has traps too, just elsewhere: def f(x=[]) shares one list between calls 🐍🪤\n\nExtra slide (~3 min). If time is short, skip this slide: the first two cover the traps they will actually hit. Recycling and c() conversion were already in week 11, just a reminder. Package masking comes back in the tidyverse block."
   },
   {
     "objectID": "week13-block1-bioconductor.html#warm-up",
