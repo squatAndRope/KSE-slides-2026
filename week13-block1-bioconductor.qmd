@@ -1,5 +1,5 @@
 ---
-title: "Week 13 · Block 1 — Tutorial: get to know a gene in R"
+title: "Week 13 · Block 1 — Build a dashboard: an empty app, then real data"
 subtitle: "Programming and Computing Basics · KSE 2026"
 author: "Klaudia Brzezińska"
 format:
@@ -14,346 +14,354 @@ format:
 
 ## The task 📨 {.smaller}
 
-> *"We keep finding **TP53** in our results. By tomorrow: what is this gene, where is it,
-> what do its sequence and protein look like? Put it in a short report."*
-> — your supervisor
+> *"We sequenced airway cells with and without **dexamethasone** (a steroid for asthma).
+> Can you make us a **dashboard** where we can click through the results? We don't use R."*
 
 . . .
 
-Today: **step by step, together**, the way a bioinformatician would. Then the same for **your own gene** 🧬
+Two classes, one project, the same data, from an **empty app** to a full dashboard 🧱
 
-| Step | Question | Tool |
-|--|----------|------|
-| 1 | What is this gene? | `rentrez` (NCBI Gene) |
-| 2–3 | Which sequence record do I need? Download it | `rentrez` (NCBI Nucleotide) |
-| 4–6 | What do the mRNA and the protein look like? | `Biostrings` |
-| 7 | What is it called in other databases? | `org.Hs.eg.db` |
-| 8 | One-table report | `data.frame` + `write.csv` |
+| | Step | New tab | |
+|--|----------|------|---|
+| **Today** | 1 · an empty app that runs | About | ▶️ |
+| | 2 · the data | Samples | 📋 |
+| | 3 · quality control | Quality | 📊 |
+| | 4 · PCA: do the samples group? | PCA | 🎯 |
+| **Next class** | 5–10 · which genes changed, and what they do | Volcano, Table, One gene, Functions | 🌋 |
 
 ::: notes
-0–4 min. Tutorial format: they type along in scripts/gene_report.R. Each step = one question, a few functions, real output.
+0–3 min. The data: airway (Himes et al. 2014), 4 donors, each sample untreated and treated → 8 RNA-seq samples.
+After EVERY step the app runs. No homework this week: everything happens in class.
 :::
 
 ## Setup 📦 {.smaller}
 
+**File → New Project → New Directory** → `airway-dashboard`. Then in the Console:
+
 ```r
-install.packages(c("BiocManager", "rentrez", "dplyr"))   # CRAN
-BiocManager::install(c("Biostrings", "org.Hs.eg.db"))     # Bioconductor (once, a few minutes ☕)
+install.packages(c("shiny", "DT", "ggplot2", "dplyr", "BiocManager"))
+BiocManager::install(c("airway", "DESeq2", "org.Hs.eg.db", "clusterProfiler"))
 ```
 
 . . .
 
-```r
-library(rentrez)          # NCBI from R
-library(Biostrings)       # DNA, RNA, protein sequences
-library(org.Hs.eg.db)     # human gene IDs, offline
-library(dplyr)            # ⚠️ load dplyr LAST
-```
+⏳ The Bioconductor part takes a few minutes. Meanwhile: how does a Shiny app work? 👉
 
-⚠️ Bioconductor packages bring their own `select()`, `count()`, `rename()`… The package loaded **last** wins.
-Load dplyr last (or write `dplyr::count()`) and your week 12 code keeps working ✅
+| Package | What for |
+|----|-------------|
+| `shiny` | web apps in R |
+| `airway` | the data: a real RNA-seq experiment |
+| `DESeq2` | the standard tool for RNA-seq statistics |
+| `org.Hs.eg.db` | gene IDs ↔ gene names (human) |
+| `clusterProfiler` | what do the genes do? (next class) |
 
 ::: notes
-4–8 min. CRAN = general packages, Bioconductor = biology packages, versions tied to R (R 4.6 → Bioconductor 3.24).
-If BiocManager asks "Update all/some/none?" → n. Checked: with dplyr loaded first, count() comes from matrixStats,
-select() from AnnotationDbi, rename()/first() from S4Vectors → confusing errors.
+3–10 min. Send the two install lines in the chat before class, ideally people install at home.
+Update all/some/none? → "n". Asked to compile from source? → "no".
+If it fails for someone: Plan B on the step 2 slide (download the ready results), they still build the app.
 :::
 
-## The bioinformatician's toolbox 🗺️ {.smaller}
+## How a Shiny app works 🧠 {.smaller}
 
-| I want to… | R package | Python 🐍 |
+```r
+library(shiny)
+
+ui <- fluidPage(...)                       # 1. what the user SEES (a web page)
+server <- function(input, output) {...}   # 2. what R DOES when something changes
+shinyApp(ui, server)                       # 3. glue them together, run
+```
+
+. . .
+
+| In `ui` you place… | In `server` you fill it with… | |
 |---|---|---|
-| download from **NCBI** | **rentrez** (CRAN) | Biopython `Entrez` |
-| work with **sequences** | **Biostrings** | Biopython `Seq` |
-| convert gene **IDs** | **org.Hs.eg.db**, biomaRt | mygene, pybiomart |
-| **RNA-seq** statistics | **DESeq2**, edgeR, limma | pydeseq2 |
-| what genes **do** (GO, KEGG) | **clusterProfiler** | gseapy |
-| genomic **intervals** | GenomicRanges | pyranges |
-| **single-cell** | Seurat, scran | scanpy |
+| `radioButtons("colour_by", …)` | read it: `input$colour_by` | 🎚️ input |
+| `plotOutput("pca_plot")` | `output$pca_plot <- renderPlot({…})` | 📊 output |
+| `tableOutput("samples_table")` | `output$samples_table <- renderTable({…})` | 📋 output |
+| `textOutput("n_genes")` | `output$n_genes <- renderText({…})` | 💬 output |
 
-**Bold** = today's tutorial · next block: a **Shiny** app on RNA-seq results (DESeq2) 🎯
-
-Every package has a tutorial: `browseVignettes("Biostrings")` 📖
+The **ID in quotes** connects the two sides: `"pca_plot"` ↔ `output$pca_plot` 🔗
 
 ::: notes
-8–10 min. Don't read the table: point at the rows. Vignettes = long worked examples, the best docs in the R world.
+10–13 min. Pairs: xxxOutput() in ui ↔ renderXxx() in server. Not a script that runs top to bottom once:
+the server code re-runs whenever an input it uses changes ("reactivity").
 :::
 
-## Step 1 · What is this gene? 🔎 {.smaller}
+## Step 1 · An app that runs ▶️ {.smaller}
 
-NCBI has many databases: `"gene"`, `"nucleotide"`, `"protein"`, `"pubmed"`… (`entrez_dbs()`)
-
-```r
-gene_hits <- entrez_search(db = "gene", term = "TP53[Gene Name] AND Homo sapiens[Organism]")
-gene_hits$ids                    # "7157"  ← the NCBI Gene ID
-
-gene_info <- entrez_summary(db = "gene", id = "7157")
-gene_info$description            # "tumor protein p53"
-gene_info$maplocation            # "17p13.1"  → chromosome 17, short arm
-gene_info$otheraliases           # "BCC7, BMFS5, LFS1, P53, TRP53"
-gene_info$summary                # "This gene encodes a tumor suppressor protein containing…"
-```
-
-. . .
-
-🧰 **search** → IDs · **summary** → facts about a record · `names(gene_info)` → what else is there
-
-The search term = exactly what you'd type on ncbi.nlm.nih.gov: test it there first 🌐
-
-::: notes
-10–15 min. Read the summary out loud: tumour suppressor, cell cycle arrest, apoptosis: that's why it's everywhere.
-Aliases matter: papers call it P53, LFS1 (Li-Fraumeni syndrome)… searching only "TP53" can miss things.
-NCBI: max 3 requests/second without an API key.
-:::
-
-## Step 2 · Which record do I need? 🗂️ {.smaller}
+**File → New File → R Script**, save as **`app.R`** (this exact name!)
 
 ```r
-hits <- entrez_search(db = "nucleotide", retmax = 50,
-                      term = "TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]")
-hits$count                                          # 30 records for ONE gene 😮
+library(shiny)
 
-records <- entrez_summary(db = "nucleotide", id = hits$ids)
-info    <- extract_from_esummary(records, c("caption", "slen", "title"))
-record_table <- data.frame(accession = unlist(info["caption", ]),
-                           length    = unlist(info["slen", ]),
-                           title     = unlist(info["title", ]), row.names = NULL)
-table(substr(record_table$accession, 1, 3))         # NC_ 2 · NG_ 2 · NM_ 25 · NR_ 1
-```
-
-. . .
-
-| Prefix | What it is |
-|---|---|
-| `NC_` | a whole chromosome (83 million bp!) |
-| `NG_` | the gene region in the genome |
-| `NM_` | an **mRNA** (one per transcript variant) ← we want this |
-| `NR_` | a non-coding RNA |
-
-::: notes
-15–20 min. Without retmax = 50 you only get the first 20 IDs, and our record is NOT among them: a real trap.
-Downloading "the first hit" would give chromosome 17 (NC_060941, 84 million bp). That's why we look first.
-:::
-
-## Step 2 · Which record do I need? (2) 🎯 {.smaller}
-
-```r
-record_table |> filter(grepl("variant 1,", title))
-#      accession length                                                             title
-# 1 NM_001276760   2512 Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA
-# 2    NM_000546   2512 Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA
-```
-
-Two candidates. Which one? 🤔
-
-. . .
-
-The **reference transcript** (MANE Select): the one everyone agrees to use.
-It's marked on the NCBI Gene page and in Ensembl → for TP53: **`NM_000546`** ✅
-
-💡 In real work most of the time goes into steps like this one: **choosing the right input**. The analysis is often the easy part.
-
-::: notes
-20–23 min. MANE = Matched Annotation from NCBI and EMBL-EBI: one agreed transcript per gene.
-Show the TP53 page on NCBI Gene in the browser: "MANE Select" next to NM_000546.6.
-:::
-
-## Step 3 · Download it once 💾 {.smaller}
-
-```r
-if (!file.exists("data/tp53_mrna.fasta")) {               # download only once
-  tp53_fasta <- entrez_fetch(db = "nucleotide", id = "NM_000546", rettype = "fasta")
-  writeLines(tp53_fasta, "data/tp53_mrna.fasta")
-}
-tp53_mrna <- readDNAStringSet("data/tp53_mrna.fasta")
-tp53_mrna
-# DNAStringSet object of length 1:
-#     width sequence                                          names
-# [1]  2512 CTCAAAAGTCTAGAGCCACCGTC...TTTACAATAAAACTTTGCTGCCA NM_000546.6 Homo ...
-```
-
-. . .
-
-🧰 `rettype` decides **what** you get: `"fasta"` (sequence), `"gb"` (full GenBank record), `"fasta_cds_na"` (only the coding part)
-
-Why `if (!file.exists(...))`? Re-running the script shouldn't ask NCBI again: faster, polite, and it works offline 🔌
-
-::: notes
-23–27 min. Same idea as the friendly "file missing" check in their projects. A FASTA from NCBI is just text:
-writeLines saves it, readDNAStringSet reads it into a proper sequence object.
-:::
-
-## Step 4 · Look at the mRNA 🧬 {.smaller}
-
-```r
-tp53_seq <- tp53_mrna[[1]]                          # one sequence out of the set
-
-length(tp53_seq)                                    # 2512 bp
-letterFrequency(tp53_seq, "GC", as.prob = TRUE)     # 0.534
-alphabetFrequency(tp53_seq, baseOnly = TRUE)        # A 532 · C 720 · G 621 · T 639
-dinucleotideFrequency(tp53_seq)["CG"]               # 63 CG pairs
-subseq(tp53_seq, 1, 30)                             # CTCAAAAGTCTAGAGCCACCGTCCAGGGAG
-countPattern("ATG", tp53_seq)                       # 38 ATGs: which one is the real start? 🤔
-```
-
-. . .
-
-| You wrote by hand (weeks 3–12) | Biostrings |
-|---|---|
-| `gc_content()` | `letterFrequency(x, "GC", as.prob = TRUE)` |
-| counting letters with a dict | `alphabetFrequency()` |
-| reverse complement with a loop | `reverseComplement()` |
-| codon table + loop | `translate()` |
-
-::: notes
-27–32 min. [[1]] = take the sequence out of the set (like a list). 38 ATGs, but only one starts the protein (position 143). Writing them yourself was the point:
-now you know what these functions do. ATG appears many times: which one is the real start? → next step.
-:::
-
-## Step 5 · Where is the protein-coding part? ✂️ {.smaller}
-
-An mRNA = 5' UTR + **coding sequence (CDS)** + 3' UTR. NCBI can give the CDS alone:
-
-```r
-cds_fasta <- entrez_fetch(db = "nucleotide", id = "NM_000546", rettype = "fasta_cds_na")
-writeLines(cds_fasta, "data/tp53_cds.fasta")
-tp53_cds <- readDNAStringSet("data/tp53_cds.fasta")[[1]]
-
-length(tp53_cds)                          # 1182 bp = 394 codons
-start(matchPattern(tp53_cds, tp53_seq))   # 143 → the CDS starts at base 143 of the mRNA
-translate(tp53_cds)                       # MEEPQSDPSVEPPLSQETFSDLWKLL…KTEGPDSD*  (394 letters)
-```
-
-. . .
-
-The header says it too: `[location=143..1324]` · 2512 bp mRNA, only **1182 bp** code for protein 🤯
-
-🧰 `matchPattern()` also takes a whole sequence as the pattern · in `translate()`, `*` = stop codon
-
-::: notes
-32–37 min. 1182 / 3 = 394 codons = 393 amino acids + stop. Ask: why is translate() of the whole mRNA nonsense?
-(starts in the UTR, wrong reading frame). matchPattern uses Boyer-Moore for exact matches.
-:::
-
-## Step 6 · The protein, and a check ✅ {.smaller}
-
-```r
-p53_fasta <- entrez_fetch(db = "protein", id = "NP_000537", rettype = "fasta")
-writeLines(p53_fasta, "data/p53_protein.fasta")
-p53 <- readAAStringSet("data/p53_protein.fasta")[[1]]      # AA, not DNA!
-
-length(p53)                                                # 393 amino acids
-as.character(translate(tp53_cds)) == paste0(as.character(p53), "*")   # TRUE 🎉
-```
-
-. . .
-
-```r
-alphabetFrequency(p53)[c("P", "S", "L")]   # prolines, serines, leucines
-letterFrequency(p53, "DE", as.prob = TRUE) # share of acidic amino acids
-matchPattern("LLPE", p53)                  # a motif: positions 25–28
-```
-
-💡 Our translation = NCBI's protein: two independent routes, same answer. **Always check your work like this** 🔁
-
-::: notes
-37–42 min. Same functions as for DNA, only the alphabet changes (20 amino acids instead of 4 bases).
-readDNAStringSet on a protein file is an error (L, P are not DNA): show once.
-:::
-
-## Step 7 · Its names in other databases 🏷️ {.smaller}
-
-Every database has its own ID. Converting = half of bioinformatics 😅
-
-```r
-AnnotationDbi::select(org.Hs.eg.db, keys = "TP53", keytype = "SYMBOL",
-                      columns = c("ENTREZID", "ENSEMBL", "UNIPROT", "MAP"))
-#   SYMBOL ENTREZID         ENSEMBL    UNIPROT     MAP
-# 1   TP53     7157 ENSG00000141510     P04637 17p13.1
-# 2   TP53     7157 ENSG00000141510     K7PPA8 17p13.1     … 7 rows: 7 UniProt entries!
-
-mapIds(org.Hs.eg.db, keys = c("TP53", "BRCA1", "ALB"), keytype = "SYMBOL", column = "ENSEMBL")
-#              TP53             BRCA1               ALB
-# "ENSG00000141510" "ENSG00000012048" "ENSG00000163631"
-```
-
-. . .
-
-🧰 `select()` = **all** matches (one gene → 7 rows) · `mapIds()` = **one** answer per gene · `keytypes()` = what you can convert
-
-Also inside: GO terms. TP53 has 207 annotations (116 biological process, 53 molecular function, 38 cellular component) 🧩
-
-::: notes
-42–46 min. org.Hs.eg.db is offline (a local database). Mouse: org.Mm.eg.db, fly: org.Dm.eg.db.
-Write AnnotationDbi::select() in full: see the setup slide. P04637 is the main (reviewed) UniProt entry; the other 6 are
-unreviewed fragments/isoforms. P04637 → uniprot.org for protein structure.
-:::
-
-## Step 8 · A one-table report 📋 {.smaller}
-
-```r
-report <- data.frame(
-  symbol      = "TP53",
-  name        = gene_info$description,
-  location    = gene_info$maplocation,
-  ensembl     = mapIds(org.Hs.eg.db, "TP53", keytype = "SYMBOL", column = "ENSEMBL"),
-  mrna        = names(tp53_mrna),
-  mrna_bp     = length(tp53_seq),
-  cds_bp      = length(tp53_cds),
-  protein_aa  = length(p53),
-  gc          = round(letterFrequency(tp53_seq, "GC", as.prob = TRUE)[[1]], 3)
+ui <- fluidPage(
+  titlePanel("Airway dashboard: what does dexamethasone do to cells?"),
+  tabsetPanel(
+    tabPanel("About",
+      p("Airway smooth muscle cells from 4 donors, untreated or treated with dexamethasone."),
+      p("RNA-seq data: Himes et al. 2014, Bioconductor package airway.")
+    )
+  )
 )
-write.csv(report, "results/tp53_report.csv", row.names = FALSE)
+
+server <- function(input, output) {
+}
+
+shinyApp(ui, server)
+```
+
+RStudio shows **▶️ Run App** instead of *Run*. Click it: a web page, served by R 🎉
+🛑 **Stop** (red button / Esc) before you type in the Console again
+
+::: notes
+13–18 min. Everyone sees the page before moving on: ✅ in the chat.
+tabsetPanel = tabs; every step today adds ONE tabPanel. Inside ( ) the pieces are arguments: commas between them.
+Run App ▾ → Run in Viewer Pane or Run External (browser): both fine.
+:::
+
+## Two files, two jobs 🗂️ {.smaller}
+
+```
+airway-dashboard/
+├── analysis.R   🐢 the heavy biology: run ONCE, line by line, saves results
+├── data/        💾 the results: .rds files
+└── app.R        ⚡ the dashboard: only reads data/ and shows it
 ```
 
 . . .
 
-Every number came from code, so for another gene you only change a few IDs 🔁
+**File → New File → R Script**, save as `analysis.R`, start it with:
 
-That's the point of scripts: tomorrow your supervisor asks for **BRCA1**, and it takes 2 minutes ⏱️
+```r
+library(airway)
+library(DESeq2)
+library(org.Hs.eg.db)
+library(clusterProfiler)
+library(dplyr)          # last! (Bioconductor has its own select(), count()...)
 
-::: notes
-46–48 min. Show the CSV opened in RStudio's viewer. Next slide: they do exactly this for their own gene.
-:::
+dir.create("data", showWarnings = FALSE)
+```
 
-## Your turn: your own gene 🧬 {.smaller}
-
-⏱️ 22 min · breakout rooms · pairs · file **`scripts/gene_report.R`**
-
-A gene from **your project** (or *BRCA1*, *INS*, *CFTR*, *HBB*…), steps 1–8:
-
-1. Gene ID, location, aliases, summary (`db = "gene"`)
-2. The record table: how many records? Which `NM_` is the reference? (NCBI Gene page → MANE Select)
-3. Download the mRNA **once** (`if (!file.exists(...))`)
-4. Length, GC, CG pairs
-5. The CDS: length, where it starts in the mRNA, `translate()`
-6. The protein: does it match your translation?
-7–8. Ensembl + UniProt IDs → `results/<gene>_report.csv`
-
-💡 **Bonus:** put steps 1–8 into a function `gene_report(symbol, mrna_id, protein_id)` 🧩
+`saveRDS(object, "file.rds")` saves one R object · `readRDS("file.rds")` gives it back, exactly 💾
 
 ::: notes
-48–70 min. Check-ins at 10 and 18 min. Common issues: wrong record (NC_ chromosome!), forgetting [[1]],
-the 3 requests/second limit when 20 people search at once (wait and retry), loading dplyr before Bioconductor.
+18–22 min. Why two files: the statistics take seconds to minutes, the app must start instantly
+(and the biologists' computer doesn't need DESeq2). Like pickle in Python.
+Run analysis.R line by line with Ctrl/Cmd + Enter, NOT Run App.
 :::
 
-## Wrap-up: your new toolbox 🧰 {.smaller}
+## Step 2 · The data 🧬 {.smaller}
 
-| Task | Function |
-|-----|------------|
-| search NCBI | `entrez_search(db, term, retmax)` |
-| look before downloading | `entrez_summary()` · `extract_from_esummary()` |
-| download | `entrez_fetch(db, id, rettype)` |
-| read sequences | `readDNAStringSet()` · `readAAStringSet()` |
-| look inside | `letterFrequency()` · `alphabetFrequency()` · `dinucleotideFrequency()` |
-| find, cut, translate | `matchPattern()` · `subseq()` · `translate()` |
-| convert IDs | `mapIds()` · `AnnotationDbi::select()` |
+```r
+data(airway)
+airway
+```
+
+```
+class: RangedSummarizedExperiment
+dim: 63677 8
+assays(1): counts
+rownames(63677): ENSG00000000003 ENSG00000000005 ... ENSG00000273493
+colData names(9): SampleName cell ... Sample BioSample
+```
 
 . . .
 
-Next block, tutorial 2: **your first Shiny app**: an interactive explorer for real RNA-seq results, brick by brick 🧱✨
+A **SummarizedExperiment**: one box for a whole experiment 📦
+
+```r
+assay(airway)[1:3, 1:4]     # the counts: genes × samples (a matrix)
+colData(airway)             # the samples: one row per column of the matrix
+airway$dex                  # one column of colData: untrt / trt
+```
+
+```
+                SRR1039508 SRR1039509 SRR1039512 SRR1039513
+ENSG00000000003        679        448        873        408
+ENSG00000000005          0          0          0          0
+```
 
 ::: notes
-70–80 min. No homework this week. Ask them to install before next block:
-install.packages(c("shiny", "DT")) (fast). Optional, to rebuild the app data: BiocManager::install(c("DESeq2", "airway"))
+22–28 min. 63 677 genes × 8 samples. Each number = how many reads came from that gene in that sample.
+The box keeps counts and sample info together: subset the columns and colData follows automatically.
+ENSG… = Ensembl gene IDs. We get names (symbols) next class with mapIds().
+:::
+
+## Step 2 · Samples tab 📋 {.smaller}
+
+`analysis.R`:
+
+```r
+samples <- data.frame(sample = colnames(airway),
+                      cell   = airway$cell,
+                      dex    = airway$dex)
+saveRDS(samples, "data/samples.rds")
+```
+
+`app.R`:
+
+```r
+samples <- readRDS("data/samples.rds")         # top, after library(shiny)
+
+tabPanel("Samples", tableOutput("samples_table"))   # ui: after "About" ( + a comma!)
+
+output$samples_table <- renderTable(samples)     # server: inside { }
+```
+
+▶️ Run App → a new tab with 8 samples: 4 donors (`cell`) × untreated / treated (`dex`) ✅
+
+💡 Plan B, if Bioconductor didn't install: [download the ready `data/`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app#plan-b) and keep building the app
+
+::: notes
+28–34 min. The comma after the About tabPanel's closing bracket is THE classic error: "unexpected symbol".
+Full app after each step: shiny-app/steps/ in the course repo, if someone gets lost.
+:::
+
+## Step 3 · Quality: how many reads per sample? 📊 {.smaller}
+
+`analysis.R`:
+
+```r
+colSums(assay(airway)) / 1e6                  # million reads per sample
+sum(rowSums(assay(airway)) == 0)              # 30208 genes never seen 🙈
+
+library_sizes <- data.frame(sample        = colnames(airway),
+                            million_reads = colSums(assay(airway)) / 1e6,
+                            cell          = airway$cell,
+                            dex           = airway$dex)
+saveRDS(library_sizes, "data/library_sizes.rds")
+```
+
+. . .
+
+`app.R`:
+
+```r
+library(ggplot2)                                         # top
+library_sizes <- readRDS("data/library_sizes.rds")
+
+tabPanel("Quality", plotOutput("library_plot"))          # ui
+
+output$library_plot <- renderPlot({                      # server
+  ggplot(library_sizes, aes(x = sample, y = million_reads, fill = dex)) +
+    geom_col() +
+    labs(x = NULL, y = "million reads") +
+    theme_minimal(base_size = 14)
+})
+```
+
+::: notes
+34–42 min. 15.2 to 30.8 million reads: different depths, that's why DESeq2 normalises (size factors) next class.
+Nearly half the genes have zero reads everywhere: not expressed in airway muscle cells.
+renderPlot({ }) = your week 12 ggplot2, wrapped.
+:::
+
+## Step 4 · PCA: do the samples group? 🎯 {.smaller}
+
+8 samples × 63 677 genes → **2 numbers per sample** (PC1, PC2) that keep most of the differences
+
+```r
+dds <- DESeqDataSet(airway, design = ~ cell + dex)   # dds = DESeq data set
+dds$dex <- relevel(dds$dex, ref = "untrt")           # untreated = the baseline
+vsd <- vst(dds)                                      # variance-stabilised counts
+pca <- plotPCA(vsd, intgroup = c("dex", "cell"), returnData = TRUE)
+attr(pca, "percentVar")                              # 0.41 0.26
+saveRDS(pca, "data/pca.rds")
+```
+
+. . .
+
+- `design = ~ cell + dex`: compare treated vs untreated **within each donor** 🧑‍🤝‍🧑
+- `vst()`: raw counts are dominated by the big genes; this puts them on a fair, log-like scale ⚖️
+- `returnData = TRUE`: give me the **numbers**, I'll draw them myself 🎨
+
+::: notes
+42–50 min. PCA = rotate the data so that the 1st axis shows the biggest differences between samples.
+PC1 explains 41% of the variance, PC2 26%. dds is the conventional name in every DESeq2 tutorial,
+that's why we keep it. relevel: otherwise "trt" vs "untrt" goes alphabetically.
+:::
+
+## Step 4 · PCA tab with the first input 🎚️ {.smaller}
+
+```{.r code-line-numbers="1,4,6,10"}
+pca <- readRDS("data/pca.rds")                            # top
+
+tabPanel("PCA",                                           # ui
+  radioButtons("colour_by", "Colour by", choices = c("dex", "cell"), inline = TRUE),
+  plotOutput("pca_plot")
+)
+
+output$pca_plot <- renderPlot({                           # server
+  ggplot(pca, aes(x = PC1, y = PC2, colour = .data[[input$colour_by]])) +
+    geom_point(size = 5) +
+    theme_minimal(base_size = 14)
+})
+```
+
+. . .
+
+Click *dex* / *cell*: the plot redraws **by itself** 🤯 Shiny sees `input$colour_by` inside `renderPlot`.
+
+- colour by **dex** → PC1 (41%) splits untreated | treated: the drug matters most 💊
+- colour by **cell** → PC2 (26%) separates the donors 🧑‍🤝‍🧑
+
+`.data[["dex"]]` = "the column whose name is in this string" (`input$` always gives a string)
+
+::: notes
+50–58 min. First reactivity moment: let them click for a minute.
+Without .data[[ ]], colour = input$colour_by would colour everything by the constant text "dex".
+:::
+
+## When it breaks 🔧 {.smaller}
+
+| You see | Why | Fix |
+|----------|--------|-------|
+| `Error: unexpected symbol` | missing **comma** between pieces of `ui` | a comma after `)` of the previous tabPanel |
+| the tab is there but **empty** | ID in `ui` ≠ name in `output$` | same spelling: `"pca_plot"` ↔ `output$pca_plot` |
+| `cannot open file 'data/pca.rds'` | the analysis step wasn't run, or wrong folder | run it in `analysis.R`; open the **project** |
+| `could not find function "ggplot"` | `library(ggplot2)` missing in `app.R` | the app only knows what **`app.R`** loads |
+| the Console doesn't respond | the app is still running | 🛑 Stop |
+
+Full `app.R` after every step: [`shiny-app/steps/`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app/steps) 🔍
+
+::: notes
+58–61 min. The "app only knows app.R" row is new compared to scripts: objects in the Console/Environment
+are NOT visible to the app when it is started by Run App.
+:::
+
+## Your turn: improve the dashboard 🚀 {.smaller}
+
+⏱️ 13 min · pairs · pick **two**:
+
+1. 🎨 **Quality:** a `radioButtons("fill_by", …)` to colour the bars by `dex` or `cell` (copy the PCA idea)
+2. 🏷️ **PCA:** axis labels with the % of variance:
+   `labs(x = paste0("PC1: ", round(100 * attr(pca, "percentVar")[1]), "% of variance"))`
+3. 🔢 **Samples:** above the table, a `textOutput` saying *"8 samples from 4 donors"*, computed with `nrow()` and `length(unique())`
+4. ✍️ **About:** your name, a link `a("airway", href = "https://bioconductor.org/packages/airway")`, an `hr()`
+
+▶️ After every change: Run App. Broken? Compare with [`steps/step04.R`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app/steps)
+
+::: notes
+61–74 min. 1 and 2 tested. For 3: output$n_samples <- renderText(paste(nrow(samples), "samples from",
+length(unique(samples$cell)), "donors")). Walk around, help with commas.
+:::
+
+## Wrap-up 🧰 {.smaller}
+
+| Today you used | |
+|-----|------------|
+| 🧬 Bioconductor | `SummarizedExperiment`: `assay()` · `colData()` · `$` |
+| 📊 statistics | `colSums()` · `DESeqDataSet()` · `vst()` · `plotPCA(returnData = TRUE)` |
+| 💾 files | `saveRDS()` in the analysis · `readRDS()` in the app |
+| ✨ Shiny | `fluidPage()` · `tabsetPanel()` · `tabPanel()` · `radioButtons()` · `renderPlot()` · `renderTable()` |
+
+. . .
+
+Next class: **which genes changed?** DESeq2 → a live volcano plot with sliders, a gene picker,
+what the genes do, and a download button 🌋🎚️💾
+
+**Keep the `airway-dashboard` project!** We continue from it 📁
+
+::: notes
+74–80 min. No homework. If someone's install failed: fix it before next class, or use Plan B (ready data).
 :::

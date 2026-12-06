@@ -1,5 +1,5 @@
 ---
-title: "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data"
+title: "Week 13 · Block 2 — Build a dashboard: which genes changed?"
 subtitle: "Programming and Computing Basics · KSE 2026"
 author: "Klaudia Brzezińska"
 format:
@@ -12,275 +12,130 @@ format:
     transition: fade
 ---
 
-## The task 📨 {.smaller}
+## Where we are 📍 {.smaller}
 
-> *"The biologists want to explore the dexamethasone RNA-seq results **themselves**: move a threshold,
-> pick a gene, download a table. They don't use R."*
+Open the **`airway-dashboard`** project → `app.R` → ▶️ **Run App**: About · Samples · Quality · PCA ✅
+PCA said: the drug changes the cells a lot (PC1, 41%). **Today: which genes, and what do they do?**
 
-. . .
+| Step | Analysis (`analysis.R`) | New in the dashboard | |
+|--|----------|------|---|
+| 5 | DESeq2: every gene, treated vs untreated | Volcano | 🌋 |
+| 6–8 | | sliders · Table · a download button | 🎚️📋💾 |
+| 9 | | One gene: pick one, see its counts | 🔍 |
+| 10 | GO enrichment: what do the genes do? | Functions | 🧠 |
 
-So we build them a **web app**, in R, with **Shiny** ✨
-
-- 🎚️ sliders: how strict is "significant"?
-- 🌋 a volcano plot that updates live
-- 🔍 pick a gene → see its counts in every sample
-- 📋 a searchable table + a download button
-
-We start from an **empty app** and add it **brick by brick** 🧱 After every brick: ▶️ **Run App**
+Lost last time? Copy [`steps/step04.R`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app/steps) into `app.R` and the [ready `data/`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app#plan-b) 🛟
 
 ::: notes
-0–3 min. The data: airway (Himes et al. 2014), human airway cells ± dexamethasone, analysed with DESeq2 (Bioconductor).
-Everyone uses RStudio: Shiny runs there with one button.
+0–4 min. Everyone has the 4-tab app running before we start: ✅ in the chat.
+In analysis.R: new R session → run it from the top down to the PCA step again (select + Ctrl/Cmd + Enter),
+so that dds exists. Takes ~5 s.
 :::
 
-## Setup: project + data 📦 {.smaller}
+## Step 5 · Which genes changed? 🧬 {.smaller}
+
+`analysis.R`, after the PCA step (we already have `dds`):
 
 ```r
-install.packages(c("shiny", "DT"))          # once
+dds <- DESeq(dds)                       # the statistics, ~10 s
+de_table <- as.data.frame(results(dds)) # one row per gene
+de_table$gene_id <- rownames(de_table)
+de_table$symbol  <- mapIds(org.Hs.eg.db, keys = de_table$gene_id,
+                           keytype = "ENSEMBL", column = "SYMBOL")
+de_table <- de_table |>
+  filter(!is.na(padj), !is.na(symbol)) |>   # drop untestable / unnamed genes
+  arrange(padj) |>                          # most significant first
+  distinct(symbol, .keep_all = TRUE) |>
+  select(symbol, gene_id, baseMean, log2FoldChange, padj)
+rownames(de_table) <- NULL
+saveRDS(de_table, "data/de_table.rds")
+
+gene_counts <- counts(dds, normalized = TRUE)[de_table$gene_id, ]   # for step 9
+saveRDS(gene_counts, "data/gene_counts.rds")
 ```
-
-**File → New Project → New Directory** → `airway-app`, then in the Console:
-
-```r
-dir.create("data")
-url <- "https://github.com/squatAndRope/KSE-slides-2026/raw/main/shiny-app/data/"
-for (file in c("de_table.rds", "gene_counts.rds", "samples.rds")) {
-  download.file(paste0(url, file), file.path("data", file), mode = "wb")
-}
-```
-
-. . .
-
-| File | What's inside |
-|---|---|
-| `de_table.rds` | 14 989 genes: `symbol`, `gene_id`, `baseMean`, `log2FoldChange`, `padj` |
-| `gene_counts.rds` | normalised counts: genes × 8 samples |
-| `samples.rds` | the 8 samples: `cell` line, `dex` (untrt / trt) |
-
-Where do they come from? [`prepare_data.R`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app): DESeq2 + `mapIds()`, run **once** 🧬
 
 ::: notes
-3–8 min. .rds = one R object saved to disk: readRDS() gives it back exactly (like pickle in Python).
-mode = "wb" matters on Windows (binary file). Show prepare_data.R: the analysis is done ONCE, outside the app,
-so the app starts instantly. 3750 genes with padj < 0.05 here (vs 3993): genes without a symbol were dropped.
+4–11 min. DESeq() = normalisation (size factors: the library sizes from step 3!) + a model per gene + a test.
+mapIds: ENSG… → gene symbol, the org.Hs.eg.db package is a local database of human gene IDs.
+If select() complains "unable to find an inherited method": dplyr was not loaded last (R quirks, end of class).
 :::
 
-## How a Shiny app works 🧠 {.smaller}
+## Step 5 · Reading the results 📖 {.smaller}
 
 ```r
-library(shiny)
-
-ui <- fluidPage(...)                       # 1. what the user SEES (a web page)
-server <- function(input, output) {...}   # 2. what R DOES when something changes
-shinyApp(ui, server)                       # 3. glue them together, run
+head(de_table, 3)
+nrow(de_table)              # 14989 genes
+sum(de_table$padj < 0.05)   # 3750 significant
 ```
 
-. . .
-
-| In `ui` you place… | In `server` you fill it with… | |
-|---|---|---|
-| `sliderInput("padj_cut", …)` | read it: `input$padj_cut` | 🎚️ input |
-| `plotOutput("volcano")` | `output$volcano <- renderPlot({…})` | 📊 output |
-| `tableOutput("top_genes")` | `output$top_genes <- renderTable({…})` | 📋 output |
-| `textOutput("n_genes")` | `output$n_genes <- renderText({…})` | 💬 output |
-
-The **ID in quotes** connects the two sides: `"volcano"` ↔ `output$volcano` 🔗
-
-::: notes
-8–11 min. Pairs: xxxOutput() in ui ↔ renderXxx() in server. Different from a script: the server code doesn't run
-top to bottom once, it re-runs whenever an input it uses changes. That's "reactivity".
-:::
-
-## Brick 1 · An empty app 🧱 {.smaller}
-
-**File → New File → R Script**, save as **`app.R`** (this exact name!) in `airway-app/`
-
-```r
-library(shiny)
-
-ui <- fluidPage()
-
-server <- function(input, output) {}
-
-shinyApp(ui, server)
+```
+   symbol         gene_id  baseMean log2FoldChange          padj
+1 SPARCL1 ENSG00000152583  997.4398       4.574919 4.004176e-132
+2  CACNB2 ENSG00000165995  495.0929       3.291062 7.062837e-131
+3   DUSP1 ENSG00000120129 3409.0294       2.947810 2.202592e-126
 ```
 
 . . .
 
-RStudio notices `app.R` and shows **▶️ Run App** instead of *Run*. Click it:
-
-- an empty page opens 🎉 (a real web page, served by R)
-- the Console says `Listening on http://127.0.0.1:…` and is **busy**
-- 🛑 the red **Stop** button (or Esc) ends the app: needed before you can type in the Console again
+| Column | Means | |
+|--|----------|---|
+| `baseMean` | average expression (normalised counts) | 📏 |
+| `log2FoldChange` | treated vs untreated: **+1** = 2× more, **−1** = 2× less, **4.57** ≈ 24× more | ↕️ |
+| `padj` | p-value corrected for testing 15 000 genes at once | 🎯 |
 
 ::: notes
-11–14 min. Everyone must see the empty page before moving on: check in the chat ✅.
-"Run App ▾" → "Run in Viewer Pane" / "Run External" (browser): both fine.
+11–14 min. Why padj and not pvalue: with 15 000 tests, 5% false positives = 750 genes by pure chance.
+SPARCL1 goes up ~24×; DUSP1 is a classic glucocorticoid target gene.
 :::
 
-## Brick 2 · A title 🏷️ {.smaller}
+## Step 5 · Volcano tab 🌋 {.smaller}
 
-```{.r code-line-numbers="4-5"}
-library(shiny)
+```r
+library(dplyr)                                      # top, under ggplot2
+de_table <- readRDS("data/de_table.rds")
 
-ui <- fluidPage(
-  titlePanel("Airway explorer: what does dexamethasone do?"),
-  p("Human airway cells, untreated vs treated with dexamethasone (Himes et al. 2014).")
+tabPanel("Volcano",                                 # ui: after "PCA" ( + a comma!)
+  plotOutput("volcano")
 )
 
-server <- function(input, output) {}
-
-shinyApp(ui, server)
-```
-
-. . .
-
-⚠️ Inside `fluidPage( )` the pieces are **arguments**: separate them with **commas**
-
-Forgot a comma? `Error: unexpected symbol`. The #1 Shiny error, every time 😅
-
-🧰 also `h3()`, `strong()`, `br()`, `hr()`: HTML tags as R functions
-
-::: notes
-14–17 min. Stop → edit → Run App, or just Save: RStudio reloads the app if it's still running ("Reload app").
-:::
-
-## Brick 3 · Sidebar + main area 🗂️ {.smaller}
-
-```{.r code-line-numbers="3-6"}
-ui <- fluidPage(
-  titlePanel("Airway explorer: what does dexamethasone do?"),
-  sidebarLayout(
-    sidebarPanel("Controls will go here"),
-    mainPanel("Plots will go here")
-  )
-)
-```
-
-. . .
-
-```
-┌──────────────────────────────────────────────────┐
-│ Airway explorer: what does dexamethasone do?     │
-├──────────────┬───────────────────────────────────┤
-│ sidebarPanel │ mainPanel                         │
-│  🎚️ inputs   │  📊 outputs                       │
-└──────────────┴───────────────────────────────────┘
-```
-
-The most common Shiny layout: controls on the left, results on the right 👈👉
-
-::: notes
-17–20 min. Brackets: sidebarLayout( sidebarPanel(), mainPanel() ) – RStudio highlights the matching bracket.
-:::
-
-## Brick 4 · Data + the first output 📋 {.smaller}
-
-```{.r code-line-numbers="2,4,10,17-19"}
-library(shiny)
-library(dplyr)
-
-de_table <- readRDS("data/de_table.rds")     # load ONCE, at the top
-
-ui <- fluidPage(
-  titlePanel("Airway explorer: what does dexamethasone do?"),
-  sidebarLayout(
-    sidebarPanel("Controls will go here"),
-    mainPanel(tableOutput("top_genes"))       # a place for a table…
-  )
-)
-
-server <- function(input, output) {
-  output$top_genes <- renderTable({          # …and what goes there
-    head(de_table, 10)
-  })
-}
-```
-
-The ten most significant genes appear: SPARCL1, CACNB2, DUSP1… ✅
-
-::: notes
-20–25 min. Code outside ui/server runs once when the app starts: the right place for library() and readRDS().
-de_table is already sorted by padj in prepare_data.R.
-:::
-
-## Brick 5 · The first input: reactivity ✨ {.smaller}
-
-```{.r code-line-numbers="2-4,11-13,15-17"}
-    sidebarPanel(
-      sliderInput("padj_cut", "Adjusted p-value below",
-                  min = 0.001, max = 0.1, value = 0.05),
-      textOutput("n_genes")
-    ),
-    mainPanel(tableOutput("top_genes"))
-  )
-)
-
-server <- function(input, output) {
-  output$n_genes <- renderText({
-    paste(sum(de_table$padj < input$padj_cut), "genes pass the filter")
-  })
-  output$top_genes <- renderTable({
-    de_table |> filter(padj < input$padj_cut) |> head(10)
-  })
-}
-```
-
-. . .
-
-Move the slider: `3750 genes pass the filter` changes **by itself** 🤯
-Shiny sees that `renderText` uses `input$padj_cut`, so it re-runs it whenever the slider moves.
-**You never call these functions.** Shiny does 🔁
-
-::: notes
-25–31 min. Key moment of the block: let them play for a minute. 0.05 → 3750, 0.001 → fewer.
-:::
-
-## Brick 6 · A live volcano plot 🌋 {.smaller}
-
-```r
-library(ggplot2)                       # at the top
-
-# ui, in mainPanel( ):
-plotOutput("volcano"),
-tableOutput("top_genes")
-
-# server:
-output$volcano <- renderPlot({
-  ggplot(de_table, aes(x = log2FoldChange, y = -log10(padj),
-                       colour = padj < input$padj_cut)) +
-    geom_point(size = 0.6) +
-    scale_colour_manual(values = c("grey70", "firebrick")) +
+output$volcano <- renderPlot({                      # server
+  ggplot(de_table, aes(x = log2FoldChange, y = -log10(padj))) +
+    geom_point(colour = "grey70", size = 0.6) +
     theme_minimal(base_size = 14)
 })
 ```
 
 . . .
 
-Your week 12 ggplot2, inside `renderPlot({ })`. Move the slider: the red cloud grows and shrinks 🔴
+Every dot = one gene 🔵 **right** = up after the drug · **left** = down · **higher** = more certain
+
+The top of the volcano: genes both **strongly changed** and **very significant** 🎯
 
 ::: notes
-31–36 min. Two outputs in mainPanel → a comma between them. The colour is a TRUE/FALSE expression: fine in aes().
+14–18 min. −log10 so that tiny p-values go UP: padj 1e-100 → 100.
 :::
 
-## Brick 7 · `reactive()`: filter once, use everywhere 🔁 {.smaller}
+## Step 6 · Sliders: `reactive()` ✨ {.smaller}
 
-Two filters now (p-value **and** fold change), used by three outputs. Don't repeat yourself:
+```{.r code-line-numbers="2-6,10-13,15-17,22"}
+tabPanel("Volcano",                                                  # ui
+  sliderInput("padj_cut", "Adjusted p-value below",
+              min = 0.001, max = 0.1, value = 0.05),
+  sliderInput("lfc_cut", "At least this |log2 fold change|",
+              min = 0, max = 3, value = 1, step = 0.5),
+  textOutput("n_genes"),
+  plotOutput("volcano")
+)
 
-```r
-# ui, in sidebarPanel( ):
-sliderInput("lfc_cut", "At least this |log2 fold change|",
-            min = 0, max = 3, value = 1, step = 0.5),
-
-# server, first thing:
-significant <- reactive({
+significant <- reactive({                                            # server
   de_table |>
     filter(padj < input$padj_cut, abs(log2FoldChange) >= input$lfc_cut)
 })
 
-output$n_genes   <- renderText(paste(nrow(significant()), "genes pass the filters"))
-output$top_genes <- renderTable(head(significant(), 10))
-output$volcano   <- renderPlot({
+output$n_genes <- renderText({
+  paste(nrow(significant()), "genes pass the filters")
+})
+output$volcano <- renderPlot({
   ggplot(de_table, aes(x = log2FoldChange, y = -log10(padj))) +
     geom_point(colour = "grey70", size = 0.6) +
     geom_point(data = significant(), colour = "firebrick", size = 0.8) +
@@ -291,22 +146,74 @@ output$volcano   <- renderPlot({
 `reactive()` = a function that remembers its result until an input changes. Call it **with brackets**: `significant()` ⚠️
 
 ::: notes
-36–42 min. Default: padj < 0.05 and |log2FC| ≥ 1 → 933 genes. Like a function from week 5, but Shiny decides when to re-run it.
+18–26 min. Key moment: let them play. Default 0.05 and 1 → 933 genes. Strict (0.001, 2) → 186.
+significant() is used by 2 outputs now, 4 by the end of the class: filter once, use everywhere.
 :::
 
-## Brick 8 · Pick a gene 🔍 {.smaller}
+## Step 7 · Table tab 📋 {.smaller}
 
 ```r
-gene_counts <- readRDS("data/gene_counts.rds")     # top, next to de_table
-samples     <- readRDS("data/samples.rds")
+tabPanel("Table",                                     # ui
+  DT::DTOutput("table")
+)
 
-# ui, sidebarPanel( ):
-selectInput("gene", "Look at one gene", choices = head(de_table$symbol, 200))
-# ui, mainPanel( ):
-plotOutput("gene_plot"),
+output$table <- DT::renderDT({                        # server
+  DT::datatable(significant(), rownames = FALSE) |>
+    DT::formatRound(c("baseMean", "log2FoldChange"), 2) |>
+    DT::formatSignif("padj", 3)
+})
+```
 
-# server:
-output$gene_plot <- renderPlot({
+. . .
+
+`DT` = an interactive table: **search box**, sorting by any column, pages 🔎
+
+Move the sliders on the Volcano tab, come back: the table follows, it uses the same `significant()` 🔁
+
+Try typing `DUSP` in the search box
+
+::: notes
+26–31 min. DT:: = use a function without library(DT), so it's clear where it comes from.
+formatRound/formatSignif: otherwise the browser shows 4.574919238811 etc.
+:::
+
+## Step 8 · A download button 💾 {.smaller}
+
+```{.r code-line-numbers="2"}
+tabPanel("Table",                                     # ui
+  downloadButton("download", "Download these genes"),
+  DT::DTOutput("table")
+)
+```
+
+```r
+output$download <- downloadHandler(                   # server
+  filename = function() "significant_genes.csv",
+  content  = function(file) write.csv(significant(), file, row.names = FALSE)
+)
+```
+
+. . .
+
+The biologist sets the thresholds, clicks, opens the CSV in Excel. **Done** 🎉
+
+`filename` and `content` are **functions**: Shiny calls them only when someone clicks ⏱️
+
+::: notes
+31–35 min. Download works best in Run External (browser) mode; the Viewer pane may only show the file.
+:::
+
+## Step 9 · One gene 🔍 {.smaller}
+
+```r
+gene_counts <- readRDS("data/gene_counts.rds")          # top
+
+tabPanel("One gene",                                    # ui
+  selectInput("gene", "Gene", choices = head(de_table$symbol, 200)),
+  plotOutput("gene_plot")
+)
+
+output$gene_plot <- renderPlot({                        # server
   gene_id  <- de_table$gene_id[de_table$symbol == input$gene]
   one_gene <- data.frame(samples, count = gene_counts[gene_id, ])
   ggplot(one_gene, aes(x = dex, y = count, colour = cell)) +
@@ -317,113 +224,120 @@ output$gene_plot <- renderPlot({
 })
 ```
 
-Choose DUSP1, SPARCL1, MAOA…: every dot is one sample, colours = the 4 donors 🎨
+Pick SPARCL1, DUSP1, VCAM1…: every dot is one sample, colours = the 4 donors 🎨
 
 ::: notes
-42–47 min. symbol → gene_id → a row of the count matrix. choices = the 200 most significant genes
-(a list of 15 000 would be slow to scroll). Ask: what does it mean when the 4 colours move together?
+35–41 min. symbol → gene_id → one row of the count matrix, glued to the samples table from step 2.
+choices = the 200 most significant genes. SPARCL1: ~60–86 untreated vs ~1400–2300 treated.
+VCAM1 goes DOWN. Ask: what does it mean when the 4 colours move together? (the effect is consistent across donors)
 :::
 
-## Brick 9 · Tabs + a real table 📑 {.smaller}
+## Step 10 · What do the genes do? 🧠 {.smaller}
+
+3750 genes is a list, not an answer. **GO enrichment**: which biological processes show up more often than by chance?
+
+`analysis.R`:
 
 ```r
-# ui: replace mainPanel( ) with
-mainPanel(
-  tabsetPanel(
-    tabPanel("Volcano",  plotOutput("volcano")),
-    tabPanel("One gene", plotOutput("gene_plot")),
-    tabPanel("Table",    DT::DTOutput("table"))
-  )
+up_genes   <- de_table$gene_id[de_table$padj < 0.05 & de_table$log2FoldChange > 1]
+down_genes <- de_table$gene_id[de_table$padj < 0.05 & de_table$log2FoldChange < -1]
+
+go_up   <- enrichGO(up_genes,   universe = de_table$gene_id, OrgDb = org.Hs.eg.db,
+                    keyType = "ENSEMBL", ont = "BP")
+go_down <- enrichGO(down_genes, universe = de_table$gene_id, OrgDb = org.Hs.eg.db,
+                    keyType = "ENSEMBL", ont = "BP")
+go_terms <- bind_rows(up   = as.data.frame(go_up),
+                      down = as.data.frame(go_down), .id = "direction")
+saveRDS(go_terms, "data/go_terms.rds")
+```
+
+- `universe` = all genes we **could** have found: the fair comparison ⚖️
+- `ont = "BP"` = Biological Process (also `"MF"` molecular function, `"CC"` cell compartment)
+
+::: notes
+41–47 min. 484 up, 449 down genes. GO = Gene Ontology, a dictionary of ~40 000 terms with genes attached.
+enrichGO asks for every term: are there more of my genes in it than chance would give? (a hypergeometric test)
+Result: up → extracellular matrix organization (24 of 409 genes), muscle adaptation, response to hormone;
+down → G protein-coupled receptor signaling. Steroid + muscle cells: makes sense.
+:::
+
+## Step 10 · Functions tab 🧩 {.smaller}
+
+```r
+go_terms <- readRDS("data/go_terms.rds")                  # top
+
+tabPanel("Functions",                                     # ui
+  radioButtons("direction", "Genes that went", choices = c("up", "down"), inline = TRUE),
+  plotOutput("go_plot")
 )
 
-# server: replace output$top_genes with
-output$table <- DT::renderDT({
-  DT::datatable(significant(), rownames = FALSE) |>
-    DT::formatRound(c("baseMean", "log2FoldChange"), 2) |>
-    DT::formatSignif("padj", 3)
+output$go_plot <- renderPlot({                            # server
+  top_terms <- go_terms |>
+    filter(direction == input$direction) |>
+    head(10)
+  ggplot(top_terms, aes(x = Count, y = reorder(Description, Count))) +
+    geom_col(fill = "steelblue") +
+    labs(x = "number of genes", y = NULL) +
+    theme_minimal(base_size = 14)
 })
 ```
 
 . . .
 
-`DT` = an interactive table: **search box**, sorting by any column, pages 🔎 Try typing `DUSP` in the search box
+8 tabs, from an empty page to a real dashboard 🎉 Full app (≈ 110 lines): [`shiny-app/app.R`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app)
 
 ::: notes
-47–51 min. DT::  = use a function without library(DT), so it's clear where it comes from.
+47–52 min. reorder(Description, Count): bars sorted by length instead of alphabetically.
+The GO results are computed once with fixed cut-offs (0.05, |LFC| > 1), so they don't follow the sliders:
+a fair question from students. Making them follow = running enrichGO inside the app (a few seconds per click).
 :::
 
-## Brick 10 · A download button 💾 {.smaller}
-
-```r
-# ui, sidebarPanel( ):
-downloadButton("download", "Download the table")
-
-# server:
-output$download <- downloadHandler(
-  filename = function() "significant_genes.csv",
-  content  = function(file) write.csv(significant(), file, row.names = FALSE)
-)
-```
-
-. . .
-
-The biologist sets the thresholds, clicks, and opens the CSV in Excel. **Done** 🎉
-
-Full app (≈ 70 lines): [`shiny-app/app.R`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app). Compare with yours if something doesn't work 🔍
-
-::: notes
-51–54 min. Download works best in "Run External" (browser) mode, in the Viewer pane it may only show the file.
-:::
-
-## When it breaks 🔧 {.smaller}
+## When it breaks: reactive edition 🔧 {.smaller}
 
 | You see | Why | Fix |
 |----------|--------|-------|
-| `Error: unexpected symbol` | missing **comma** in `ui` | a comma between pieces |
 | `Can't access reactive value 'padj_cut' outside of reactive consumer` | `input$…` outside `render…()` / `reactive()` | move it inside |
-| a plot / table simply **doesn't appear** | the ID in `ui` ≠ the name in `output$` | same spelling: `"volcano"` ↔ `output$volcano` |
-| strange error about `reactiveExpr` | `significant` without `()` | `significant()` |
-| `cannot open file 'data/de_table.rds'` | wrong working directory / folder | open the **project**, keep `data/` next to `app.R` |
-| the Console doesn't respond | the app is still running | 🛑 Stop |
+| strange error about `reactiveExpr` / `closure` | `significant` without `()` | `significant()` |
+| `object 'dds' not found` in `analysis.R` | new R session | run `analysis.R` from the top again |
+| `unable to find an inherited method for function 'select'` | Bioconductor's `select()` hides dplyr's | `library(dplyr)` **last** |
+| `Error: unexpected symbol` · an empty tab | still: a comma · ID ≠ `output$` name | 😅 |
 
 ::: notes
-53–54 min. These six cover ~90% of what they'll hit. The ID mismatch is the sneakiest: no error, just nothing.
+52–54 min.
 :::
 
 ## Your turn: add one feature 🚀 {.smaller}
 
-⏱️ 9 min · pairs · same `app.R` · pick **one**:
+⏱️ 9 min · pairs · pick **one**:
 
-1. 🔀 `radioButtons("direction", …, choices = c("both", "up", "down"))` → filter `significant()` by the sign of `log2FoldChange`
-2. 📊 a new tab with a **histogram** of `log2FoldChange` for the significant genes
-3. 🎨 volcano: **up** genes red, **down** genes blue
-4. 🔢 under the gene plot: its `log2FoldChange` and `padj` (`textOutput` + `renderText`)
+1. 🔀 **Volcano:** `radioButtons("updown", …, choices = c("both", "up", "down"))`; inside `significant()`, keep only `log2FoldChange > 0` or `< 0` with `if`
+2. 🎨 **Volcano:** up genes red, down genes blue (two `geom_point()` layers)
+3. 🔢 **One gene:** under the plot, its `log2FoldChange` and `padj` (`textOutput` + `renderText`)
+4. 🎚️ **Functions:** a `sliderInput("n_terms", …)` for how many terms to show, instead of `head(10)`
 
 💡 **Bonus:** share it with the world: `install.packages("rsconnect")`, a free account on **shinyapps.io**, then the blue **Publish** button in RStudio 🌍
 
 ::: notes
-54–63 min. 1 is the most useful (needs if/else from week 12): inside reactive(), filter, then
-if (input$direction == "up") genes <- genes |> filter(log2FoldChange > 0) else if (… "down") … ; return genes.
-Tested: padj < 0.05, |log2FC| ≥ 1, down → 449 genes.
-2 and 3 are pure ggplot2. Publishing is optional: needs an account, do it at home.
+54–63 min. 1 tested: genes <- de_table |> filter(...); if (input$updown == "up") genes <- genes |> filter(log2FoldChange > 0);
+if (input$updown == "down") genes <- genes |> filter(log2FoldChange < 0); genes. Default + down → 449 genes.
+Publishing: the app needs only data/ + app.R (no DESeq2): that's why we split analysis and app.
 :::
 
-## Wrap-up: the Shiny toolbox 🧰 {.smaller}
+## Wrap-up: the dashboard toolbox 🧰 {.smaller}
 
 | Piece | Functions |
 |-----|------------|
-| the app | `fluidPage()` · `shinyApp(ui, server)` · ▶️ Run App |
-| layout | `titlePanel()` · `sidebarLayout()` · `tabsetPanel()` · `tabPanel()` |
-| inputs | `sliderInput()` · `selectInput()` · `radioButtons()` · `textInput()` |
-| outputs | `plotOutput()` + `renderPlot()` · `tableOutput()` + `renderTable()` · `textOutput()` + `renderText()` |
-| shared logic | `reactive()` → call as `name()` |
-| files | `readRDS()` once at the top · `downloadHandler()` |
+| 🧬 analysis | `DESeq()` · `results()` · `mapIds()` · `enrichGO()` · `saveRDS()` |
+| 🏗️ layout | `fluidPage()` · `titlePanel()` · `tabsetPanel()` · `tabPanel()` |
+| 🎚️ inputs | `sliderInput()` · `selectInput()` · `radioButtons()` · `downloadButton()` |
+| 📊 outputs | `plotOutput()` + `renderPlot()` · `tableOutput()` + `renderTable()` · `textOutput()` + `renderText()` · `DT::DTOutput()` + `DT::renderDT()` |
+| 🔁 shared logic | `reactive()` → call as `name()` · `downloadHandler()` |
 
 > You did not learn Python. You learned to program, in Python and R. 🎓
 
 ::: notes
 63–65 min. The "learned to program" line is the takeaway for the whole course.
-More: mastering-shiny.org (free book by Hadley Wickham), shiny.posit.co gallery.
+More: mastering-shiny.org (free book by Hadley Wickham), shiny.posit.co gallery, bioconductor.org workflows.
 :::
 
 ## R quirks 🪤 values {.smaller}

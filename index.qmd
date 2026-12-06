@@ -35,8 +35,8 @@ subtitle: "KSE 2026"
 | Week 11 · Block 2 — Data & plots in R | [open](week11-block2-r-plots.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week11-block2-r-plots.ipynb){download="" .slide-btn .nb-btn} | [Colab](https://colab.research.google.com/github/squatAndRope/KSE-slides-2026/blob/main/notebooks/week11-block2-r-plots.ipynb){target="_blank" .slide-btn .colab-btn} |
 | Week 12 · Block 1 — R syntax: the language itself | [open](week12-block1-r-syntax.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week12-block1-r-syntax.ipynb){download="" .slide-btn .nb-btn} | [Colab](https://colab.research.google.com/github/squatAndRope/KSE-slides-2026/blob/main/notebooks/week12-block1-r-syntax.ipynb){target="_blank" .slide-btn .colab-btn} |
 | Week 12 · Block 2 — tidyverse: dplyr + ggplot2 | [open](week12-block2-tidyverse.html){target="_blank" .slide-btn} | [.ipynb](notebooks/week12-block2-tidyverse.ipynb){download="" .slide-btn .nb-btn} | [Colab](https://colab.research.google.com/github/squatAndRope/KSE-slides-2026/blob/main/notebooks/week12-block2-tidyverse.ipynb){target="_blank" .slide-btn .colab-btn} |
-| Week 13 · Block 1 — Tutorial: get to know a gene in R | [open](week13-block1-bioconductor.html){target="_blank" .slide-btn} |  |  |
-| Week 13 · Block 2 — Tutorial: your first Shiny app for biological data | [open](week13-block2-bioconductor-rnaseq.html){target="_blank" .slide-btn} |  |  |
+| Week 13 · Block 1 — Build a dashboard: an empty app, then real data | [open](week13-block1-bioconductor.html){target="_blank" .slide-btn} |  |  |
+| Week 13 · Block 2 — Build a dashboard: which genes changed? | [open](week13-block2-bioconductor-rnaseq.html){target="_blank" .slide-btn} |  |  |
 | Final project 🚀 | [open](week15-final-project.html){target="_blank" .slide-btn} |  |  |
 | Oral exams & goodbye | [open](week16-oral-exams.html){target="_blank" .slide-btn} |  |  |
 
