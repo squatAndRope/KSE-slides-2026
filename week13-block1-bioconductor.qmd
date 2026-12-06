@@ -354,6 +354,6 @@ the 3 requests/second limit when 20 people search at once (wait and retry), load
 Next block, tutorial 2: **your first Shiny app**: an interactive explorer for real RNA-seq results, brick by brick 🧱✨
 
 ::: notes
-70–80 min. Homework notebook: the same steps for BRCA1. Ask them to install before next block:
+70–80 min. No homework this week. Ask them to install before next block:
 install.packages(c("shiny", "DT")) (fast). Optional, to rebuild the app data: BiocManager::install(c("DESeq2", "airway"))
 :::
