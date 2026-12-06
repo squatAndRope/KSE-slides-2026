@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.7.33">
 
   <meta name="author" content="Klaudia Brzezińska">
-  <title>Programming and Computing Basics – Week 13 · Block 2 — Tutorial: what does a drug do to cells?</title>
+  <title>Programming and Computing Basics – Week 13 · Block 2 — Tutorial: your first Shiny app for biological data</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -193,7 +193,7 @@
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">Week 13 · Block 2 — Tutorial: what does a drug do to cells?</h1>
+  <h1 class="title">Week 13 · Block 2 — Tutorial: your first Shiny app for biological data</h1>
   <p class="subtitle">Programming and Computing Basics · KSE 2026</p>
 
 <div class="quarto-title-authors">
@@ -208,199 +208,19 @@ Klaudia Brzezińska
 <section id="the-task" class="slide level2 smaller">
 <h2>The task 📨</h2>
 <blockquote>
-<p><em>“Airway cells were treated with <strong>dexamethasone</strong> (an asthma steroid) and their RNA sequenced. Which genes respond, and what do they do? Figures for the group meeting, please.”</em></p>
+<p><em>“The biologists want to explore the dexamethasone RNA-seq results <strong>themselves</strong>: move a threshold, pick a gene, download a table. They don’t use R.”</em></p>
 </blockquote>
 <div class="fragment">
-<table class="caption-top">
-<colgroup>
-<col style="width: 11%">
-<col style="width: 55%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Step</th>
-<th>Question</th>
-<th>Tool</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1</td>
-<td>What is in the data?</td>
-<td><code>SummarizedExperiment</code></td>
-</tr>
-<tr class="even">
-<td>2–3</td>
-<td>Is the data OK? Do the samples group as expected?</td>
-<td><code>colSums()</code>, PCA</td>
-</tr>
-<tr class="odd">
-<td>4–5</td>
-<td>Which genes changed? With names</td>
-<td><code>DESeq2</code>, <code>org.Hs.eg.db</code></td>
-</tr>
-<tr class="even">
-<td>6–7</td>
-<td>Show it: volcano plot, one gene up close</td>
-<td><code>ggplot2</code></td>
-</tr>
-<tr class="odd">
-<td>8–9</td>
-<td>What do these genes do? Save everything</td>
-<td><code>clusterProfiler</code></td>
-</tr>
-</tbody>
-</table>
-<p>Real data (Himes et al.&nbsp;2014): 4 cell lines × untreated/treated = 8 samples 🧫</p>
-<aside class="notes">
-<p>0–4 min. Same tutorial format as last block: they type along in scripts/rnaseq.R.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="setup" class="slide level2 smaller">
-<h2>Setup 📦</h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">"DESeq2"</span>, <span class="st">"airway"</span>, <span class="st">"org.Hs.eg.db"</span>, <span class="st">"clusterProfiler"</span>))   <span class="co"># once, 10+ min ☕</span></span>
-<span id="cb1-2"><a></a></span>
-<span id="cb1-3"><a></a><span class="fu">library</span>(DESeq2)            <span class="co"># RNA-seq statistics</span></span>
-<span id="cb1-4"><a></a><span class="fu">library</span>(airway)            <span class="co"># the data, as an R package</span></span>
-<span id="cb1-5"><a></a><span class="fu">library</span>(org.Hs.eg.db)      <span class="co"># gene IDs → names</span></span>
-<span id="cb1-6"><a></a><span class="fu">library</span>(clusterProfiler)   <span class="co"># what do genes do?</span></span>
-<span id="cb1-7"><a></a><span class="fu">library</span>(dplyr)             <span class="co"># ⚠️ last, so select() / count() are dplyr's</span></span>
-<span id="cb1-8"><a></a><span class="fu">library</span>(ggplot2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<p>RNA-seq in one sentence: count how many RNA fragments come from each gene in each sample. More reads = more active gene 📈</p>
-<p>Where such data lives: <strong>GEO</strong> (<code>GEOquery::getGEO("GSE52778")</code> = this study) · <strong>SRA</strong> (raw reads) · Bioconductor data packages (<code>airway</code>) 📚</p>
-<aside class="notes">
-<p>4–8 min. airway is the cleaned version of GSE52778. Counting reads (alignment, featureCounts / salmon) happens before R, on a server: we start from the count table, as you usually do in R.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="step-1-what-is-in-the-data" class="slide level2 smaller">
-<h2>Step 1 · What is in the data? 📦</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">data</span>(airway)</span>
-<span id="cb2-2"><a></a>airway                        <span class="co"># class: RangedSummarizedExperiment · dim: 63677 8</span></span>
-<span id="cb2-3"><a></a></span>
-<span id="cb2-4"><a></a><span class="fu">assay</span>(airway)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]       <span class="co"># the counts: genes × samples</span></span>
-<span id="cb2-5"><a></a><span class="co">#                 SRR1039508 SRR1039509 SRR1039512 SRR1039513</span></span>
-<span id="cb2-6"><a></a><span class="co"># ENSG00000000003        679        448        873        408</span></span>
-<span id="cb2-7"><a></a><span class="co"># ENSG00000000005          0          0          0          0</span></span>
-<span id="cb2-8"><a></a><span class="co"># ENSG00000000419        467        515        621        365</span></span>
-<span id="cb2-9"><a></a></span>
-<span id="cb2-10"><a></a><span class="fu">colData</span>(airway)[, <span class="fu">c</span>(<span class="st">"cell"</span>, <span class="st">"dex"</span>)]     <span class="co"># one row per sample: cell line, untrt / trt</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<table class="caption-top">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>SummarizedExperiment</th>
-<th>What</th>
-<th>Python 🐍 (AnnData)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>assay()</code></td>
-<td>the numbers</td>
-<td><code>.X</code></td>
-</tr>
-<tr class="even">
-<td><code>colData()</code></td>
-<td>about the <strong>samples</strong></td>
-<td><code>.obs</code></td>
-</tr>
-<tr class="odd">
-<td><code>rowData()</code></td>
-<td>about the <strong>genes</strong> (<code>gene_name</code>, <code>gene_biotype</code>…)</td>
-<td><code>.var</code></td>
-</tr>
-</tbody>
-</table>
-<p>Three tables that always stay in sync. <code>airway$dex</code> = a column of <code>colData()</code>, like <code>df$col</code> 💡</p>
-<aside class="notes">
-<p>8–13 min. Ask: why are rows Ensembl IDs, not names? (IDs are unique and stable; names change) → step 5.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="step-2-is-the-data-ok" class="slide level2 smaller">
-<h2>Step 2 · Is the data OK? 🩺</h2>
-<p>Before any statistics: <strong>how many reads did each sample get?</strong></p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>library_sizes <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">sample =</span> <span class="fu">colnames</span>(airway),</span>
-<span id="cb3-2"><a></a>                            <span class="at">million_reads =</span> <span class="fu">colSums</span>(<span class="fu">assay</span>(airway)) <span class="sc">/</span> <span class="fl">1e6</span>,</span>
-<span id="cb3-3"><a></a>                            <span class="at">dex =</span> airway<span class="sc">$</span>dex)</span>
-<span id="cb3-4"><a></a><span class="fu">ggplot</span>(library_sizes, <span class="fu">aes</span>(<span class="at">x =</span> sample, <span class="at">y =</span> million_reads, <span class="at">fill =</span> dex)) <span class="sc">+</span></span>
-<span id="cb3-5"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span> <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
-<span id="cb3-6"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Reads per sample"</span>, <span class="at">y =</span> <span class="st">"million reads"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>15–31 million reads per sample: similar enough ✅ (one sample with 0.5 million = a failed sample 🚩)</p>
-<div class="fragment">
-<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">sum</span>(<span class="fu">rowSums</span>(<span class="fu">assay</span>(airway)) <span class="sc">==</span> <span class="dv">0</span>)       <span class="co"># 30208 genes never seen in any sample</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Almost half the genes are silent in airway cells: normal, not every gene is active in every tissue 💤</p>
-<aside class="notes">
-<p>13–17 min. DESeq2 normalises for library size itself, so the difference between 15 and 31 million is fine. The check is for disasters: a sample with almost no reads, a swapped label.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="step-3-do-the-samples-group-as-expected" class="slide level2 smaller">
-<h2>Step 3 · Do the samples group as expected? 🧭</h2>
-<p><strong>PCA</strong>: squeeze 63 677 genes into 2 axes, so similar samples land close together</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a>dds <span class="ot">&lt;-</span> <span class="fu">DESeqDataSet</span>(airway, <span class="at">design =</span> <span class="sc">~</span> cell <span class="sc">+</span> dex)   <span class="co"># dds: the name every DESeq2 tutorial uses</span></span>
-<span id="cb5-2"><a></a>vsd <span class="ot">&lt;-</span> <span class="fu">vst</span>(dds)                                       <span class="co"># stabilise the counts for plotting</span></span>
-<span id="cb5-3"><a></a>pca <span class="ot">&lt;-</span> <span class="fu">plotPCA</span>(vsd, <span class="at">intgroup =</span> <span class="fu">c</span>(<span class="st">"dex"</span>, <span class="st">"cell"</span>), <span class="at">returnData =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb5-4"><a></a><span class="fu">ggplot</span>(pca, <span class="fu">aes</span>(PC1, PC2, <span class="at">colour =</span> dex, <span class="at">shape =</span> cell)) <span class="sc">+</span></span>
-<span id="cb5-5"><a></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
-<span id="cb5-6"><a></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"PC1 (41%)"</span>, <span class="at">y =</span> <span class="st">"PC2 (26%)"</span>, <span class="at">title =</span> <span class="st">"Samples"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
+<p>So we build them a <strong>web app</strong>, in R, with <strong>Shiny</strong> ✨</p>
 <ul>
-<li><strong>PC1 (41%)</strong> splits untreated (left) from treated (right): the drug is the biggest effect 💊</li>
-<li><strong>PC2 (26%)</strong> splits the cell lines: donors differ too 👥</li>
+<li>🎚️ sliders: how strict is “significant”?</li>
+<li>🌋 a volcano plot that updates live</li>
+<li>🔍 pick a gene → see its counts in every sample</li>
+<li>📋 a searchable table + a download button</li>
 </ul>
-<p>That’s why the design is <code>~ cell + dex</code>: compare treated vs untreated <strong>within</strong> each cell line 🎯</p>
+<p>We start from an <strong>empty app</strong> and add it <strong>brick by brick</strong> 🧱 After every brick: ▶️ <strong>Run App</strong></p>
 <aside class="notes">
-<p>17–22 min. If one treated sample sat among the untreated ones: label swap? Always look before testing. vst = variance stabilising transformation; percentVar from attr(pca, “percentVar”): 0.41 and 0.26.</p>
+<p>0–3 min. The data: airway (Himes et al.&nbsp;2014), human airway cells ± dexamethasone, analysed with DESeq2 (Bioconductor). Everyone uses RStudio: Shiny runs there with one button.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -414,14 +234,15 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="step-4-which-genes-changed" class="slide level2 smaller">
-<h2>Step 4 · Which genes changed? 🔬</h2>
-<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a>dds<span class="sc">$</span>dex <span class="ot">&lt;-</span> <span class="fu">relevel</span>(dds<span class="sc">$</span>dex, <span class="at">ref =</span> <span class="st">"untrt"</span>)   <span class="co"># compare treated vs untreated</span></span>
-<span id="cb6-2"><a></a>dds <span class="ot">&lt;-</span> <span class="fu">DESeq</span>(dds)                            <span class="co"># normalise + model + test, ~10 s</span></span>
-<span id="cb6-3"><a></a>de_results <span class="ot">&lt;-</span> <span class="fu">results</span>(dds)</span>
-<span id="cb6-4"><a></a><span class="fu">summary</span>(de_results)</span>
-<span id="cb6-5"><a></a><span class="co"># LFC &gt; 0 (up)       : 2604, 7.8%      (adjusted p-value &lt; 0.1)</span></span>
-<span id="cb6-6"><a></a><span class="co"># LFC &lt; 0 (down)     : 2216, 6.6%</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="setup-project-data" class="slide level2 smaller">
+<h2>Setup: project + data 📦</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"shiny"</span>, <span class="st">"DT"</span>))          <span class="co"># once</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>File → New Project → New Directory</strong> → <code>airway-app</code>, then in the Console:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">dir.create</span>(<span class="st">"data"</span>)</span>
+<span id="cb2-2"><a></a>url <span class="ot">&lt;-</span> <span class="st">"https://github.com/squatAndRope/KSE-slides-2026/raw/main/shiny-app/data/"</span></span>
+<span id="cb2-3"><a></a><span class="cf">for</span> (file <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"de_table.rds"</span>, <span class="st">"gene_counts.rds"</span>, <span class="st">"samples.rds"</span>)) {</span>
+<span id="cb2-4"><a></a>  <span class="fu">download.file</span>(<span class="fu">paste0</span>(url, file), <span class="fu">file.path</span>(<span class="st">"data"</span>, file), <span class="at">mode =</span> <span class="st">"wb"</span>)</span>
+<span id="cb2-5"><a></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <table class="caption-top">
 <colgroup>
@@ -430,28 +251,28 @@ Klaudia Brzezińska
 </colgroup>
 <thead>
 <tr class="header">
-<th>Column</th>
-<th>Means</th>
+<th>File</th>
+<th>What’s inside</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>baseMean</code></td>
-<td>average expression</td>
+<td><code>de_table.rds</code></td>
+<td>14 989 genes: <code>symbol</code>, <code>gene_id</code>, <code>baseMean</code>, <code>log2FoldChange</code>, <code>padj</code></td>
 </tr>
 <tr class="even">
-<td><code>log2FoldChange</code></td>
-<td>how much it changed: 1 = doubled, −1 = halved</td>
+<td><code>gene_counts.rds</code></td>
+<td>normalised counts: genes × 8 samples</td>
 </tr>
 <tr class="odd">
-<td><code>padj</code></td>
-<td>p-value corrected for testing ~30 000 genes: &lt; 0.05 = believable</td>
+<td><code>samples.rds</code></td>
+<td>the 8 samples: <code>cell</code> line, <code>dex</code> (untrt / trt)</td>
 </tr>
 </tbody>
 </table>
-<p>DESeq2 is the reason many people learn R: the published analysis is these 4 lines 🏆</p>
+<p>Where do they come from? <a href="https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app"><code>prepare_data.R</code></a>: DESeq2 + <code>mapIds()</code>, run <strong>once</strong> 🧬</p>
 <aside class="notes">
-<p>22–27 min. Don’t teach the statistics. relevel: otherwise R takes alphabetical order and “trt” would be the reference. summary() uses padj &lt; 0.1 by default; we use 0.05 on the next slide.</p>
+<p>3–8 min. .rds = one R object saved to disk: readRDS() gives it back exactly (like pickle in Python). mode = “wb” matters on Windows (binary file). Show prepare_data.R: the analysis is done ONCE, outside the app, so the app starts instantly. 3750 genes with padj &lt; 0.05 here (vs 3993): genes without a symbol were dropped.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -465,25 +286,53 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="step-5-a-table-with-gene-names" class="slide level2 smaller">
-<h2>Step 5 · A table with gene names 📋</h2>
-<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>de_table <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(de_results) <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(padj))</span>
-<span id="cb7-2"><a></a>de_table<span class="sc">$</span>symbol <span class="ot">&lt;-</span> <span class="fu">mapIds</span>(org.Hs.eg.db, <span class="at">keys =</span> <span class="fu">rownames</span>(de_table),</span>
-<span id="cb7-3"><a></a>                          <span class="at">keytype =</span> <span class="st">"ENSEMBL"</span>, <span class="at">column =</span> <span class="st">"SYMBOL"</span>)</span>
-<span id="cb7-4"><a></a></span>
-<span id="cb7-5"><a></a><span class="fu">sum</span>(de_table<span class="sc">$</span>padj <span class="sc">&lt;</span> <span class="fl">0.05</span>)                                   <span class="co"># 3993 genes changed</span></span>
-<span id="cb7-6"><a></a>de_table <span class="sc">|&gt;</span> <span class="fu">filter</span>(padj <span class="sc">&lt;</span> <span class="fl">0.05</span>, log2FoldChange <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span> <span class="fu">nrow</span>()   <span class="co"># 2196 up ⬆️ (1797 down ⬇️)</span></span>
-<span id="cb7-7"><a></a></span>
-<span id="cb7-8"><a></a>de_table <span class="sc">|&gt;</span> <span class="fu">arrange</span>(padj) <span class="sc">|&gt;</span> <span class="fu">select</span>(symbol, log2FoldChange, padj) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">5</span>)</span>
-<span id="cb7-9"><a></a><span class="co">#                  symbol log2FoldChange          padj</span></span>
-<span id="cb7-10"><a></a><span class="co"># ENSG00000152583 SPARCL1       4.574919 4.004176e-132</span></span>
-<span id="cb7-11"><a></a><span class="co"># ENSG00000165995  CACNB2       3.291062 7.062837e-131</span></span>
-<span id="cb7-12"><a></a><span class="co"># ENSG00000120129   DUSP1       2.947810 2.202592e-126</span></span>
-<span id="cb7-13"><a></a><span class="co"># ENSG00000101347  SAMHD1       3.766996 4.316364e-126</span></span>
-<span id="cb7-14"><a></a><span class="co"># ENSG00000189221    MAOA       3.353580 3.961692e-120</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>After step 5 it’s <strong>dplyr from week 12</strong>: <code>filter</code>, <code>arrange</code>, <code>select</code> 🤝</p>
+<section id="how-a-shiny-app-works" class="slide level2 smaller">
+<h2>How a Shiny app works 🧠</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">library</span>(shiny)</span>
+<span id="cb3-2"><a></a></span>
+<span id="cb3-3"><a></a>ui <span class="ot">&lt;-</span> <span class="fu">fluidPage</span>(...)                       <span class="co"># 1. what the user SEES (a web page)</span></span>
+<span id="cb3-4"><a></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output) {...}   <span class="co"># 2. what R DOES when something changes</span></span>
+<span id="cb3-5"><a></a><span class="fu">shinyApp</span>(ui, server)                       <span class="co"># 3. glue them together, run</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>In <code>ui</code> you place…</th>
+<th>In <code>server</code> you fill it with…</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sliderInput("padj_cut", …)</code></td>
+<td>read it: <code>input$padj_cut</code></td>
+<td>🎚️ input</td>
+</tr>
+<tr class="even">
+<td><code>plotOutput("volcano")</code></td>
+<td><code>output$volcano &lt;- renderPlot({…})</code></td>
+<td>📊 output</td>
+</tr>
+<tr class="odd">
+<td><code>tableOutput("top_genes")</code></td>
+<td><code>output$top_genes &lt;- renderTable({…})</code></td>
+<td>📋 output</td>
+</tr>
+<tr class="even">
+<td><code>textOutput("n_genes")</code></td>
+<td><code>output$n_genes &lt;- renderText({…})</code></td>
+<td>💬 output</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>ID in quotes</strong> connects the two sides: <code>"volcano"</code> ↔︎ <code>output$volcano</code> 🔗</p>
 <aside class="notes">
-<p>27–31 min. Some Ensembl IDs have no symbol (NA): non-coding or new genes. NA padj = genes DESeq2 filtered out (too few reads). DUSP1 is a textbook glucocorticoid target: the biology checks out.</p>
+<p>8–11 min. Pairs: xxxOutput() in ui ↔︎ renderXxx() in server. Different from a script: the server code doesn’t run top to bottom once, it re-runs whenever an input it uses changes. That’s “reactivity”.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -495,24 +344,27 @@ Klaudia Brzezińska
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+</div>
 </section>
-<section id="step-6-the-volcano-plot" class="slide level2 smaller">
-<h2>Step 6 · The volcano plot 🌋</h2>
-<div class="sourceCode" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a>volcano <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(de_table, <span class="fu">aes</span>(<span class="at">x =</span> log2FoldChange, <span class="at">y =</span> <span class="sc">-</span><span class="fu">log10</span>(padj),</span>
-<span id="cb8-2"><a></a>                                <span class="at">colour =</span> padj <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span> <span class="fu">abs</span>(log2FoldChange) <span class="sc">&gt;</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
-<span id="cb8-3"><a></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
-<span id="cb8-4"><a></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"grey60"</span>, <span class="st">"firebrick"</span>), <span class="at">name =</span> <span class="st">"changed ≥ 2×"</span>) <span class="sc">+</span></span>
-<span id="cb8-5"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Dexamethasone vs untreated"</span>, <span class="at">x =</span> <span class="st">"log2 fold change"</span>, <span class="at">y =</span> <span class="st">"-log10 adjusted p"</span>) <span class="sc">+</span></span>
-<span id="cb8-6"><a></a>  <span class="fu">theme_minimal</span>()</span>
-<span id="cb8-7"><a></a><span class="fu">ggsave</span>(<span class="st">"results/volcano.png"</span>, volcano, <span class="at">width =</span> <span class="dv">7</span>, <span class="at">height =</span> <span class="dv">5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="brick-1-an-empty-app" class="slide level2 smaller">
+<h2>Brick 1 · An empty app 🧱</h2>
+<p><strong>File → New File → R Script</strong>, save as <strong><code>app.R</code></strong> (this exact name!) in <code>airway-app/</code></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">library</span>(shiny)</span>
+<span id="cb4-2"><a></a></span>
+<span id="cb4-3"><a></a>ui <span class="ot">&lt;-</span> <span class="fu">fluidPage</span>()</span>
+<span id="cb4-4"><a></a></span>
+<span id="cb4-5"><a></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output) {}</span>
+<span id="cb4-6"><a></a></span>
+<span id="cb4-7"><a></a><span class="fu">shinyApp</span>(ui, server)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
+<p>RStudio notices <code>app.R</code> and shows <strong>▶️ Run App</strong> instead of <em>Run</em>. Click it:</p>
 <ul>
-<li><strong>right</strong> = up, <strong>left</strong> = down, <strong>higher</strong> = more certain</li>
-<li>red = significant <strong>and</strong> at least 2× change: the genes worth talking about 🎯</li>
+<li>an empty page opens 🎉 (a real web page, served by R)</li>
+<li>the Console says <code>Listening on http://127.0.0.1:…</code> and is <strong>busy</strong></li>
+<li>🛑 the red <strong>Stop</strong> button (or Esc) ends the app: needed before you can type in the Console again</li>
 </ul>
-<p>The most common figure in RNA-seq papers, in ggplot2 from week 12 📊</p>
 <aside class="notes">
-<p>31–35 min. abs(log2FoldChange) &gt; 1 = at least doubled or halved. Colour by a logical expression is a nice reminder that aes() takes any expression, not only a column name.</p>
+<p>11–14 min. Everyone must see the empty page before moving on: check in the chat ✅. “Run App ▾” → “Run in Viewer Pane” / “Run External” (browser): both fine.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -526,20 +378,24 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="step-7-one-gene-up-close" class="slide level2 smaller">
-<h2>Step 7 · One gene up close 🔍</h2>
-<p>Never trust a p-value without looking at the data behind it:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>sparcl1_counts <span class="ot">&lt;-</span> <span class="fu">plotCounts</span>(dds, <span class="at">gene =</span> <span class="st">"ENSG00000152583"</span>, <span class="at">intgroup =</span> <span class="st">"dex"</span>,</span>
-<span id="cb9-2"><a></a>                             <span class="at">returnData =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb9-3"><a></a><span class="fu">ggplot</span>(sparcl1_counts, <span class="fu">aes</span>(<span class="at">x =</span> dex, <span class="at">y =</span> count)) <span class="sc">+</span></span>
-<span id="cb9-4"><a></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
-<span id="cb9-5"><a></a>  <span class="fu">scale_y_log10</span>() <span class="sc">+</span></span>
-<span id="cb9-6"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"SPARCL1"</span>, <span class="at">y =</span> <span class="st">"normalised count (log scale)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="brick-2-a-title" class="slide level2 smaller">
+<h2>Brick 2 · A title 🏷️</h2>
+<div class="sourceCode" id="cb5" data-code-line-numbers="4-5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="fu">library</span>(shiny)</span>
+<span id="cb5-2"><a></a></span>
+<span id="cb5-3"><a></a>ui <span class="ot">&lt;-</span> <span class="fu">fluidPage</span>(</span>
+<span id="cb5-4"><a></a>  <span class="fu">titlePanel</span>(<span class="st">"Airway explorer: what does dexamethasone do?"</span>),</span>
+<span id="cb5-5"><a></a>  <span class="fu">p</span>(<span class="st">"Human airway cells, untreated vs treated with dexamethasone (Himes et al. 2014)."</span>)</span>
+<span id="cb5-6"><a></a>)</span>
+<span id="cb5-7"><a></a></span>
+<span id="cb5-8"><a></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output) {}</span>
+<span id="cb5-9"><a></a></span>
+<span id="cb5-10"><a></a><span class="fu">shinyApp</span>(ui, server)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
-<p>untreated ~60–86 → treated ~1400–2300: <strong>~25× more</strong> with dexamethasone 💊</p>
-<p>log2FoldChange = 4.57 → 2^4.57 ≈ 24 ✅ the number and the picture agree</p>
+<p>⚠️ Inside <code>fluidPage( )</code> the pieces are <strong>arguments</strong>: separate them with <strong>commas</strong></p>
+<p>Forgot a comma? <code>Error: unexpected symbol</code>. The #1 Shiny error, every time 😅</p>
+<p>🧰 also <code>h3()</code>, <code>strong()</code>, <code>br()</code>, <code>hr()</code>: HTML tags as R functions</p>
 <aside class="notes">
-<p>35–38 min. plotCounts(returnData = TRUE) gives a data frame, so we can use our own ggplot instead of its base-R plot.</p>
+<p>14–17 min. Stop → edit → Run App, or just Save: RStudio reloads the app if it’s still running (“Reload app”).</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -553,22 +409,61 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="step-8-what-do-these-genes-do" class="slide level2 smaller">
-<h2>Step 8 · What do these genes do? 🧩</h2>
-<p>Nobody reads 3993 names. <strong>Enrichment</strong>: which functions (GO terms) are over-represented?</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>up_genes <span class="ot">&lt;-</span> <span class="fu">rownames</span>(de_table)[de_table<span class="sc">$</span>padj <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span></span>
-<span id="cb10-2"><a></a>                               de_table<span class="sc">$</span>log2FoldChange <span class="sc">&gt;</span> <span class="dv">1</span>]   <span class="co"># 528 genes, ≥ 2× up</span></span>
-<span id="cb10-3"><a></a>go_up <span class="ot">&lt;-</span> <span class="fu">enrichGO</span>(<span class="at">gene =</span> up_genes, <span class="at">universe =</span> <span class="fu">rownames</span>(de_table),</span>
-<span id="cb10-4"><a></a>                  <span class="at">OrgDb =</span> org.Hs.eg.db, <span class="at">keyType =</span> <span class="st">"ENSEMBL"</span>, <span class="at">ont =</span> <span class="st">"BP"</span>)</span>
-<span id="cb10-5"><a></a><span class="fu">head</span>(<span class="fu">as.data.frame</span>(go_up)[, <span class="fu">c</span>(<span class="st">"Description"</span>, <span class="st">"GeneRatio"</span>, <span class="st">"p.adjust"</span>)])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<pre><code># excerpt (rows 1, 4 and 6 of the top 6)
-                          Description GeneRatio     p.adjust
-    extracellular matrix organization    24/409 0.0002033303
-                    muscle adaptation    13/409 0.0006236660
-cellular response to hormone stimulus    35/409 0.0041755200</code></pre>
-<p>“Response to <strong>hormone</strong>”: dexamethasone <em>is</em> a hormone (a glucocorticoid) ✅ the analysis found the biology</p>
+<section id="brick-3-sidebar-main-area" class="slide level2 smaller">
+<h2>Brick 3 · Sidebar + main area 🗂️</h2>
+<div class="sourceCode" id="cb6" data-code-line-numbers="3-6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a>ui <span class="ot">&lt;-</span> <span class="fu">fluidPage</span>(</span>
+<span id="cb6-2"><a></a>  <span class="fu">titlePanel</span>(<span class="st">"Airway explorer: what does dexamethasone do?"</span>),</span>
+<span id="cb6-3"><a></a>  <span class="fu">sidebarLayout</span>(</span>
+<span id="cb6-4"><a></a>    <span class="fu">sidebarPanel</span>(<span class="st">"Controls will go here"</span>),</span>
+<span id="cb6-5"><a></a>    <span class="fu">mainPanel</span>(<span class="st">"Plots will go here"</span>)</span>
+<span id="cb6-6"><a></a>  )</span>
+<span id="cb6-7"><a></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<pre><code>┌──────────────────────────────────────────────────┐
+│ Airway explorer: what does dexamethasone do?     │
+├──────────────┬───────────────────────────────────┤
+│ sidebarPanel │ mainPanel                         │
+│  🎚️ inputs   │  📊 outputs                       │
+└──────────────┴───────────────────────────────────┘</code></pre>
+<p>The most common Shiny layout: controls on the left, results on the right 👈👉</p>
 <aside class="notes">
-<p>38–43 min. GeneRatio 24/409: 24 of our 409 annotated genes are in that term. universe = all tested genes, not the whole genome, otherwise everything looks enriched. BP = biological process (also MF, CC).</p>
+<p>17–20 min. Brackets: sidebarLayout( sidebarPanel(), mainPanel() ) – RStudio highlights the matching bracket.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="brick-4-data-the-first-output" class="slide level2 smaller">
+<h2>Brick 4 · Data + the first output 📋</h2>
+<div class="sourceCode" id="cb8" data-code-line-numbers="2,4,10,17-19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a><span class="fu">library</span>(shiny)</span>
+<span id="cb8-2"><a></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb8-3"><a></a></span>
+<span id="cb8-4"><a></a>de_table <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/de_table.rds"</span>)     <span class="co"># load ONCE, at the top</span></span>
+<span id="cb8-5"><a></a></span>
+<span id="cb8-6"><a></a>ui <span class="ot">&lt;-</span> <span class="fu">fluidPage</span>(</span>
+<span id="cb8-7"><a></a>  <span class="fu">titlePanel</span>(<span class="st">"Airway explorer: what does dexamethasone do?"</span>),</span>
+<span id="cb8-8"><a></a>  <span class="fu">sidebarLayout</span>(</span>
+<span id="cb8-9"><a></a>    <span class="fu">sidebarPanel</span>(<span class="st">"Controls will go here"</span>),</span>
+<span id="cb8-10"><a></a>    <span class="fu">mainPanel</span>(<span class="fu">tableOutput</span>(<span class="st">"top_genes"</span>))       <span class="co"># a place for a table…</span></span>
+<span id="cb8-11"><a></a>  )</span>
+<span id="cb8-12"><a></a>)</span>
+<span id="cb8-13"><a></a></span>
+<span id="cb8-14"><a></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output) {</span>
+<span id="cb8-15"><a></a>  output<span class="sc">$</span>top_genes <span class="ot">&lt;-</span> <span class="fu">renderTable</span>({          <span class="co"># …and what goes there</span></span>
+<span id="cb8-16"><a></a>    <span class="fu">head</span>(de_table, <span class="dv">10</span>)</span>
+<span id="cb8-17"><a></a>  })</span>
+<span id="cb8-18"><a></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The ten most significant genes appear: SPARCL1, CACNB2, DUSP1… ✅</p>
+<aside class="notes">
+<p>20–25 min. Code outside ui/server runs once when the app starts: the right place for library() and readRDS(). de_table is already sorted by padj in prepare_data.R.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -581,21 +476,167 @@ cellular response to hormone stimulus    35/409 0.0041755200</code></pre>
           display:block!important;
       }</style></aside>
 </section>
-<section id="step-9-figures-and-tables-for-the-meeting" class="slide level2 smaller">
-<h2>Step 9 · Figures and tables for the meeting 💾</h2>
-<div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a><span class="fu">dotplot</span>(go_up, <span class="at">showCategory =</span> <span class="dv">10</span>)                     <span class="co"># a ggplot2 object</span></span>
-<span id="cb12-2"><a></a><span class="fu">ggsave</span>(<span class="st">"results/go_up.png"</span>, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">6</span>)</span>
+<section id="brick-5-the-first-input-reactivity" class="slide level2 smaller">
+<h2>Brick 5 · The first input: reactivity ✨</h2>
+<div class="sourceCode" id="cb9" data-code-line-numbers="2-4,11-13,15-17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>    <span class="fu">sidebarPanel</span>(</span>
+<span id="cb9-2"><a></a>      <span class="fu">sliderInput</span>(<span class="st">"padj_cut"</span>, <span class="st">"Adjusted p-value below"</span>,</span>
+<span id="cb9-3"><a></a>                  <span class="at">min =</span> <span class="fl">0.001</span>, <span class="at">max =</span> <span class="fl">0.1</span>, <span class="at">value =</span> <span class="fl">0.05</span>),</span>
+<span id="cb9-4"><a></a>      <span class="fu">textOutput</span>(<span class="st">"n_genes"</span>)</span>
+<span id="cb9-5"><a></a>    ),</span>
+<span id="cb9-6"><a></a>    <span class="fu">mainPanel</span>(<span class="fu">tableOutput</span>(<span class="st">"top_genes"</span>))</span>
+<span id="cb9-7"><a></a>  <span class="er">)</span></span>
+<span id="cb9-8"><a></a><span class="er">)</span></span>
+<span id="cb9-9"><a></a></span>
+<span id="cb9-10"><a></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output) {</span>
+<span id="cb9-11"><a></a>  output<span class="sc">$</span>n_genes <span class="ot">&lt;-</span> <span class="fu">renderText</span>({</span>
+<span id="cb9-12"><a></a>    <span class="fu">paste</span>(<span class="fu">sum</span>(de_table<span class="sc">$</span>padj <span class="sc">&lt;</span> input<span class="sc">$</span>padj_cut), <span class="st">"genes pass the filter"</span>)</span>
+<span id="cb9-13"><a></a>  })</span>
+<span id="cb9-14"><a></a>  output<span class="sc">$</span>top_genes <span class="ot">&lt;-</span> <span class="fu">renderTable</span>({</span>
+<span id="cb9-15"><a></a>    de_table <span class="sc">|&gt;</span> <span class="fu">filter</span>(padj <span class="sc">&lt;</span> input<span class="sc">$</span>padj_cut) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">10</span>)</span>
+<span id="cb9-16"><a></a>  })</span>
+<span id="cb9-17"><a></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<p>Move the slider: <code>3750 genes pass the filter</code> changes <strong>by itself</strong> 🤯 Shiny sees that <code>renderText</code> uses <code>input$padj_cut</code>, so it re-runs it whenever the slider moves. <strong>You never call these functions.</strong> Shiny does 🔁</p>
+<aside class="notes">
+<p>25–31 min. Key moment of the block: let them play for a minute. 0.05 → 3750, 0.001 → fewer.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="brick-6-a-live-volcano-plot" class="slide level2 smaller">
+<h2>Brick 6 · A live volcano plot 🌋</h2>
+<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a><span class="fu">library</span>(ggplot2)                       <span class="co"># at the top</span></span>
+<span id="cb10-2"><a></a></span>
+<span id="cb10-3"><a></a><span class="co"># ui, in mainPanel( ):</span></span>
+<span id="cb10-4"><a></a><span class="fu">plotOutput</span>(<span class="st">"volcano"</span>),</span>
+<span id="cb10-5"><a></a><span class="fu">tableOutput</span>(<span class="st">"top_genes"</span>)</span>
+<span id="cb10-6"><a></a></span>
+<span id="cb10-7"><a></a><span class="co"># server:</span></span>
+<span id="cb10-8"><a></a>output<span class="sc">$</span>volcano <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({</span>
+<span id="cb10-9"><a></a>  <span class="fu">ggplot</span>(de_table, <span class="fu">aes</span>(<span class="at">x =</span> log2FoldChange, <span class="at">y =</span> <span class="sc">-</span><span class="fu">log10</span>(padj),</span>
+<span id="cb10-10"><a></a>                       <span class="at">colour =</span> padj <span class="sc">&lt;</span> input<span class="sc">$</span>padj_cut)) <span class="sc">+</span></span>
+<span id="cb10-11"><a></a>    <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb10-12"><a></a>    <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"grey70"</span>, <span class="st">"firebrick"</span>)) <span class="sc">+</span></span>
+<span id="cb10-13"><a></a>    <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
+<span id="cb10-14"><a></a>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<p>Your week 12 ggplot2, inside <code>renderPlot({ })</code>. Move the slider: the red cloud grows and shrinks 🔴</p>
+<aside class="notes">
+<p>31–36 min. Two outputs in mainPanel → a comma between them. The colour is a TRUE/FALSE expression: fine in aes().</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="brick-7-reactive-filter-once-use-everywhere" class="slide level2 smaller">
+<h2>Brick 7 · <code>reactive()</code>: filter once, use everywhere 🔁</h2>
+<p>Two filters now (p-value <strong>and</strong> fold change), used by three outputs. Don’t repeat yourself:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="co"># ui, in sidebarPanel( ):</span></span>
+<span id="cb11-2"><a></a><span class="fu">sliderInput</span>(<span class="st">"lfc_cut"</span>, <span class="st">"At least this |log2 fold change|"</span>,</span>
+<span id="cb11-3"><a></a>            <span class="at">min =</span> <span class="dv">0</span>, <span class="at">max =</span> <span class="dv">3</span>, <span class="at">value =</span> <span class="dv">1</span>, <span class="at">step =</span> <span class="fl">0.5</span>),</span>
+<span id="cb11-4"><a></a></span>
+<span id="cb11-5"><a></a><span class="co"># server, first thing:</span></span>
+<span id="cb11-6"><a></a>significant <span class="ot">&lt;-</span> <span class="fu">reactive</span>({</span>
+<span id="cb11-7"><a></a>  de_table <span class="sc">|&gt;</span></span>
+<span id="cb11-8"><a></a>    <span class="fu">filter</span>(padj <span class="sc">&lt;</span> input<span class="sc">$</span>padj_cut, <span class="fu">abs</span>(log2FoldChange) <span class="sc">&gt;=</span> input<span class="sc">$</span>lfc_cut)</span>
+<span id="cb11-9"><a></a>})</span>
+<span id="cb11-10"><a></a></span>
+<span id="cb11-11"><a></a>output<span class="sc">$</span>n_genes   <span class="ot">&lt;-</span> <span class="fu">renderText</span>(<span class="fu">paste</span>(<span class="fu">nrow</span>(<span class="fu">significant</span>()), <span class="st">"genes pass the filters"</span>))</span>
+<span id="cb11-12"><a></a>output<span class="sc">$</span>top_genes <span class="ot">&lt;-</span> <span class="fu">renderTable</span>(<span class="fu">head</span>(<span class="fu">significant</span>(), <span class="dv">10</span>))</span>
+<span id="cb11-13"><a></a>output<span class="sc">$</span>volcano   <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({</span>
+<span id="cb11-14"><a></a>  <span class="fu">ggplot</span>(de_table, <span class="fu">aes</span>(<span class="at">x =</span> log2FoldChange, <span class="at">y =</span> <span class="sc">-</span><span class="fu">log10</span>(padj))) <span class="sc">+</span></span>
+<span id="cb11-15"><a></a>    <span class="fu">geom_point</span>(<span class="at">colour =</span> <span class="st">"grey70"</span>, <span class="at">size =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb11-16"><a></a>    <span class="fu">geom_point</span>(<span class="at">data =</span> <span class="fu">significant</span>(), <span class="at">colour =</span> <span class="st">"firebrick"</span>, <span class="at">size =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb11-17"><a></a>    <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
+<span id="cb11-18"><a></a>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>reactive()</code> = a function that remembers its result until an input changes. Call it <strong>with brackets</strong>: <code>significant()</code> ⚠️</p>
+<aside class="notes">
+<p>36–42 min. Default: padj &lt; 0.05 and |log2FC| ≥ 1 → 933 genes. Like a function from week 5, but Shiny decides when to re-run it.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="brick-8-pick-a-gene" class="slide level2 smaller">
+<h2>Brick 8 · Pick a gene 🔍</h2>
+<div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>gene_counts <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/gene_counts.rds"</span>)     <span class="co"># top, next to de_table</span></span>
+<span id="cb12-2"><a></a>samples     <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/samples.rds"</span>)</span>
 <span id="cb12-3"><a></a></span>
-<span id="cb12-4"><a></a>go_up_symbols <span class="ot">&lt;-</span> <span class="fu">setReadable</span>(go_up, <span class="at">OrgDb =</span> org.Hs.eg.db, <span class="at">keyType =</span> <span class="st">"ENSEMBL"</span>)</span>
-<span id="cb12-5"><a></a><span class="fu">write.csv</span>(<span class="fu">as.data.frame</span>(go_up_symbols), <span class="st">"results/go_up.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb12-6"><a></a></span>
-<span id="cb12-7"><a></a>de_table <span class="sc">|&gt;</span> <span class="fu">filter</span>(padj <span class="sc">&lt;</span> <span class="fl">0.05</span>) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(padj) <span class="sc">|&gt;</span></span>
-<span id="cb12-8"><a></a>  <span class="fu">write.csv</span>(<span class="st">"results/de_genes.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<p><code>results/</code> now holds: <code>volcano.png</code> · <code>go_up.png</code> · <code>go_up.csv</code> · <code>de_genes.csv</code> 📁</p>
-<p>From raw counts to a group-meeting summary in <strong>one script</strong> you can re-run any time 🔁</p>
+<span id="cb12-4"><a></a><span class="co"># ui, sidebarPanel( ):</span></span>
+<span id="cb12-5"><a></a><span class="fu">selectInput</span>(<span class="st">"gene"</span>, <span class="st">"Look at one gene"</span>, <span class="at">choices =</span> <span class="fu">head</span>(de_table<span class="sc">$</span>symbol, <span class="dv">200</span>))</span>
+<span id="cb12-6"><a></a><span class="co"># ui, mainPanel( ):</span></span>
+<span id="cb12-7"><a></a><span class="fu">plotOutput</span>(<span class="st">"gene_plot"</span>),</span>
+<span id="cb12-8"><a></a></span>
+<span id="cb12-9"><a></a><span class="co"># server:</span></span>
+<span id="cb12-10"><a></a>output<span class="sc">$</span>gene_plot <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({</span>
+<span id="cb12-11"><a></a>  gene_id  <span class="ot">&lt;-</span> de_table<span class="sc">$</span>gene_id[de_table<span class="sc">$</span>symbol <span class="sc">==</span> input<span class="sc">$</span>gene]</span>
+<span id="cb12-12"><a></a>  one_gene <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(samples, <span class="at">count =</span> gene_counts[gene_id, ])</span>
+<span id="cb12-13"><a></a>  <span class="fu">ggplot</span>(one_gene, <span class="fu">aes</span>(<span class="at">x =</span> dex, <span class="at">y =</span> count, <span class="at">colour =</span> cell)) <span class="sc">+</span></span>
+<span id="cb12-14"><a></a>    <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
+<span id="cb12-15"><a></a>    <span class="fu">scale_y_log10</span>() <span class="sc">+</span></span>
+<span id="cb12-16"><a></a>    <span class="fu">labs</span>(<span class="at">title =</span> input<span class="sc">$</span>gene, <span class="at">y =</span> <span class="st">"normalised count (log scale)"</span>) <span class="sc">+</span></span>
+<span id="cb12-17"><a></a>    <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
+<span id="cb12-18"><a></a>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Choose DUSP1, SPARCL1, MAOA…: every dot is one sample, colours = the 4 donors 🎨</p>
 <aside class="notes">
-<p>43–46 min. Dotplot: x = share of our genes in the term, size = how many, colour = p.adjust. setReadable swaps Ensembl IDs for symbols in the geneID column. Other databases: enrichKEGG(), enricher().</p>
+<p>42–47 min. symbol → gene_id → a row of the count matrix. choices = the 200 most significant genes (a list of 15 000 would be slow to scroll). Ask: what does it mean when the 4 colours move together?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="brick-9-tabs-a-real-table" class="slide level2 smaller">
+<h2>Brick 9 · Tabs + a real table 📑</h2>
+<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="co"># ui: replace mainPanel( ) with</span></span>
+<span id="cb13-2"><a></a><span class="fu">mainPanel</span>(</span>
+<span id="cb13-3"><a></a>  <span class="fu">tabsetPanel</span>(</span>
+<span id="cb13-4"><a></a>    <span class="fu">tabPanel</span>(<span class="st">"Volcano"</span>,  <span class="fu">plotOutput</span>(<span class="st">"volcano"</span>)),</span>
+<span id="cb13-5"><a></a>    <span class="fu">tabPanel</span>(<span class="st">"One gene"</span>, <span class="fu">plotOutput</span>(<span class="st">"gene_plot"</span>)),</span>
+<span id="cb13-6"><a></a>    <span class="fu">tabPanel</span>(<span class="st">"Table"</span>,    DT<span class="sc">::</span><span class="fu">DTOutput</span>(<span class="st">"table"</span>))</span>
+<span id="cb13-7"><a></a>  )</span>
+<span id="cb13-8"><a></a>)</span>
+<span id="cb13-9"><a></a></span>
+<span id="cb13-10"><a></a><span class="co"># server: replace output$top_genes with</span></span>
+<span id="cb13-11"><a></a>output<span class="sc">$</span>table <span class="ot">&lt;-</span> DT<span class="sc">::</span><span class="fu">renderDT</span>({</span>
+<span id="cb13-12"><a></a>  DT<span class="sc">::</span><span class="fu">datatable</span>(<span class="fu">significant</span>(), <span class="at">rownames =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-13"><a></a>    DT<span class="sc">::</span><span class="fu">formatRound</span>(<span class="fu">c</span>(<span class="st">"baseMean"</span>, <span class="st">"log2FoldChange"</span>), <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-14"><a></a>    DT<span class="sc">::</span><span class="fu">formatSignif</span>(<span class="st">"padj"</span>, <span class="dv">3</span>)</span>
+<span id="cb13-15"><a></a>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<p><code>DT</code> = an interactive table: <strong>search box</strong>, sorting by any column, pages 🔎 Try typing <code>DUSP</code> in the search box</p>
+<aside class="notes">
+<p>47–51 min. DT:: = use a function without library(DT), so it’s clear where it comes from.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -609,19 +650,84 @@ cellular response to hormone stimulus    35/409 0.0041755200</code></pre>
       }</style></aside>
 </div>
 </section>
-<section id="your-turn-the-other-half" class="slide level2 smaller">
-<h2>Your turn: the other half 🔬</h2>
-<p>⏱️ 17 min · breakout rooms · pairs · same file <strong><code>scripts/rnaseq.R</code></strong></p>
-<ol type="1">
-<li><code>down_genes</code>: <code>padj &lt; 0.05</code> and <code>log2FoldChange &lt; -1</code>: how many?</li>
-<li>The top 5 <strong>down</strong> genes with symbols (dplyr)</li>
-<li>Step 7 for the top down gene: does the plot agree with its fold change?</li>
-<li><code>enrichGO()</code> on <code>down_genes</code>, a <code>dotplot()</code>, saved into <code>results/</code></li>
-<li>Write 2 sentences for the meeting: what does dexamethasone switch on, what does it switch off? 🗣️</li>
-</ol>
-<p>💡 <strong>Bonus:</strong> <code>ont = "MF"</code> instead of <code>"BP"</code>, or a volcano plot with the top 10 gene names (<code>geom_text()</code>)</p>
+<section id="brick-10-a-download-button" class="slide level2 smaller">
+<h2>Brick 10 · A download button 💾</h2>
+<div class="sourceCode" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a><span class="co"># ui, sidebarPanel( ):</span></span>
+<span id="cb14-2"><a></a><span class="fu">downloadButton</span>(<span class="st">"download"</span>, <span class="st">"Download the table"</span>)</span>
+<span id="cb14-3"><a></a></span>
+<span id="cb14-4"><a></a><span class="co"># server:</span></span>
+<span id="cb14-5"><a></a>output<span class="sc">$</span>download <span class="ot">&lt;-</span> <span class="fu">downloadHandler</span>(</span>
+<span id="cb14-6"><a></a>  <span class="at">filename =</span> <span class="cf">function</span>() <span class="st">"significant_genes.csv"</span>,</span>
+<span id="cb14-7"><a></a>  <span class="at">content  =</span> <span class="cf">function</span>(file) <span class="fu">write.csv</span>(<span class="fu">significant</span>(), file, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb14-8"><a></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<p>The biologist sets the thresholds, clicks, and opens the CSV in Excel. <strong>Done</strong> 🎉</p>
+<p>Full app (≈ 70 lines): <a href="https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app"><code>shiny-app/app.R</code></a>. Compare with yours if something doesn’t work 🔍</p>
 <aside class="notes">
-<p>46–63 min. Answers: 483 down genes (log2FC &lt; -1); top 5 down: VCAM1 (−3.7), KCTD12, CXCL12, ADAM12, PRSS35. VCAM1 and CXCL12 are inflammation genes: dexamethasone is anti-inflammatory, that’s the point of the drug. Top GO term for down genes: G protein-coupled receptor signaling pathway, then metal ion transport, cell projection morphogenesis. If enrichGO is slow on a laptop, do it together on screen.</p>
+<p>51–54 min. Download works best in “Run External” (browser) mode, in the Viewer pane it may only show the file.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="when-it-breaks" class="slide level2 smaller">
+<h2>When it breaks 🔧</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 40%">
+<col style="width: 32%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>You see</th>
+<th>Why</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Error: unexpected symbol</code></td>
+<td>missing <strong>comma</strong> in <code>ui</code></td>
+<td>a comma between pieces</td>
+</tr>
+<tr class="even">
+<td><code>Can't access reactive value 'padj_cut' outside of reactive consumer</code></td>
+<td><code>input$…</code> outside <code>render…()</code> / <code>reactive()</code></td>
+<td>move it inside</td>
+</tr>
+<tr class="odd">
+<td>a plot / table simply <strong>doesn’t appear</strong></td>
+<td>the ID in <code>ui</code> ≠ the name in <code>output$</code></td>
+<td>same spelling: <code>"volcano"</code> ↔︎ <code>output$volcano</code></td>
+</tr>
+<tr class="even">
+<td>strange error about <code>reactiveExpr</code></td>
+<td><code>significant</code> without <code>()</code></td>
+<td><code>significant()</code></td>
+</tr>
+<tr class="odd">
+<td><code>cannot open file 'data/de_table.rds'</code></td>
+<td>wrong working directory / folder</td>
+<td>open the <strong>project</strong>, keep <code>data/</code> next to <code>app.R</code></td>
+</tr>
+<tr class="even">
+<td>the Console doesn’t respond</td>
+<td>the app is still running</td>
+<td>🛑 Stop</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>53–54 min. These six cover ~90% of what they’ll hit. The ID mismatch is the sneakiest: no error, just nothing.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -634,48 +740,75 @@ cellular response to hormone stimulus    35/409 0.0041755200</code></pre>
           display:block!important;
       }</style></aside>
 </section>
-<section id="wrap-up-the-rna-seq-toolbox" class="slide level2 smaller">
-<h2>Wrap-up: the RNA-seq toolbox 🧰</h2>
+<section id="your-turn-add-one-feature" class="slide level2 smaller">
+<h2>Your turn: add one feature 🚀</h2>
+<p>⏱️ 9 min · pairs · same <code>app.R</code> · pick <strong>one</strong>:</p>
+<ol type="1">
+<li>🔀 <code>radioButtons("direction", …, choices = c("both", "up", "down"))</code> → filter <code>significant()</code> by the sign of <code>log2FoldChange</code></li>
+<li>📊 a new tab with a <strong>histogram</strong> of <code>log2FoldChange</code> for the significant genes</li>
+<li>🎨 volcano: <strong>up</strong> genes red, <strong>down</strong> genes blue</li>
+<li>🔢 under the gene plot: its <code>log2FoldChange</code> and <code>padj</code> (<code>textOutput</code> + <code>renderText</code>)</li>
+</ol>
+<p>💡 <strong>Bonus:</strong> share it with the world: <code>install.packages("rsconnect")</code>, a free account on <strong>shinyapps.io</strong>, then the blue <strong>Publish</strong> button in RStudio 🌍</p>
+<aside class="notes">
+<p>54–63 min. 1 is the most useful (needs if/else from week 12): inside reactive(), filter, then if (input$direction == “up”) genes &lt;- genes |&gt; filter(log2FoldChange &gt; 0) else if (… “down”) … ; return genes. Tested: padj &lt; 0.05, |log2FC| ≥ 1, down → 449 genes. 2 and 3 are pure ggplot2. Publishing is optional: needs an account, do it at home.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="wrap-up-the-shiny-toolbox" class="slide level2 smaller">
+<h2>Wrap-up: the Shiny toolbox 🧰</h2>
 <table class="caption-top">
+<colgroup>
+<col style="width: 29%">
+<col style="width: 70%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>Step</th>
-<th>Function</th>
+<th>Piece</th>
+<th>Functions</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>look at the data</td>
-<td><code>assay()</code> · <code>colData()</code> · <code>colSums()</code></td>
+<td>the app</td>
+<td><code>fluidPage()</code> · <code>shinyApp(ui, server)</code> · ▶️ Run App</td>
 </tr>
 <tr class="even">
-<td>check the samples</td>
-<td><code>vst()</code> + <code>plotPCA(returnData = TRUE)</code> + ggplot</td>
+<td>layout</td>
+<td><code>titlePanel()</code> · <code>sidebarLayout()</code> · <code>tabsetPanel()</code> · <code>tabPanel()</code></td>
 </tr>
 <tr class="odd">
-<td>test</td>
-<td><code>DESeqDataSet()</code> · <code>relevel()</code> · <code>DESeq()</code> · <code>results()</code></td>
+<td>inputs</td>
+<td><code>sliderInput()</code> · <code>selectInput()</code> · <code>radioButtons()</code> · <code>textInput()</code></td>
 </tr>
 <tr class="even">
-<td>name the genes</td>
-<td><code>mapIds()</code> (ENSEMBL → SYMBOL)</td>
+<td>outputs</td>
+<td><code>plotOutput()</code> + <code>renderPlot()</code> · <code>tableOutput()</code> + <code>renderTable()</code> · <code>textOutput()</code> + <code>renderText()</code></td>
 </tr>
 <tr class="odd">
-<td>what they do</td>
-<td><code>enrichGO()</code> · <code>dotplot()</code> · <code>setReadable()</code></td>
+<td>shared logic</td>
+<td><code>reactive()</code> → call as <code>name()</code></td>
 </tr>
 <tr class="even">
-<td>report</td>
-<td>dplyr · ggplot2 · <code>ggsave()</code> · <code>write.csv()</code></td>
+<td>files</td>
+<td><code>readRDS()</code> once at the top · <code>downloadHandler()</code></td>
 </tr>
 </tbody>
 </table>
-<p>Python: pydeseq2 + gseapy. Most bioinformaticians use <strong>both</strong> 🐍💛🇷</p>
 <blockquote>
 <p>You did not learn Python. You learned to program, in Python and R. 🎓</p>
 </blockquote>
 <aside class="notes">
-<p>63–66 min. The “learned to program” line is the takeaway for the whole course.</p>
+<p>63–65 min. The “learned to program” line is the takeaway for the whole course. More: mastering-shiny.org (free book by Hadley Wickham), shiny.posit.co gallery.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -692,21 +825,21 @@ cellular response to hormone stimulus    35/409 0.0041755200</code></pre>
 <h2>R quirks 🪤 values</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a>n_genes <span class="ot">&lt;-</span> <span class="dv">5</span>    <span class="co"># the convention ✅</span></span>
-<span id="cb13-2"><a></a>n_genes <span class="ot">=</span> <span class="dv">5</span>     <span class="co"># works too</span></span>
-<span id="cb13-3"><a></a><span class="dv">5</span> <span class="ot">-&gt;</span> n_genes    <span class="co"># works, please don't</span></span>
-<span id="cb13-4"><a></a></span>
-<span id="cb13-5"><a></a>T <span class="ot">&lt;-</span> <span class="dv">0</span>    <span class="co"># T is just a variable 😱</span></span>
-<span id="cb13-6"><a></a><span class="cn">TRUE</span>      <span class="co"># can't be overwritten ✅</span></span>
-<span id="cb13-7"><a></a></span>
-<span id="cb13-8"><a></a>sizes <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"10"</span>, <span class="st">"20"</span>))</span>
-<span id="cb13-9"><a></a><span class="fu">as.numeric</span>(sizes)   <span class="co"># 1 2 😱 levels!</span></span>
-<span id="cb13-10"><a></a><span class="fu">as.numeric</span>(<span class="fu">as.character</span>(sizes))  <span class="co"># 10 20</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a>n_genes <span class="ot">&lt;-</span> <span class="dv">5</span>    <span class="co"># the convention ✅</span></span>
+<span id="cb15-2"><a></a>n_genes <span class="ot">=</span> <span class="dv">5</span>     <span class="co"># works too</span></span>
+<span id="cb15-3"><a></a><span class="dv">5</span> <span class="ot">-&gt;</span> n_genes    <span class="co"># works, please don't</span></span>
+<span id="cb15-4"><a></a></span>
+<span id="cb15-5"><a></a>T <span class="ot">&lt;-</span> <span class="dv">0</span>    <span class="co"># T is just a variable 😱</span></span>
+<span id="cb15-6"><a></a><span class="cn">TRUE</span>      <span class="co"># can't be overwritten ✅</span></span>
+<span id="cb15-7"><a></a></span>
+<span id="cb15-8"><a></a>sizes <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"10"</span>, <span class="st">"20"</span>))</span>
+<span id="cb15-9"><a></a><span class="fu">as.numeric</span>(sizes)   <span class="co"># 1 2 😱 levels!</span></span>
+<span id="cb15-10"><a></a><span class="fu">as.numeric</span>(<span class="fu">as.character</span>(sizes))  <span class="co"># 10 20</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div><div class="column" style="width:50%;">
-<div class="sourceCode" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a><span class="cn">NA</span> <span class="sc">==</span> <span class="cn">NA</span>          <span class="co"># NA (not TRUE!)</span></span>
-<span id="cb14-2"><a></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>))    <span class="co"># NA</span></span>
-<span id="cb14-3"><a></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)  <span class="co"># 1</span></span>
-<span id="cb14-4"><a></a><span class="fu">is.na</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>))   <span class="co"># FALSE TRUE ✅</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a></a><span class="cn">NA</span> <span class="sc">==</span> <span class="cn">NA</span>          <span class="co"># NA (not TRUE!)</span></span>
+<span id="cb16-2"><a></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>))    <span class="co"># NA</span></span>
+<span id="cb16-3"><a></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)  <span class="co"># 1</span></span>
+<span id="cb16-4"><a></a><span class="fu">is.na</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>))   <span class="co"># FALSE TRUE ✅</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -735,7 +868,7 @@ cellular response to hormone stimulus    35/409 0.0041755200</code></pre>
 </table>
 </div></div>
 <aside class="notes">
-<p>66–69 min. Rule of thumb: always &lt;-, always TRUE/FALSE, always is.na(). NA == NA is NA because “unknown equals unknown?” is itself unknown. Factors: colData(airway)$dex is a factor, that’s why relevel() worked on it.</p>
+<p>65–68 min. Rule of thumb: always &lt;-, always TRUE/FALSE, always is.na(). NA == NA is NA because “unknown equals unknown?” is itself unknown. Factors: colData(airway)$dex is a factor, that’s why relevel() worked on it.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -750,12 +883,12 @@ cellular response to hormone stimulus    35/409 0.0041755200</code></pre>
 </section>
 <section id="r-quirks-silent-surprises" class="slide level2 smaller">
 <h2>R quirks 🪤 silent surprises</h2>
-<div class="sourceCode" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a>tp53 <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">gene =</span> <span class="st">"TP53"</span>, <span class="at">tpm =</span> <span class="fl">12.4</span>)</span>
-<span id="cb15-2"><a></a>tp53[<span class="dv">1</span>]       <span class="co"># a list with one element</span></span>
-<span id="cb15-3"><a></a>tp53[[<span class="dv">1</span>]]     <span class="co"># "TP53"  ← the content</span></span>
-<span id="cb15-4"><a></a>tp53<span class="sc">$</span>ge       <span class="co"># "TP53"  😱 partial name match! (tp53[["gene"]] never guesses)</span></span>
-<span id="cb15-5"><a></a>lengths_bp <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>)</span>
-<span id="cb15-6"><a></a>lengths_bp[<span class="dv">10</span>]   <span class="co"># NA   😱 no IndexError</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a></a>tp53 <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">gene =</span> <span class="st">"TP53"</span>, <span class="at">tpm =</span> <span class="fl">12.4</span>)</span>
+<span id="cb17-2"><a></a>tp53[<span class="dv">1</span>]       <span class="co"># a list with one element</span></span>
+<span id="cb17-3"><a></a>tp53[[<span class="dv">1</span>]]     <span class="co"># "TP53"  ← the content</span></span>
+<span id="cb17-4"><a></a>tp53<span class="sc">$</span>ge       <span class="co"># "TP53"  😱 partial name match! (tp53[["gene"]] never guesses)</span></span>
+<span id="cb17-5"><a></a>lengths_bp <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>)</span>
+<span id="cb17-6"><a></a>lengths_bp[<span class="dv">10</span>]   <span class="co"># NA   😱 no IndexError</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <ul>
 <li><strong>Package order</strong> 📦: the last loaded wins: Bioconductor hides <code>dplyr::select</code>, <code>count</code>, <code>rename</code>. Load dplyr last or write <code>dplyr::count()</code></li>
 <li><strong>Recycling</strong> ♻️: <code>c(1, 2, 3, 4) + c(10, 20)</code> → <code>11 22 13 24</code>, no error</li>
@@ -764,7 +897,7 @@ cellular response to hormone stimulus    35/409 0.0041755200</code></pre>
 <div class="fragment">
 <p><strong>In R’s defence</strong> 💛 it grew from S (1970s) for interactive analysis, not big programs. Python has traps too: <code>def f(x=[])</code> 🐍🪤</p>
 <aside class="notes">
-<p>69–72 min. The select() clash is exactly what they hit today: org.Hs.eg.db / AnnotationDbi loaded after dplyr. The error then looks like: unable to find an inherited method for function ‘select’ for signature x = “data.frame”.</p>
+<p>68–71 min. The select() clash is exactly what they hit today: org.Hs.eg.db / AnnotationDbi loaded after dplyr. The error then looks like: unable to find an inherited method for function ‘select’ for signature x = “data.frame”.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -810,7 +943,7 @@ cellular response to hormone stimulus    35/409 0.0041755200</code></pre>
 <div class="fragment">
 <p>Likely: <em>What happens when I run this? Why this plot? What if the file is missing? Where did you get stuck?</em> <strong>“I don’t know, but here is how I’d find out”</strong> is a good answer 💛 · Used AI? Fine, but <strong>you</strong> explain every line 📖</p>
 <aside class="notes">
-<p>72–76 min. Calm, practical tone. Exam anxiety peaks now.</p>
+<p>71–75 min. Calm, practical tone. Exam anxiety peaks now.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -849,7 +982,7 @@ cellular response to hormone stimulus    35/409 0.0041755200</code></pre>
 </div></div>
 <p>Small and working &gt; big and broken 🌱</p>
 <aside class="notes">
-<p>76–80 min. Ask them to tick these live and put the count in the chat. The clean-clone test catches missing files.</p>
+<p>75–80 min. Ask them to tick these live and put the count in the chat. The clean-clone test catches missing files.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
