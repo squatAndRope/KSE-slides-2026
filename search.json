@@ -42,142 +42,121 @@
     "text": "Thank you 💛\nIt was a pleasure.\nStay in touch: [your contact] 📬\n\nFinal feedback survey: [link] 📱\n\nTODO: add contact and the feedback survey link. Ask for honest feedback — it shapes next year’s course."
   },
   {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#the-task",
-    "href": "week13-block2-bioconductor-rnaseq.html#the-task",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "The task 📨",
-    "text": "The task 📨\n\n“The biologists want to explore the dexamethasone RNA-seq results themselves: move a threshold, pick a gene, download a table. They don’t use R.”\n\n\nSo we build them a web app, in R, with Shiny ✨\n\n🎚️ sliders: how strict is “significant”?\n🌋 a volcano plot that updates live\n🔍 pick a gene → see its counts in every sample\n📋 a searchable table + a download button\n\nWe start from an empty app and add it brick by brick 🧱 After every brick: ▶️ Run App\n\n0–3 min. The data: airway (Himes et al. 2014), human airway cells ± dexamethasone, analysed with DESeq2 (Bioconductor). Everyone uses RStudio: Shiny runs there with one button."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#where-we-are",
+    "href": "week13-block2-bioconductor-rnaseq.html#where-we-are",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
+    "section": "Where we are 📍",
+    "text": "Where we are 📍\nOpen the airway-dashboard project → app.R → ▶️ Run App: About · Samples · Quality · PCA ✅ PCA said: the drug changes the cells a lot (PC1, 41%). Today: which genes, and what do they do?\n\n\n\nStep\nAnalysis (analysis.R)\nNew in the dashboard\n\n\n\n\n\n5\nDESeq2: every gene, treated vs untreated\nVolcano\n🌋\n\n\n6–8\n\nsliders · Table · a download button\n🎚️📋💾\n\n\n9\n\nOne gene: pick one, see its counts\n🔍\n\n\n10\nGO enrichment: what do the genes do?\nFunctions\n🧠\n\n\n\nLost last time? Copy steps/step04.R into app.R and the ready data/ 🛟\n\n0–4 min. Everyone has the 4-tab app running before we start: ✅ in the chat. In analysis.R: new R session → run it from the top down to the PCA step again (select + Ctrl/Cmd + Enter), so that dds exists. Takes ~5 s."
   },
   {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#setup-project-data",
-    "href": "week13-block2-bioconductor-rnaseq.html#setup-project-data",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "Setup: project + data 📦",
-    "text": "Setup: project + data 📦\ninstall.packages(c(\"shiny\", \"DT\"))          # once\nFile → New Project → New Directory → airway-app, then in the Console:\ndir.create(\"data\")\nurl &lt;- \"https://github.com/squatAndRope/KSE-slides-2026/raw/main/shiny-app/data/\"\nfor (file in c(\"de_table.rds\", \"gene_counts.rds\", \"samples.rds\")) {\n  download.file(paste0(url, file), file.path(\"data\", file), mode = \"wb\")\n}\n\n\n\n\n\n\n\n\nFile\nWhat’s inside\n\n\n\n\nde_table.rds\n14 989 genes: symbol, gene_id, baseMean, log2FoldChange, padj\n\n\ngene_counts.rds\nnormalised counts: genes × 8 samples\n\n\nsamples.rds\nthe 8 samples: cell line, dex (untrt / trt)\n\n\n\nWhere do they come from? prepare_data.R: DESeq2 + mapIds(), run once 🧬\n\n3–8 min. .rds = one R object saved to disk: readRDS() gives it back exactly (like pickle in Python). mode = “wb” matters on Windows (binary file). Show prepare_data.R: the analysis is done ONCE, outside the app, so the app starts instantly. 3750 genes with padj &lt; 0.05 here (vs 3993): genes without a symbol were dropped."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#step-5-which-genes-changed",
+    "href": "week13-block2-bioconductor-rnaseq.html#step-5-which-genes-changed",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
+    "section": "Step 5 · Which genes changed? 🧬",
+    "text": "Step 5 · Which genes changed? 🧬\nanalysis.R, after the PCA step (we already have dds):\ndds &lt;- DESeq(dds)                       # the statistics, ~10 s\nde_table &lt;- as.data.frame(results(dds)) # one row per gene\nde_table$gene_id &lt;- rownames(de_table)\nde_table$symbol  &lt;- mapIds(org.Hs.eg.db, keys = de_table$gene_id,\n                           keytype = \"ENSEMBL\", column = \"SYMBOL\")\nde_table &lt;- de_table |&gt;\n  filter(!is.na(padj), !is.na(symbol)) |&gt;   # drop untestable / unnamed genes\n  arrange(padj) |&gt;                          # most significant first\n  distinct(symbol, .keep_all = TRUE) |&gt;\n  select(symbol, gene_id, baseMean, log2FoldChange, padj)\nrownames(de_table) &lt;- NULL\nsaveRDS(de_table, \"data/de_table.rds\")\n\ngene_counts &lt;- counts(dds, normalized = TRUE)[de_table$gene_id, ]   # for step 9\nsaveRDS(gene_counts, \"data/gene_counts.rds\")\n\n4–11 min. DESeq() = normalisation (size factors: the library sizes from step 3!) + a model per gene + a test. mapIds: ENSG… → gene symbol, the org.Hs.eg.db package is a local database of human gene IDs. If select() complains “unable to find an inherited method”: dplyr was not loaded last (R quirks, end of class)."
   },
   {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#how-a-shiny-app-works",
-    "href": "week13-block2-bioconductor-rnaseq.html#how-a-shiny-app-works",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "How a Shiny app works 🧠",
-    "text": "How a Shiny app works 🧠\nlibrary(shiny)\n\nui &lt;- fluidPage(...)                       # 1. what the user SEES (a web page)\nserver &lt;- function(input, output) {...}   # 2. what R DOES when something changes\nshinyApp(ui, server)                       # 3. glue them together, run\n\n\n\n\n\n\n\n\n\nIn ui you place…\nIn server you fill it with…\n\n\n\n\n\nsliderInput(\"padj_cut\", …)\nread it: input$padj_cut\n🎚️ input\n\n\nplotOutput(\"volcano\")\noutput$volcano &lt;- renderPlot({…})\n📊 output\n\n\ntableOutput(\"top_genes\")\noutput$top_genes &lt;- renderTable({…})\n📋 output\n\n\ntextOutput(\"n_genes\")\noutput$n_genes &lt;- renderText({…})\n💬 output\n\n\n\nThe ID in quotes connects the two sides: \"volcano\" ↔︎ output$volcano 🔗\n\n8–11 min. Pairs: xxxOutput() in ui ↔︎ renderXxx() in server. Different from a script: the server code doesn’t run top to bottom once, it re-runs whenever an input it uses changes. That’s “reactivity”."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#step-5-reading-the-results",
+    "href": "week13-block2-bioconductor-rnaseq.html#step-5-reading-the-results",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
+    "section": "Step 5 · Reading the results 📖",
+    "text": "Step 5 · Reading the results 📖\nhead(de_table, 3)\nnrow(de_table)              # 14989 genes\nsum(de_table$padj &lt; 0.05)   # 3750 significant\n   symbol         gene_id  baseMean log2FoldChange          padj\n1 SPARCL1 ENSG00000152583  997.4398       4.574919 4.004176e-132\n2  CACNB2 ENSG00000165995  495.0929       3.291062 7.062837e-131\n3   DUSP1 ENSG00000120129 3409.0294       2.947810 2.202592e-126\n\n\n\n\n\n\n\n\n\nColumn\nMeans\n\n\n\n\n\nbaseMean\naverage expression (normalised counts)\n📏\n\n\nlog2FoldChange\ntreated vs untreated: +1 = 2× more, −1 = 2× less, 4.57 ≈ 24× more\n↕️\n\n\npadj\np-value corrected for testing 15 000 genes at once\n🎯\n\n\n\n\n11–14 min. Why padj and not pvalue: with 15 000 tests, 5% false positives = 750 genes by pure chance. SPARCL1 goes up ~24×; DUSP1 is a classic glucocorticoid target gene."
   },
   {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#brick-1-an-empty-app",
-    "href": "week13-block2-bioconductor-rnaseq.html#brick-1-an-empty-app",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "Brick 1 · An empty app 🧱",
-    "text": "Brick 1 · An empty app 🧱\nFile → New File → R Script, save as app.R (this exact name!) in airway-app/\nlibrary(shiny)\n\nui &lt;- fluidPage()\n\nserver &lt;- function(input, output) {}\n\nshinyApp(ui, server)\n\nRStudio notices app.R and shows ▶️ Run App instead of Run. Click it:\n\nan empty page opens 🎉 (a real web page, served by R)\nthe Console says Listening on http://127.0.0.1:… and is busy\n🛑 the red Stop button (or Esc) ends the app: needed before you can type in the Console again\n\n\n11–14 min. Everyone must see the empty page before moving on: check in the chat ✅. “Run App ▾” → “Run in Viewer Pane” / “Run External” (browser): both fine."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#step-5-volcano-tab",
+    "href": "week13-block2-bioconductor-rnaseq.html#step-5-volcano-tab",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
+    "section": "Step 5 · Volcano tab 🌋",
+    "text": "Step 5 · Volcano tab 🌋\nlibrary(dplyr)                                      # top, under ggplot2\nde_table &lt;- readRDS(\"data/de_table.rds\")\n\ntabPanel(\"Volcano\",                                 # ui: after \"PCA\" ( + a comma!)\n  plotOutput(\"volcano\")\n)\n\noutput$volcano &lt;- renderPlot({                      # server\n  ggplot(de_table, aes(x = log2FoldChange, y = -log10(padj))) +\n    geom_point(colour = \"grey70\", size = 0.6) +\n    theme_minimal(base_size = 14)\n})\n\nEvery dot = one gene 🔵 right = up after the drug · left = down · higher = more certain\nThe top of the volcano: genes both strongly changed and very significant 🎯\n\n14–18 min. −log10 so that tiny p-values go UP: padj 1e-100 → 100."
   },
   {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#brick-2-a-title",
-    "href": "week13-block2-bioconductor-rnaseq.html#brick-2-a-title",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "Brick 2 · A title 🏷️",
-    "text": "Brick 2 · A title 🏷️\nlibrary(shiny)\n\nui &lt;- fluidPage(\n  titlePanel(\"Airway explorer: what does dexamethasone do?\"),\n  p(\"Human airway cells, untreated vs treated with dexamethasone (Himes et al. 2014).\")\n)\n\nserver &lt;- function(input, output) {}\n\nshinyApp(ui, server)\n\n⚠️ Inside fluidPage( ) the pieces are arguments: separate them with commas\nForgot a comma? Error: unexpected symbol. The #1 Shiny error, every time 😅\n🧰 also h3(), strong(), br(), hr(): HTML tags as R functions\n\n14–17 min. Stop → edit → Run App, or just Save: RStudio reloads the app if it’s still running (“Reload app”)."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#step-6-sliders-reactive",
+    "href": "week13-block2-bioconductor-rnaseq.html#step-6-sliders-reactive",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
+    "section": "Step 6 · Sliders: reactive() ✨",
+    "text": "Step 6 · Sliders: reactive() ✨\ntabPanel(\"Volcano\",                                                  # ui\n  sliderInput(\"padj_cut\", \"Adjusted p-value below\",\n              min = 0.001, max = 0.1, value = 0.05),\n  sliderInput(\"lfc_cut\", \"At least this |log2 fold change|\",\n              min = 0, max = 3, value = 1, step = 0.5),\n  textOutput(\"n_genes\"),\n  plotOutput(\"volcano\")\n)\n\nsignificant &lt;- reactive({                                            # server\n  de_table |&gt;\n    filter(padj &lt; input$padj_cut, abs(log2FoldChange) &gt;= input$lfc_cut)\n})\n\noutput$n_genes &lt;- renderText({\n  paste(nrow(significant()), \"genes pass the filters\")\n})\noutput$volcano &lt;- renderPlot({\n  ggplot(de_table, aes(x = log2FoldChange, y = -log10(padj))) +\n    geom_point(colour = \"grey70\", size = 0.6) +\n    geom_point(data = significant(), colour = \"firebrick\", size = 0.8) +\n    theme_minimal(base_size = 14)\n})\nreactive() = a function that remembers its result until an input changes. Call it with brackets: significant() ⚠️\n\n18–26 min. Key moment: let them play. Default 0.05 and 1 → 933 genes. Strict (0.001, 2) → 186. significant() is used by 2 outputs now, 4 by the end of the class: filter once, use everywhere."
   },
   {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#brick-3-sidebar-main-area",
-    "href": "week13-block2-bioconductor-rnaseq.html#brick-3-sidebar-main-area",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "Brick 3 · Sidebar + main area 🗂️",
-    "text": "Brick 3 · Sidebar + main area 🗂️\nui &lt;- fluidPage(\n  titlePanel(\"Airway explorer: what does dexamethasone do?\"),\n  sidebarLayout(\n    sidebarPanel(\"Controls will go here\"),\n    mainPanel(\"Plots will go here\")\n  )\n)\n\n┌──────────────────────────────────────────────────┐\n│ Airway explorer: what does dexamethasone do?     │\n├──────────────┬───────────────────────────────────┤\n│ sidebarPanel │ mainPanel                         │\n│  🎚️ inputs   │  📊 outputs                       │\n└──────────────┴───────────────────────────────────┘\nThe most common Shiny layout: controls on the left, results on the right 👈👉\n\n17–20 min. Brackets: sidebarLayout( sidebarPanel(), mainPanel() ) – RStudio highlights the matching bracket."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#step-7-table-tab",
+    "href": "week13-block2-bioconductor-rnaseq.html#step-7-table-tab",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
+    "section": "Step 7 · Table tab 📋",
+    "text": "Step 7 · Table tab 📋\ntabPanel(\"Table\",                                     # ui\n  DT::DTOutput(\"table\")\n)\n\noutput$table &lt;- DT::renderDT({                        # server\n  DT::datatable(significant(), rownames = FALSE) |&gt;\n    DT::formatRound(c(\"baseMean\", \"log2FoldChange\"), 2) |&gt;\n    DT::formatSignif(\"padj\", 3)\n})\n\nDT = an interactive table: search box, sorting by any column, pages 🔎\nMove the sliders on the Volcano tab, come back: the table follows, it uses the same significant() 🔁\nTry typing DUSP in the search box\n\n26–31 min. DT:: = use a function without library(DT), so it’s clear where it comes from. formatRound/formatSignif: otherwise the browser shows 4.574919238811 etc."
   },
   {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#brick-4-data-the-first-output",
-    "href": "week13-block2-bioconductor-rnaseq.html#brick-4-data-the-first-output",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "Brick 4 · Data + the first output 📋",
-    "text": "Brick 4 · Data + the first output 📋\nlibrary(shiny)\nlibrary(dplyr)\n\nde_table &lt;- readRDS(\"data/de_table.rds\")     # load ONCE, at the top\n\nui &lt;- fluidPage(\n  titlePanel(\"Airway explorer: what does dexamethasone do?\"),\n  sidebarLayout(\n    sidebarPanel(\"Controls will go here\"),\n    mainPanel(tableOutput(\"top_genes\"))       # a place for a table…\n  )\n)\n\nserver &lt;- function(input, output) {\n  output$top_genes &lt;- renderTable({          # …and what goes there\n    head(de_table, 10)\n  })\n}\nThe ten most significant genes appear: SPARCL1, CACNB2, DUSP1… ✅\n\n20–25 min. Code outside ui/server runs once when the app starts: the right place for library() and readRDS(). de_table is already sorted by padj in prepare_data.R."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#step-8-a-download-button",
+    "href": "week13-block2-bioconductor-rnaseq.html#step-8-a-download-button",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
+    "section": "Step 8 · A download button 💾",
+    "text": "Step 8 · A download button 💾\ntabPanel(\"Table\",                                     # ui\n  downloadButton(\"download\", \"Download these genes\"),\n  DT::DTOutput(\"table\")\n)\noutput$download &lt;- downloadHandler(                   # server\n  filename = function() \"significant_genes.csv\",\n  content  = function(file) write.csv(significant(), file, row.names = FALSE)\n)\n\nThe biologist sets the thresholds, clicks, opens the CSV in Excel. Done 🎉\nfilename and content are functions: Shiny calls them only when someone clicks ⏱️\n\n31–35 min. Download works best in Run External (browser) mode; the Viewer pane may only show the file."
   },
   {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#brick-5-the-first-input-reactivity",
-    "href": "week13-block2-bioconductor-rnaseq.html#brick-5-the-first-input-reactivity",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "Brick 5 · The first input: reactivity ✨",
-    "text": "Brick 5 · The first input: reactivity ✨\n    sidebarPanel(\n      sliderInput(\"padj_cut\", \"Adjusted p-value below\",\n                  min = 0.001, max = 0.1, value = 0.05),\n      textOutput(\"n_genes\")\n    ),\n    mainPanel(tableOutput(\"top_genes\"))\n  )\n)\n\nserver &lt;- function(input, output) {\n  output$n_genes &lt;- renderText({\n    paste(sum(de_table$padj &lt; input$padj_cut), \"genes pass the filter\")\n  })\n  output$top_genes &lt;- renderTable({\n    de_table |&gt; filter(padj &lt; input$padj_cut) |&gt; head(10)\n  })\n}\n\nMove the slider: 3750 genes pass the filter changes by itself 🤯 Shiny sees that renderText uses input$padj_cut, so it re-runs it whenever the slider moves. You never call these functions. Shiny does 🔁\n\n25–31 min. Key moment of the block: let them play for a minute. 0.05 → 3750, 0.001 → fewer."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#step-9-one-gene",
+    "href": "week13-block2-bioconductor-rnaseq.html#step-9-one-gene",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
+    "section": "Step 9 · One gene 🔍",
+    "text": "Step 9 · One gene 🔍\ngene_counts &lt;- readRDS(\"data/gene_counts.rds\")          # top\n\ntabPanel(\"One gene\",                                    # ui\n  selectInput(\"gene\", \"Gene\", choices = head(de_table$symbol, 200)),\n  plotOutput(\"gene_plot\")\n)\n\noutput$gene_plot &lt;- renderPlot({                        # server\n  gene_id  &lt;- de_table$gene_id[de_table$symbol == input$gene]\n  one_gene &lt;- data.frame(samples, count = gene_counts[gene_id, ])\n  ggplot(one_gene, aes(x = dex, y = count, colour = cell)) +\n    geom_point(size = 4) +\n    scale_y_log10() +\n    labs(title = input$gene, y = \"normalised count (log scale)\") +\n    theme_minimal(base_size = 14)\n})\nPick SPARCL1, DUSP1, VCAM1…: every dot is one sample, colours = the 4 donors 🎨\n\n35–41 min. symbol → gene_id → one row of the count matrix, glued to the samples table from step 2. choices = the 200 most significant genes. SPARCL1: ~60–86 untreated vs ~1400–2300 treated. VCAM1 goes DOWN. Ask: what does it mean when the 4 colours move together? (the effect is consistent across donors)"
   },
   {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#brick-6-a-live-volcano-plot",
-    "href": "week13-block2-bioconductor-rnaseq.html#brick-6-a-live-volcano-plot",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "Brick 6 · A live volcano plot 🌋",
-    "text": "Brick 6 · A live volcano plot 🌋\nlibrary(ggplot2)                       # at the top\n\n# ui, in mainPanel( ):\nplotOutput(\"volcano\"),\ntableOutput(\"top_genes\")\n\n# server:\noutput$volcano &lt;- renderPlot({\n  ggplot(de_table, aes(x = log2FoldChange, y = -log10(padj),\n                       colour = padj &lt; input$padj_cut)) +\n    geom_point(size = 0.6) +\n    scale_colour_manual(values = c(\"grey70\", \"firebrick\")) +\n    theme_minimal(base_size = 14)\n})\n\nYour week 12 ggplot2, inside renderPlot({ }). Move the slider: the red cloud grows and shrinks 🔴\n\n31–36 min. Two outputs in mainPanel → a comma between them. The colour is a TRUE/FALSE expression: fine in aes()."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#step-10-what-do-the-genes-do",
+    "href": "week13-block2-bioconductor-rnaseq.html#step-10-what-do-the-genes-do",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
+    "section": "Step 10 · What do the genes do? 🧠",
+    "text": "Step 10 · What do the genes do? 🧠\n3750 genes is a list, not an answer. GO enrichment: which biological processes show up more often than by chance?\nanalysis.R:\nup_genes   &lt;- de_table$gene_id[de_table$padj &lt; 0.05 & de_table$log2FoldChange &gt; 1]\ndown_genes &lt;- de_table$gene_id[de_table$padj &lt; 0.05 & de_table$log2FoldChange &lt; -1]\n\ngo_up   &lt;- enrichGO(up_genes,   universe = de_table$gene_id, OrgDb = org.Hs.eg.db,\n                    keyType = \"ENSEMBL\", ont = \"BP\")\ngo_down &lt;- enrichGO(down_genes, universe = de_table$gene_id, OrgDb = org.Hs.eg.db,\n                    keyType = \"ENSEMBL\", ont = \"BP\")\ngo_terms &lt;- bind_rows(up   = as.data.frame(go_up),\n                      down = as.data.frame(go_down), .id = \"direction\")\nsaveRDS(go_terms, \"data/go_terms.rds\")\n\nuniverse = all genes we could have found: the fair comparison ⚖️\nont = \"BP\" = Biological Process (also \"MF\" molecular function, \"CC\" cell compartment)\n\n\n41–47 min. 484 up, 449 down genes. GO = Gene Ontology, a dictionary of ~40 000 terms with genes attached. enrichGO asks for every term: are there more of my genes in it than chance would give? (a hypergeometric test) Result: up → extracellular matrix organization (24 of 409 genes), muscle adaptation, response to hormone; down → G protein-coupled receptor signaling. Steroid + muscle cells: makes sense."
   },
   {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#brick-7-reactive-filter-once-use-everywhere",
-    "href": "week13-block2-bioconductor-rnaseq.html#brick-7-reactive-filter-once-use-everywhere",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "Brick 7 · reactive(): filter once, use everywhere 🔁",
-    "text": "Brick 7 · reactive(): filter once, use everywhere 🔁\nTwo filters now (p-value and fold change), used by three outputs. Don’t repeat yourself:\n# ui, in sidebarPanel( ):\nsliderInput(\"lfc_cut\", \"At least this |log2 fold change|\",\n            min = 0, max = 3, value = 1, step = 0.5),\n\n# server, first thing:\nsignificant &lt;- reactive({\n  de_table |&gt;\n    filter(padj &lt; input$padj_cut, abs(log2FoldChange) &gt;= input$lfc_cut)\n})\n\noutput$n_genes   &lt;- renderText(paste(nrow(significant()), \"genes pass the filters\"))\noutput$top_genes &lt;- renderTable(head(significant(), 10))\noutput$volcano   &lt;- renderPlot({\n  ggplot(de_table, aes(x = log2FoldChange, y = -log10(padj))) +\n    geom_point(colour = \"grey70\", size = 0.6) +\n    geom_point(data = significant(), colour = \"firebrick\", size = 0.8) +\n    theme_minimal(base_size = 14)\n})\nreactive() = a function that remembers its result until an input changes. Call it with brackets: significant() ⚠️\n\n36–42 min. Default: padj &lt; 0.05 and |log2FC| ≥ 1 → 933 genes. Like a function from week 5, but Shiny decides when to re-run it."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#step-10-functions-tab",
+    "href": "week13-block2-bioconductor-rnaseq.html#step-10-functions-tab",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
+    "section": "Step 10 · Functions tab 🧩",
+    "text": "Step 10 · Functions tab 🧩\ngo_terms &lt;- readRDS(\"data/go_terms.rds\")                  # top\n\ntabPanel(\"Functions\",                                     # ui\n  radioButtons(\"direction\", \"Genes that went\", choices = c(\"up\", \"down\"), inline = TRUE),\n  plotOutput(\"go_plot\")\n)\n\noutput$go_plot &lt;- renderPlot({                            # server\n  top_terms &lt;- go_terms |&gt;\n    filter(direction == input$direction) |&gt;\n    head(10)\n  ggplot(top_terms, aes(x = Count, y = reorder(Description, Count))) +\n    geom_col(fill = \"steelblue\") +\n    labs(x = \"number of genes\", y = NULL) +\n    theme_minimal(base_size = 14)\n})\n\n8 tabs, from an empty page to a real dashboard 🎉 Full app (≈ 110 lines): shiny-app/app.R\n\n47–52 min. reorder(Description, Count): bars sorted by length instead of alphabetically. The GO results are computed once with fixed cut-offs (0.05, |LFC| &gt; 1), so they don’t follow the sliders: a fair question from students. Making them follow = running enrichGO inside the app (a few seconds per click)."
   },
   {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#brick-8-pick-a-gene",
-    "href": "week13-block2-bioconductor-rnaseq.html#brick-8-pick-a-gene",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "Brick 8 · Pick a gene 🔍",
-    "text": "Brick 8 · Pick a gene 🔍\ngene_counts &lt;- readRDS(\"data/gene_counts.rds\")     # top, next to de_table\nsamples     &lt;- readRDS(\"data/samples.rds\")\n\n# ui, sidebarPanel( ):\nselectInput(\"gene\", \"Look at one gene\", choices = head(de_table$symbol, 200))\n# ui, mainPanel( ):\nplotOutput(\"gene_plot\"),\n\n# server:\noutput$gene_plot &lt;- renderPlot({\n  gene_id  &lt;- de_table$gene_id[de_table$symbol == input$gene]\n  one_gene &lt;- data.frame(samples, count = gene_counts[gene_id, ])\n  ggplot(one_gene, aes(x = dex, y = count, colour = cell)) +\n    geom_point(size = 4) +\n    scale_y_log10() +\n    labs(title = input$gene, y = \"normalised count (log scale)\") +\n    theme_minimal(base_size = 14)\n})\nChoose DUSP1, SPARCL1, MAOA…: every dot is one sample, colours = the 4 donors 🎨\n\n42–47 min. symbol → gene_id → a row of the count matrix. choices = the 200 most significant genes (a list of 15 000 would be slow to scroll). Ask: what does it mean when the 4 colours move together?"
-  },
-  {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#brick-9-tabs-a-real-table",
-    "href": "week13-block2-bioconductor-rnaseq.html#brick-9-tabs-a-real-table",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "Brick 9 · Tabs + a real table 📑",
-    "text": "Brick 9 · Tabs + a real table 📑\n# ui: replace mainPanel( ) with\nmainPanel(\n  tabsetPanel(\n    tabPanel(\"Volcano\",  plotOutput(\"volcano\")),\n    tabPanel(\"One gene\", plotOutput(\"gene_plot\")),\n    tabPanel(\"Table\",    DT::DTOutput(\"table\"))\n  )\n)\n\n# server: replace output$top_genes with\noutput$table &lt;- DT::renderDT({\n  DT::datatable(significant(), rownames = FALSE) |&gt;\n    DT::formatRound(c(\"baseMean\", \"log2FoldChange\"), 2) |&gt;\n    DT::formatSignif(\"padj\", 3)\n})\n\nDT = an interactive table: search box, sorting by any column, pages 🔎 Try typing DUSP in the search box\n\n47–51 min. DT:: = use a function without library(DT), so it’s clear where it comes from."
-  },
-  {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#brick-10-a-download-button",
-    "href": "week13-block2-bioconductor-rnaseq.html#brick-10-a-download-button",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "Brick 10 · A download button 💾",
-    "text": "Brick 10 · A download button 💾\n# ui, sidebarPanel( ):\ndownloadButton(\"download\", \"Download the table\")\n\n# server:\noutput$download &lt;- downloadHandler(\n  filename = function() \"significant_genes.csv\",\n  content  = function(file) write.csv(significant(), file, row.names = FALSE)\n)\n\nThe biologist sets the thresholds, clicks, and opens the CSV in Excel. Done 🎉\nFull app (≈ 70 lines): shiny-app/app.R. Compare with yours if something doesn’t work 🔍\n\n51–54 min. Download works best in “Run External” (browser) mode, in the Viewer pane it may only show the file."
-  },
-  {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#when-it-breaks",
-    "href": "week13-block2-bioconductor-rnaseq.html#when-it-breaks",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "When it breaks 🔧",
-    "text": "When it breaks 🔧\n\n\n\n\n\n\n\n\nYou see\nWhy\nFix\n\n\n\n\nError: unexpected symbol\nmissing comma in ui\na comma between pieces\n\n\nCan't access reactive value 'padj_cut' outside of reactive consumer\ninput$… outside render…() / reactive()\nmove it inside\n\n\na plot / table simply doesn’t appear\nthe ID in ui ≠ the name in output$\nsame spelling: \"volcano\" ↔︎ output$volcano\n\n\nstrange error about reactiveExpr\nsignificant without ()\nsignificant()\n\n\ncannot open file 'data/de_table.rds'\nwrong working directory / folder\nopen the project, keep data/ next to app.R\n\n\nthe Console doesn’t respond\nthe app is still running\n🛑 Stop\n\n\n\n\n53–54 min. These six cover ~90% of what they’ll hit. The ID mismatch is the sneakiest: no error, just nothing."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#when-it-breaks-reactive-edition",
+    "href": "week13-block2-bioconductor-rnaseq.html#when-it-breaks-reactive-edition",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
+    "section": "When it breaks: reactive edition 🔧",
+    "text": "When it breaks: reactive edition 🔧\n\n\n\n\n\n\n\n\nYou see\nWhy\nFix\n\n\n\n\nCan't access reactive value 'padj_cut' outside of reactive consumer\ninput$… outside render…() / reactive()\nmove it inside\n\n\nstrange error about reactiveExpr / closure\nsignificant without ()\nsignificant()\n\n\nobject 'dds' not found in analysis.R\nnew R session\nrun analysis.R from the top again\n\n\nunable to find an inherited method for function 'select'\nBioconductor’s select() hides dplyr’s\nlibrary(dplyr) last\n\n\nError: unexpected symbol · an empty tab\nstill: a comma · ID ≠ output$ name\n😅\n\n\n\n\n52–54 min."
   },
   {
     "objectID": "week13-block2-bioconductor-rnaseq.html#your-turn-add-one-feature",
     "href": "week13-block2-bioconductor-rnaseq.html#your-turn-add-one-feature",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
     "section": "Your turn: add one feature 🚀",
-    "text": "Your turn: add one feature 🚀\n⏱️ 9 min · pairs · same app.R · pick one:\n\n🔀 radioButtons(\"direction\", …, choices = c(\"both\", \"up\", \"down\")) → filter significant() by the sign of log2FoldChange\n📊 a new tab with a histogram of log2FoldChange for the significant genes\n🎨 volcano: up genes red, down genes blue\n🔢 under the gene plot: its log2FoldChange and padj (textOutput + renderText)\n\n💡 Bonus: share it with the world: install.packages(\"rsconnect\"), a free account on shinyapps.io, then the blue Publish button in RStudio 🌍\n\n54–63 min. 1 is the most useful (needs if/else from week 12): inside reactive(), filter, then if (input$direction == “up”) genes &lt;- genes |&gt; filter(log2FoldChange &gt; 0) else if (… “down”) … ; return genes. Tested: padj &lt; 0.05, |log2FC| ≥ 1, down → 449 genes. 2 and 3 are pure ggplot2. Publishing is optional: needs an account, do it at home."
+    "text": "Your turn: add one feature 🚀\n⏱️ 9 min · pairs · pick one:\n\n🔀 Volcano: radioButtons(\"updown\", …, choices = c(\"both\", \"up\", \"down\")); inside significant(), keep only log2FoldChange &gt; 0 or &lt; 0 with if\n🎨 Volcano: up genes red, down genes blue (two geom_point() layers)\n🔢 One gene: under the plot, its log2FoldChange and padj (textOutput + renderText)\n🎚️ Functions: a sliderInput(\"n_terms\", …) for how many terms to show, instead of head(10)\n\n💡 Bonus: share it with the world: install.packages(\"rsconnect\"), a free account on shinyapps.io, then the blue Publish button in RStudio 🌍\n\n54–63 min. 1 tested: genes &lt;- de_table |&gt; filter(…); if (input\\(updown == \"up\") genes &lt;- genes |&gt; filter(log2FoldChange &gt; 0);\nif (input\\)updown == “down”) genes &lt;- genes |&gt; filter(log2FoldChange &lt; 0); genes. Default + down → 449 genes. Publishing: the app needs only data/ + app.R (no DESeq2): that’s why we split analysis and app."
   },
   {
-    "objectID": "week13-block2-bioconductor-rnaseq.html#wrap-up-the-shiny-toolbox",
-    "href": "week13-block2-bioconductor-rnaseq.html#wrap-up-the-shiny-toolbox",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
-    "section": "Wrap-up: the Shiny toolbox 🧰",
-    "text": "Wrap-up: the Shiny toolbox 🧰\n\n\n\n\n\n\n\nPiece\nFunctions\n\n\n\n\nthe app\nfluidPage() · shinyApp(ui, server) · ▶️ Run App\n\n\nlayout\ntitlePanel() · sidebarLayout() · tabsetPanel() · tabPanel()\n\n\ninputs\nsliderInput() · selectInput() · radioButtons() · textInput()\n\n\noutputs\nplotOutput() + renderPlot() · tableOutput() + renderTable() · textOutput() + renderText()\n\n\nshared logic\nreactive() → call as name()\n\n\nfiles\nreadRDS() once at the top · downloadHandler()\n\n\n\n\nYou did not learn Python. You learned to program, in Python and R. 🎓\n\n\n63–65 min. The “learned to program” line is the takeaway for the whole course. More: mastering-shiny.org (free book by Hadley Wickham), shiny.posit.co gallery."
+    "objectID": "week13-block2-bioconductor-rnaseq.html#wrap-up-the-dashboard-toolbox",
+    "href": "week13-block2-bioconductor-rnaseq.html#wrap-up-the-dashboard-toolbox",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
+    "section": "Wrap-up: the dashboard toolbox 🧰",
+    "text": "Wrap-up: the dashboard toolbox 🧰\n\n\n\n\n\n\n\nPiece\nFunctions\n\n\n\n\n🧬 analysis\nDESeq() · results() · mapIds() · enrichGO() · saveRDS()\n\n\n🏗️ layout\nfluidPage() · titlePanel() · tabsetPanel() · tabPanel()\n\n\n🎚️ inputs\nsliderInput() · selectInput() · radioButtons() · downloadButton()\n\n\n📊 outputs\nplotOutput() + renderPlot() · tableOutput() + renderTable() · textOutput() + renderText() · DT::DTOutput() + DT::renderDT()\n\n\n🔁 shared logic\nreactive() → call as name() · downloadHandler()\n\n\n\n\nYou did not learn Python. You learned to program, in Python and R. 🎓\n\n\n63–65 min. The “learned to program” line is the takeaway for the whole course. More: mastering-shiny.org (free book by Hadley Wickham), shiny.posit.co gallery, bioconductor.org workflows."
   },
   {
     "objectID": "week13-block2-bioconductor-rnaseq.html#r-quirks-values",
     "href": "week13-block2-bioconductor-rnaseq.html#r-quirks-values",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
     "section": "R quirks 🪤 values",
     "text": "R quirks 🪤 values\n\n\nn_genes &lt;- 5    # the convention ✅\nn_genes = 5     # works too\n5 -&gt; n_genes    # works, please don't\n\nT &lt;- 0    # T is just a variable 😱\nTRUE      # can't be overwritten ✅\n\nsizes &lt;- factor(c(\"10\", \"20\"))\nas.numeric(sizes)   # 1 2 😱 levels!\nas.numeric(as.character(sizes))  # 10 20\n\nNA == NA          # NA (not TRUE!)\nmean(c(1, NA))    # NA\nmean(c(1, NA), na.rm = TRUE)  # 1\nis.na(c(1, NA))   # FALSE TRUE ✅\n\n\n\nR\nmeans\nPython\n\n\n\n\nNA\nvalue unknown\nNone / np.nan\n\n\nNULL\nnothing at all\nNone\n\n\nNaN\nnot a number (0/0)\nfloat(\"nan\")\n\n\n\n\n\n65–68 min. Rule of thumb: always &lt;-, always TRUE/FALSE, always is.na(). NA == NA is NA because “unknown equals unknown?” is itself unknown. Factors: colData(airway)$dex is a factor, that’s why relevel() worked on it."
   },
   {
     "objectID": "week13-block2-bioconductor-rnaseq.html#r-quirks-silent-surprises",
     "href": "week13-block2-bioconductor-rnaseq.html#r-quirks-silent-surprises",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
     "section": "R quirks 🪤 silent surprises",
     "text": "R quirks 🪤 silent surprises\ntp53 &lt;- list(gene = \"TP53\", tpm = 12.4)\ntp53[1]       # a list with one element\ntp53[[1]]     # \"TP53\"  ← the content\ntp53$ge       # \"TP53\"  😱 partial name match! (tp53[[\"gene\"]] never guesses)\nlengths_bp &lt;- c(10, 20, 30)\nlengths_bp[10]   # NA   😱 no IndexError\n\nPackage order 📦: the last loaded wins: Bioconductor hides dplyr::select, count, rename. Load dplyr last or write dplyr::count()\nRecycling ♻️: c(1, 2, 3, 4) + c(10, 20) → 11 22 13 24, no error\nc() converts quietly 🔀: c(1, \"A\", TRUE) → \"1\" \"A\" \"TRUE\"\n\n\nIn R’s defence 💛 it grew from S (1970s) for interactive analysis, not big programs. Python has traps too: def f(x=[]) 🐍🪤\n\n68–71 min. The select() clash is exactly what they hit today: org.Hs.eg.db / AnnotationDbi loaded after dplyr. The error then looks like: unable to find an inherited method for function ‘select’ for signature x = “data.frame”."
   },
   {
     "objectID": "week13-block2-bioconductor-rnaseq.html#your-exam",
     "href": "week13-block2-bioconductor-rnaseq.html#your-exam",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
     "section": "Your exam 🎓",
     "text": "Your exam 🎓\n📬 Deadline Fri 11 Dec → 🗣️ exam Mon 14 Dec 🏃 · 📬 deadline Mon 14 Dec → 🗣️ exam Fri 18 Dec 🐢\n\n\n\nMin\nWhat happens in 15 minutes\n\n\n\n\n1–3\nyou run your analysis ⚙️\n\n\n3–8\nyou walk me through the code 🚶\n\n\n8–13\nmy questions about your choices 🤔\n\n\n13–15\nhardest part, what you’d change 💭\n\n\n\n\nLikely: What happens when I run this? Why this plot? What if the file is missing? Where did you get stuck? “I don’t know, but here is how I’d find out” is a good answer 💛 · Used AI? Fine, but you explain every line 📖\n\n71–75 min. Calm, practical tone. Exam anxiety peaks now."
   },
   {
     "objectID": "week13-block2-bioconductor-rnaseq.html#final-checklist",
     "href": "week13-block2-bioconductor-rnaseq.html#final-checklist",
-    "title": "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data",
+    "title": "Week 13 · Block 2 — Build a dashboard: which genes changed?",
     "section": "Final checklist ✅",
     "text": "Final checklist ✅\n\n\nProject\n\nRuns start to end, following your README ▶️\ndata/: ≥ 50 rows, 2 numeric + 1 category + exploration 🔍\nQ1–Q5 + 2 own questions 🔢\n≥ 3 plots, titles + labels, in results/ 📊\n≥ 2 functions, code in files 🗂️\nFriendly message if the data is missing 🛡️\n\n\nRepo & README\n\nPublic repo, squatAndRope invited 📬\n.gitignore (.venv/, __pycache__/) 🙈\nREADME: exam date, how to run, answers, problems 📖\nCommits over several days 📈\nWorks from a clean clone (git clone → run) 🧪\n\n\nSmall and working &gt; big and broken 🌱\n\n75–80 min. Ask them to tick these live and put the count in the chat. The clean-clone test catches missing files."
   },
@@ -1285,7 +1264,7 @@
     "href": "index.html",
     "title": "Programming and Computing Basics",
     "section": "",
-    "text": "Slides open in a new tab. Homework is a Jupyter notebook with extra practice for each class: download it, open it in VS Code or Jupyter, write your code where you see ... and run the ✅ Check cell under each task. Weeks 11–13 use an R kernel.\n\n\n\n\n\nClass\nSlides\nHomework\nColab\n\n\n\n\nWeek 1 · Block 1 — Welcome!\nopen\n\n\n\n\nWeek 1 · Block 2 — First commit\nopen\n.ipynb\nColab\n\n\nWeek 2 · Block 1 — The terminal\nopen\n.ipynb\nColab\n\n\nWeek 2 · Block 2 — Bash on real data\nopen\n.ipynb\nColab\n\n\nWeek 3 · Block 1 — Hello, Python\nopen\n.ipynb\nColab\n\n\nWeek 3 · Block 2 — Strings are sequences\nopen\n.ipynb\nColab\n\n\nWeek 4 · Block 1 — Lists & tuples\nopen\n.ipynb\nColab\n\n\nWeek 4 · Block 2 — Making decisions\nopen\n.ipynb\nColab\n\n\nWeek 5 · Block 1 — Loops\nopen\n.ipynb\nColab\n\n\nWeek 5 · Block 2 — Putting it together\nopen\n.ipynb\nColab\n\n\nWeek 6 · Block 1 — Functions\nopen\n.ipynb\nColab\n\n\nWeek 6 · Block 2 — Dictionaries (first look)\nopen\n.ipynb\nColab\n\n\nWeek 7 · Block 1 — Files\nopen\n.ipynb\nColab\n\n\nWeek 7 · Block 2 — Errors & debugging\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 1 — Git in teams\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 2 — Protected main, conflicts & the pair assignment\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 3 — Pair project: results\nopen\n\n\n\n\nWeek 9 · Block 1 — Modules & libraries\nopen\n.ipynb\nColab\n\n\nWeek 9 · Block 2 — pandas basics\nopen\n.ipynb\nColab\n\n\nWeek 10 · Block 1 — numpy & plots\nopen\n.ipynb\nColab\n\n\nWeek 10 · Block 2 — Virtual environments & data from the internet\nopen\n.ipynb\nColab\n\n\nWeek 11 · Block 1 — Hello, R\nopen\n.ipynb\nColab\n\n\nWeek 11 · Block 2 — Data & plots in R\nopen\n.ipynb\nColab\n\n\nWeek 12 · Block 1 — R syntax: the language itself\nopen\n.ipynb\nColab\n\n\nWeek 12 · Block 2 — tidyverse: dplyr + ggplot2\nopen\n.ipynb\nColab\n\n\nWeek 13 · Block 1 — Tutorial: get to know a gene in R\nopen\n\n\n\n\nWeek 13 · Block 2 — Tutorial: your first Shiny app for biological data\nopen\n\n\n\n\nFinal project 🚀\nopen\n\n\n\n\nOral exams & goodbye\nopen"
+    "text": "Slides open in a new tab. Homework is a Jupyter notebook with extra practice for each class: download it, open it in VS Code or Jupyter, write your code where you see ... and run the ✅ Check cell under each task. Weeks 11–13 use an R kernel.\n\n\n\n\n\nClass\nSlides\nHomework\nColab\n\n\n\n\nWeek 1 · Block 1 — Welcome!\nopen\n\n\n\n\nWeek 1 · Block 2 — First commit\nopen\n.ipynb\nColab\n\n\nWeek 2 · Block 1 — The terminal\nopen\n.ipynb\nColab\n\n\nWeek 2 · Block 2 — Bash on real data\nopen\n.ipynb\nColab\n\n\nWeek 3 · Block 1 — Hello, Python\nopen\n.ipynb\nColab\n\n\nWeek 3 · Block 2 — Strings are sequences\nopen\n.ipynb\nColab\n\n\nWeek 4 · Block 1 — Lists & tuples\nopen\n.ipynb\nColab\n\n\nWeek 4 · Block 2 — Making decisions\nopen\n.ipynb\nColab\n\n\nWeek 5 · Block 1 — Loops\nopen\n.ipynb\nColab\n\n\nWeek 5 · Block 2 — Putting it together\nopen\n.ipynb\nColab\n\n\nWeek 6 · Block 1 — Functions\nopen\n.ipynb\nColab\n\n\nWeek 6 · Block 2 — Dictionaries (first look)\nopen\n.ipynb\nColab\n\n\nWeek 7 · Block 1 — Files\nopen\n.ipynb\nColab\n\n\nWeek 7 · Block 2 — Errors & debugging\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 1 — Git in teams\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 2 — Protected main, conflicts & the pair assignment\nopen\n.ipynb\nColab\n\n\nWeek 8 · Block 3 — Pair project: results\nopen\n\n\n\n\nWeek 9 · Block 1 — Modules & libraries\nopen\n.ipynb\nColab\n\n\nWeek 9 · Block 2 — pandas basics\nopen\n.ipynb\nColab\n\n\nWeek 10 · Block 1 — numpy & plots\nopen\n.ipynb\nColab\n\n\nWeek 10 · Block 2 — Virtual environments & data from the internet\nopen\n.ipynb\nColab\n\n\nWeek 11 · Block 1 — Hello, R\nopen\n.ipynb\nColab\n\n\nWeek 11 · Block 2 — Data & plots in R\nopen\n.ipynb\nColab\n\n\nWeek 12 · Block 1 — R syntax: the language itself\nopen\n.ipynb\nColab\n\n\nWeek 12 · Block 2 — tidyverse: dplyr + ggplot2\nopen\n.ipynb\nColab\n\n\nWeek 13 · Block 1 — Build a dashboard: an empty app, then real data\nopen\n\n\n\n\nWeek 13 · Block 2 — Build a dashboard: which genes changed?\nopen\n\n\n\n\nFinal project 🚀\nopen\n\n\n\n\nOral exams & goodbye\nopen"
   },
   {
     "objectID": "week01-block2-git.html#warm-up-5-min",
@@ -2263,100 +2242,93 @@
   {
     "objectID": "week13-block1-bioconductor.html#the-task",
     "href": "week13-block1-bioconductor.html#the-task",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
     "section": "The task 📨",
-    "text": "The task 📨\n\n“We keep finding TP53 in our results. By tomorrow: what is this gene, where is it, what do its sequence and protein look like? Put it in a short report.” — your supervisor\n\n\nToday: step by step, together, the way a bioinformatician would. Then the same for your own gene 🧬\n\n\n\n\n\n\n\n\nStep\nQuestion\nTool\n\n\n\n\n1\nWhat is this gene?\nrentrez (NCBI Gene)\n\n\n2–3\nWhich sequence record do I need? Download it\nrentrez (NCBI Nucleotide)\n\n\n4–6\nWhat do the mRNA and the protein look like?\nBiostrings\n\n\n7\nWhat is it called in other databases?\norg.Hs.eg.db\n\n\n8\nOne-table report\ndata.frame + write.csv\n\n\n\n\n0–4 min. Tutorial format: they type along in scripts/gene_report.R. Each step = one question, a few functions, real output."
+    "text": "The task 📨\n\n“We sequenced airway cells with and without dexamethasone (a steroid for asthma). Can you make us a dashboard where we can click through the results? We don’t use R.”\n\n\nTwo classes, one project, the same data, from an empty app to a full dashboard 🧱\n\n\n\n\n\n\n\n\n\n\nStep\nNew tab\n\n\n\n\n\nToday\n1 · an empty app that runs\nAbout\n▶️\n\n\n\n2 · the data\nSamples\n📋\n\n\n\n3 · quality control\nQuality\n📊\n\n\n\n4 · PCA: do the samples group?\nPCA\n🎯\n\n\nNext class\n5–10 · which genes changed, and what they do\nVolcano, Table, One gene, Functions\n🌋\n\n\n\n\n0–3 min. The data: airway (Himes et al. 2014), 4 donors, each sample untreated and treated → 8 RNA-seq samples. After EVERY step the app runs. No homework this week: everything happens in class."
   },
   {
     "objectID": "week13-block1-bioconductor.html#setup",
     "href": "week13-block1-bioconductor.html#setup",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
     "section": "Setup 📦",
-    "text": "Setup 📦\ninstall.packages(c(\"BiocManager\", \"rentrez\", \"dplyr\"))   # CRAN\nBiocManager::install(c(\"Biostrings\", \"org.Hs.eg.db\"))     # Bioconductor (once, a few minutes ☕)\n\nlibrary(rentrez)          # NCBI from R\nlibrary(Biostrings)       # DNA, RNA, protein sequences\nlibrary(org.Hs.eg.db)     # human gene IDs, offline\nlibrary(dplyr)            # ⚠️ load dplyr LAST\n⚠️ Bioconductor packages bring their own select(), count(), rename()… The package loaded last wins. Load dplyr last (or write dplyr::count()) and your week 12 code keeps working ✅\n\n4–8 min. CRAN = general packages, Bioconductor = biology packages, versions tied to R (R 4.6 → Bioconductor 3.24). If BiocManager asks “Update all/some/none?” → n. Checked: with dplyr loaded first, count() comes from matrixStats, select() from AnnotationDbi, rename()/first() from S4Vectors → confusing errors."
+    "text": "Setup 📦\nFile → New Project → New Directory → airway-dashboard. Then in the Console:\ninstall.packages(c(\"shiny\", \"DT\", \"ggplot2\", \"dplyr\", \"BiocManager\"))\nBiocManager::install(c(\"airway\", \"DESeq2\", \"org.Hs.eg.db\", \"clusterProfiler\"))\n\n⏳ The Bioconductor part takes a few minutes. Meanwhile: how does a Shiny app work? 👉\n\n\n\nPackage\nWhat for\n\n\n\n\nshiny\nweb apps in R\n\n\nairway\nthe data: a real RNA-seq experiment\n\n\nDESeq2\nthe standard tool for RNA-seq statistics\n\n\norg.Hs.eg.db\ngene IDs ↔︎ gene names (human)\n\n\nclusterProfiler\nwhat do the genes do? (next class)\n\n\n\n\n3–10 min. Send the two install lines in the chat before class, ideally people install at home. Update all/some/none? → “n”. Asked to compile from source? → “no”. If it fails for someone: Plan B on the step 2 slide (download the ready results), they still build the app."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#the-bioinformaticians-toolbox",
-    "href": "week13-block1-bioconductor.html#the-bioinformaticians-toolbox",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
-    "section": "The bioinformatician’s toolbox 🗺️",
-    "text": "The bioinformatician’s toolbox 🗺️\n\n\n\nI want to…\nR package\nPython 🐍\n\n\n\n\ndownload from NCBI\nrentrez (CRAN)\nBiopython Entrez\n\n\nwork with sequences\nBiostrings\nBiopython Seq\n\n\nconvert gene IDs\norg.Hs.eg.db, biomaRt\nmygene, pybiomart\n\n\nRNA-seq statistics\nDESeq2, edgeR, limma\npydeseq2\n\n\nwhat genes do (GO, KEGG)\nclusterProfiler\ngseapy\n\n\ngenomic intervals\nGenomicRanges\npyranges\n\n\nsingle-cell\nSeurat, scran\nscanpy\n\n\n\nBold = today’s tutorial · next block: a Shiny app on RNA-seq results (DESeq2) 🎯\nEvery package has a tutorial: browseVignettes(\"Biostrings\") 📖\n\n8–10 min. Don’t read the table: point at the rows. Vignettes = long worked examples, the best docs in the R world."
+    "objectID": "week13-block1-bioconductor.html#how-a-shiny-app-works",
+    "href": "week13-block1-bioconductor.html#how-a-shiny-app-works",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
+    "section": "How a Shiny app works 🧠",
+    "text": "How a Shiny app works 🧠\nlibrary(shiny)\n\nui &lt;- fluidPage(...)                       # 1. what the user SEES (a web page)\nserver &lt;- function(input, output) {...}   # 2. what R DOES when something changes\nshinyApp(ui, server)                       # 3. glue them together, run\n\n\n\n\n\n\n\n\n\nIn ui you place…\nIn server you fill it with…\n\n\n\n\n\nradioButtons(\"colour_by\", …)\nread it: input$colour_by\n🎚️ input\n\n\nplotOutput(\"pca_plot\")\noutput$pca_plot &lt;- renderPlot({…})\n📊 output\n\n\ntableOutput(\"samples_table\")\noutput$samples_table &lt;- renderTable({…})\n📋 output\n\n\ntextOutput(\"n_genes\")\noutput$n_genes &lt;- renderText({…})\n💬 output\n\n\n\nThe ID in quotes connects the two sides: \"pca_plot\" ↔︎ output$pca_plot 🔗\n\n10–13 min. Pairs: xxxOutput() in ui ↔︎ renderXxx() in server. Not a script that runs top to bottom once: the server code re-runs whenever an input it uses changes (“reactivity”)."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#step-1-what-is-this-gene",
-    "href": "week13-block1-bioconductor.html#step-1-what-is-this-gene",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
-    "section": "Step 1 · What is this gene? 🔎",
-    "text": "Step 1 · What is this gene? 🔎\nNCBI has many databases: \"gene\", \"nucleotide\", \"protein\", \"pubmed\"… (entrez_dbs())\ngene_hits &lt;- entrez_search(db = \"gene\", term = \"TP53[Gene Name] AND Homo sapiens[Organism]\")\ngene_hits$ids                    # \"7157\"  ← the NCBI Gene ID\n\ngene_info &lt;- entrez_summary(db = \"gene\", id = \"7157\")\ngene_info$description            # \"tumor protein p53\"\ngene_info$maplocation            # \"17p13.1\"  → chromosome 17, short arm\ngene_info$otheraliases           # \"BCC7, BMFS5, LFS1, P53, TRP53\"\ngene_info$summary                # \"This gene encodes a tumor suppressor protein containing…\"\n\n🧰 search → IDs · summary → facts about a record · names(gene_info) → what else is there\nThe search term = exactly what you’d type on ncbi.nlm.nih.gov: test it there first 🌐\n\n10–15 min. Read the summary out loud: tumour suppressor, cell cycle arrest, apoptosis: that’s why it’s everywhere. Aliases matter: papers call it P53, LFS1 (Li-Fraumeni syndrome)… searching only “TP53” can miss things. NCBI: max 3 requests/second without an API key."
+    "objectID": "week13-block1-bioconductor.html#step-1-an-app-that-runs",
+    "href": "week13-block1-bioconductor.html#step-1-an-app-that-runs",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
+    "section": "Step 1 · An app that runs ▶️",
+    "text": "Step 1 · An app that runs ▶️\nFile → New File → R Script, save as app.R (this exact name!)\nlibrary(shiny)\n\nui &lt;- fluidPage(\n  titlePanel(\"Airway dashboard: what does dexamethasone do to cells?\"),\n  tabsetPanel(\n    tabPanel(\"About\",\n      p(\"Airway smooth muscle cells from 4 donors, untreated or treated with dexamethasone.\"),\n      p(\"RNA-seq data: Himes et al. 2014, Bioconductor package airway.\")\n    )\n  )\n)\n\nserver &lt;- function(input, output) {\n}\n\nshinyApp(ui, server)\nRStudio shows ▶️ Run App instead of Run. Click it: a web page, served by R 🎉 🛑 Stop (red button / Esc) before you type in the Console again\n\n13–18 min. Everyone sees the page before moving on: ✅ in the chat. tabsetPanel = tabs; every step today adds ONE tabPanel. Inside ( ) the pieces are arguments: commas between them. Run App ▾ → Run in Viewer Pane or Run External (browser): both fine."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#step-2-which-record-do-i-need",
-    "href": "week13-block1-bioconductor.html#step-2-which-record-do-i-need",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
-    "section": "Step 2 · Which record do I need? 🗂️",
-    "text": "Step 2 · Which record do I need? 🗂️\nhits &lt;- entrez_search(db = \"nucleotide\", retmax = 50,\n                      term = \"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]\")\nhits$count                                          # 30 records for ONE gene 😮\n\nrecords &lt;- entrez_summary(db = \"nucleotide\", id = hits$ids)\ninfo    &lt;- extract_from_esummary(records, c(\"caption\", \"slen\", \"title\"))\nrecord_table &lt;- data.frame(accession = unlist(info[\"caption\", ]),\n                           length    = unlist(info[\"slen\", ]),\n                           title     = unlist(info[\"title\", ]), row.names = NULL)\ntable(substr(record_table$accession, 1, 3))         # NC_ 2 · NG_ 2 · NM_ 25 · NR_ 1\n\n\n\n\nPrefix\nWhat it is\n\n\n\n\nNC_\na whole chromosome (83 million bp!)\n\n\nNG_\nthe gene region in the genome\n\n\nNM_\nan mRNA (one per transcript variant) ← we want this\n\n\nNR_\na non-coding RNA\n\n\n\n\n15–20 min. Without retmax = 50 you only get the first 20 IDs, and our record is NOT among them: a real trap. Downloading “the first hit” would give chromosome 17 (NC_060941, 84 million bp). That’s why we look first."
+    "objectID": "week13-block1-bioconductor.html#two-files-two-jobs",
+    "href": "week13-block1-bioconductor.html#two-files-two-jobs",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
+    "section": "Two files, two jobs 🗂️",
+    "text": "Two files, two jobs 🗂️\nairway-dashboard/\n├── analysis.R   🐢 the heavy biology: run ONCE, line by line, saves results\n├── data/        💾 the results: .rds files\n└── app.R        ⚡ the dashboard: only reads data/ and shows it\n\nFile → New File → R Script, save as analysis.R, start it with:\nlibrary(airway)\nlibrary(DESeq2)\nlibrary(org.Hs.eg.db)\nlibrary(clusterProfiler)\nlibrary(dplyr)          # last! (Bioconductor has its own select(), count()...)\n\ndir.create(\"data\", showWarnings = FALSE)\nsaveRDS(object, \"file.rds\") saves one R object · readRDS(\"file.rds\") gives it back, exactly 💾\n\n18–22 min. Why two files: the statistics take seconds to minutes, the app must start instantly (and the biologists’ computer doesn’t need DESeq2). Like pickle in Python. Run analysis.R line by line with Ctrl/Cmd + Enter, NOT Run App."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#step-2-which-record-do-i-need-2",
-    "href": "week13-block1-bioconductor.html#step-2-which-record-do-i-need-2",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
-    "section": "Step 2 · Which record do I need? (2) 🎯",
-    "text": "Step 2 · Which record do I need? (2) 🎯\nrecord_table |&gt; filter(grepl(\"variant 1,\", title))\n#      accession length                                                             title\n# 1 NM_001276760   2512 Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA\n# 2    NM_000546   2512 Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA\nTwo candidates. Which one? 🤔\n\nThe reference transcript (MANE Select): the one everyone agrees to use. It’s marked on the NCBI Gene page and in Ensembl → for TP53: NM_000546 ✅\n💡 In real work most of the time goes into steps like this one: choosing the right input. The analysis is often the easy part.\n\n20–23 min. MANE = Matched Annotation from NCBI and EMBL-EBI: one agreed transcript per gene. Show the TP53 page on NCBI Gene in the browser: “MANE Select” next to NM_000546.6."
+    "objectID": "week13-block1-bioconductor.html#step-2-the-data",
+    "href": "week13-block1-bioconductor.html#step-2-the-data",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
+    "section": "Step 2 · The data 🧬",
+    "text": "Step 2 · The data 🧬\ndata(airway)\nairway\nclass: RangedSummarizedExperiment\ndim: 63677 8\nassays(1): counts\nrownames(63677): ENSG00000000003 ENSG00000000005 ... ENSG00000273493\ncolData names(9): SampleName cell ... Sample BioSample\n\nA SummarizedExperiment: one box for a whole experiment 📦\nassay(airway)[1:3, 1:4]     # the counts: genes × samples (a matrix)\ncolData(airway)             # the samples: one row per column of the matrix\nairway$dex                  # one column of colData: untrt / trt\n                SRR1039508 SRR1039509 SRR1039512 SRR1039513\nENSG00000000003        679        448        873        408\nENSG00000000005          0          0          0          0\n\n22–28 min. 63 677 genes × 8 samples. Each number = how many reads came from that gene in that sample. The box keeps counts and sample info together: subset the columns and colData follows automatically. ENSG… = Ensembl gene IDs. We get names (symbols) next class with mapIds()."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#step-3-download-it-once",
-    "href": "week13-block1-bioconductor.html#step-3-download-it-once",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
-    "section": "Step 3 · Download it once 💾",
-    "text": "Step 3 · Download it once 💾\nif (!file.exists(\"data/tp53_mrna.fasta\")) {               # download only once\n  tp53_fasta &lt;- entrez_fetch(db = \"nucleotide\", id = \"NM_000546\", rettype = \"fasta\")\n  writeLines(tp53_fasta, \"data/tp53_mrna.fasta\")\n}\ntp53_mrna &lt;- readDNAStringSet(\"data/tp53_mrna.fasta\")\ntp53_mrna\n# DNAStringSet object of length 1:\n#     width sequence                                          names\n# [1]  2512 CTCAAAAGTCTAGAGCCACCGTC...TTTACAATAAAACTTTGCTGCCA NM_000546.6 Homo ...\n\n🧰 rettype decides what you get: \"fasta\" (sequence), \"gb\" (full GenBank record), \"fasta_cds_na\" (only the coding part)\nWhy if (!file.exists(...))? Re-running the script shouldn’t ask NCBI again: faster, polite, and it works offline 🔌\n\n23–27 min. Same idea as the friendly “file missing” check in their projects. A FASTA from NCBI is just text: writeLines saves it, readDNAStringSet reads it into a proper sequence object."
+    "objectID": "week13-block1-bioconductor.html#step-2-samples-tab",
+    "href": "week13-block1-bioconductor.html#step-2-samples-tab",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
+    "section": "Step 2 · Samples tab 📋",
+    "text": "Step 2 · Samples tab 📋\nanalysis.R:\nsamples &lt;- data.frame(sample = colnames(airway),\n                      cell   = airway$cell,\n                      dex    = airway$dex)\nsaveRDS(samples, \"data/samples.rds\")\napp.R:\nsamples &lt;- readRDS(\"data/samples.rds\")         # top, after library(shiny)\n\ntabPanel(\"Samples\", tableOutput(\"samples_table\"))   # ui: after \"About\" ( + a comma!)\n\noutput$samples_table &lt;- renderTable(samples)     # server: inside { }\n▶️ Run App → a new tab with 8 samples: 4 donors (cell) × untreated / treated (dex) ✅\n💡 Plan B, if Bioconductor didn’t install: download the ready data/ and keep building the app\n\n28–34 min. The comma after the About tabPanel’s closing bracket is THE classic error: “unexpected symbol”. Full app after each step: shiny-app/steps/ in the course repo, if someone gets lost."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#step-4-look-at-the-mrna",
-    "href": "week13-block1-bioconductor.html#step-4-look-at-the-mrna",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
-    "section": "Step 4 · Look at the mRNA 🧬",
-    "text": "Step 4 · Look at the mRNA 🧬\ntp53_seq &lt;- tp53_mrna[[1]]                          # one sequence out of the set\n\nlength(tp53_seq)                                    # 2512 bp\nletterFrequency(tp53_seq, \"GC\", as.prob = TRUE)     # 0.534\nalphabetFrequency(tp53_seq, baseOnly = TRUE)        # A 532 · C 720 · G 621 · T 639\ndinucleotideFrequency(tp53_seq)[\"CG\"]               # 63 CG pairs\nsubseq(tp53_seq, 1, 30)                             # CTCAAAAGTCTAGAGCCACCGTCCAGGGAG\ncountPattern(\"ATG\", tp53_seq)                       # 38 ATGs: which one is the real start? 🤔\n\n\n\n\nYou wrote by hand (weeks 3–12)\nBiostrings\n\n\n\n\ngc_content()\nletterFrequency(x, \"GC\", as.prob = TRUE)\n\n\ncounting letters with a dict\nalphabetFrequency()\n\n\nreverse complement with a loop\nreverseComplement()\n\n\ncodon table + loop\ntranslate()\n\n\n\n\n27–32 min. [[1]] = take the sequence out of the set (like a list). 38 ATGs, but only one starts the protein (position 143). Writing them yourself was the point: now you know what these functions do. ATG appears many times: which one is the real start? → next step."
+    "objectID": "week13-block1-bioconductor.html#step-3-quality-how-many-reads-per-sample",
+    "href": "week13-block1-bioconductor.html#step-3-quality-how-many-reads-per-sample",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
+    "section": "Step 3 · Quality: how many reads per sample? 📊",
+    "text": "Step 3 · Quality: how many reads per sample? 📊\nanalysis.R:\ncolSums(assay(airway)) / 1e6                  # million reads per sample\nsum(rowSums(assay(airway)) == 0)              # 30208 genes never seen 🙈\n\nlibrary_sizes &lt;- data.frame(sample        = colnames(airway),\n                            million_reads = colSums(assay(airway)) / 1e6,\n                            cell          = airway$cell,\n                            dex           = airway$dex)\nsaveRDS(library_sizes, \"data/library_sizes.rds\")\n\napp.R:\nlibrary(ggplot2)                                         # top\nlibrary_sizes &lt;- readRDS(\"data/library_sizes.rds\")\n\ntabPanel(\"Quality\", plotOutput(\"library_plot\"))          # ui\n\noutput$library_plot &lt;- renderPlot({                      # server\n  ggplot(library_sizes, aes(x = sample, y = million_reads, fill = dex)) +\n    geom_col() +\n    labs(x = NULL, y = \"million reads\") +\n    theme_minimal(base_size = 14)\n})\n\n34–42 min. 15.2 to 30.8 million reads: different depths, that’s why DESeq2 normalises (size factors) next class. Nearly half the genes have zero reads everywhere: not expressed in airway muscle cells. renderPlot({ }) = your week 12 ggplot2, wrapped."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#step-5-where-is-the-protein-coding-part",
-    "href": "week13-block1-bioconductor.html#step-5-where-is-the-protein-coding-part",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
-    "section": "Step 5 · Where is the protein-coding part? ✂️",
-    "text": "Step 5 · Where is the protein-coding part? ✂️\nAn mRNA = 5’ UTR + coding sequence (CDS) + 3’ UTR. NCBI can give the CDS alone:\ncds_fasta &lt;- entrez_fetch(db = \"nucleotide\", id = \"NM_000546\", rettype = \"fasta_cds_na\")\nwriteLines(cds_fasta, \"data/tp53_cds.fasta\")\ntp53_cds &lt;- readDNAStringSet(\"data/tp53_cds.fasta\")[[1]]\n\nlength(tp53_cds)                          # 1182 bp = 394 codons\nstart(matchPattern(tp53_cds, tp53_seq))   # 143 → the CDS starts at base 143 of the mRNA\ntranslate(tp53_cds)                       # MEEPQSDPSVEPPLSQETFSDLWKLL…KTEGPDSD*  (394 letters)\n\nThe header says it too: [location=143..1324] · 2512 bp mRNA, only 1182 bp code for protein 🤯\n🧰 matchPattern() also takes a whole sequence as the pattern · in translate(), * = stop codon\n\n32–37 min. 1182 / 3 = 394 codons = 393 amino acids + stop. Ask: why is translate() of the whole mRNA nonsense? (starts in the UTR, wrong reading frame). matchPattern uses Boyer-Moore for exact matches."
+    "objectID": "week13-block1-bioconductor.html#step-4-pca-do-the-samples-group",
+    "href": "week13-block1-bioconductor.html#step-4-pca-do-the-samples-group",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
+    "section": "Step 4 · PCA: do the samples group? 🎯",
+    "text": "Step 4 · PCA: do the samples group? 🎯\n8 samples × 63 677 genes → 2 numbers per sample (PC1, PC2) that keep most of the differences\ndds &lt;- DESeqDataSet(airway, design = ~ cell + dex)   # dds = DESeq data set\ndds$dex &lt;- relevel(dds$dex, ref = \"untrt\")           # untreated = the baseline\nvsd &lt;- vst(dds)                                      # variance-stabilised counts\npca &lt;- plotPCA(vsd, intgroup = c(\"dex\", \"cell\"), returnData = TRUE)\nattr(pca, \"percentVar\")                              # 0.41 0.26\nsaveRDS(pca, \"data/pca.rds\")\n\n\ndesign = ~ cell + dex: compare treated vs untreated within each donor 🧑‍🤝‍🧑\nvst(): raw counts are dominated by the big genes; this puts them on a fair, log-like scale ⚖️\nreturnData = TRUE: give me the numbers, I’ll draw them myself 🎨\n\n\n42–50 min. PCA = rotate the data so that the 1st axis shows the biggest differences between samples. PC1 explains 41% of the variance, PC2 26%. dds is the conventional name in every DESeq2 tutorial, that’s why we keep it. relevel: otherwise “trt” vs “untrt” goes alphabetically."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#step-6-the-protein-and-a-check",
-    "href": "week13-block1-bioconductor.html#step-6-the-protein-and-a-check",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
-    "section": "Step 6 · The protein, and a check ✅",
-    "text": "Step 6 · The protein, and a check ✅\np53_fasta &lt;- entrez_fetch(db = \"protein\", id = \"NP_000537\", rettype = \"fasta\")\nwriteLines(p53_fasta, \"data/p53_protein.fasta\")\np53 &lt;- readAAStringSet(\"data/p53_protein.fasta\")[[1]]      # AA, not DNA!\n\nlength(p53)                                                # 393 amino acids\nas.character(translate(tp53_cds)) == paste0(as.character(p53), \"*\")   # TRUE 🎉\n\nalphabetFrequency(p53)[c(\"P\", \"S\", \"L\")]   # prolines, serines, leucines\nletterFrequency(p53, \"DE\", as.prob = TRUE) # share of acidic amino acids\nmatchPattern(\"LLPE\", p53)                  # a motif: positions 25–28\n💡 Our translation = NCBI’s protein: two independent routes, same answer. Always check your work like this 🔁\n\n37–42 min. Same functions as for DNA, only the alphabet changes (20 amino acids instead of 4 bases). readDNAStringSet on a protein file is an error (L, P are not DNA): show once."
+    "objectID": "week13-block1-bioconductor.html#step-4-pca-tab-with-the-first-input",
+    "href": "week13-block1-bioconductor.html#step-4-pca-tab-with-the-first-input",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
+    "section": "Step 4 · PCA tab with the first input 🎚️",
+    "text": "Step 4 · PCA tab with the first input 🎚️\npca &lt;- readRDS(\"data/pca.rds\")                            # top\n\ntabPanel(\"PCA\",                                           # ui\n  radioButtons(\"colour_by\", \"Colour by\", choices = c(\"dex\", \"cell\"), inline = TRUE),\n  plotOutput(\"pca_plot\")\n)\n\noutput$pca_plot &lt;- renderPlot({                           # server\n  ggplot(pca, aes(x = PC1, y = PC2, colour = .data[[input$colour_by]])) +\n    geom_point(size = 5) +\n    theme_minimal(base_size = 14)\n})\n\nClick dex / cell: the plot redraws by itself 🤯 Shiny sees input$colour_by inside renderPlot.\n\ncolour by dex → PC1 (41%) splits untreated | treated: the drug matters most 💊\ncolour by cell → PC2 (26%) separates the donors 🧑‍🤝‍🧑\n\n.data[[\"dex\"]] = “the column whose name is in this string” (input$ always gives a string)\n\n50–58 min. First reactivity moment: let them click for a minute. Without .data[[ ]], colour = input$colour_by would colour everything by the constant text “dex”."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#step-7-its-names-in-other-databases",
-    "href": "week13-block1-bioconductor.html#step-7-its-names-in-other-databases",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
-    "section": "Step 7 · Its names in other databases 🏷️",
-    "text": "Step 7 · Its names in other databases 🏷️\nEvery database has its own ID. Converting = half of bioinformatics 😅\nAnnotationDbi::select(org.Hs.eg.db, keys = \"TP53\", keytype = \"SYMBOL\",\n                      columns = c(\"ENTREZID\", \"ENSEMBL\", \"UNIPROT\", \"MAP\"))\n#   SYMBOL ENTREZID         ENSEMBL    UNIPROT     MAP\n# 1   TP53     7157 ENSG00000141510     P04637 17p13.1\n# 2   TP53     7157 ENSG00000141510     K7PPA8 17p13.1     … 7 rows: 7 UniProt entries!\n\nmapIds(org.Hs.eg.db, keys = c(\"TP53\", \"BRCA1\", \"ALB\"), keytype = \"SYMBOL\", column = \"ENSEMBL\")\n#              TP53             BRCA1               ALB\n# \"ENSG00000141510\" \"ENSG00000012048\" \"ENSG00000163631\"\n\n🧰 select() = all matches (one gene → 7 rows) · mapIds() = one answer per gene · keytypes() = what you can convert\nAlso inside: GO terms. TP53 has 207 annotations (116 biological process, 53 molecular function, 38 cellular component) 🧩\n\n42–46 min. org.Hs.eg.db is offline (a local database). Mouse: org.Mm.eg.db, fly: org.Dm.eg.db. Write AnnotationDbi::select() in full: see the setup slide. P04637 is the main (reviewed) UniProt entry; the other 6 are unreviewed fragments/isoforms. P04637 → uniprot.org for protein structure."
+    "objectID": "week13-block1-bioconductor.html#when-it-breaks",
+    "href": "week13-block1-bioconductor.html#when-it-breaks",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
+    "section": "When it breaks 🔧",
+    "text": "When it breaks 🔧\n\n\n\n\n\n\n\n\nYou see\nWhy\nFix\n\n\n\n\nError: unexpected symbol\nmissing comma between pieces of ui\na comma after ) of the previous tabPanel\n\n\nthe tab is there but empty\nID in ui ≠ name in output$\nsame spelling: \"pca_plot\" ↔︎ output$pca_plot\n\n\ncannot open file 'data/pca.rds'\nthe analysis step wasn’t run, or wrong folder\nrun it in analysis.R; open the project\n\n\ncould not find function \"ggplot\"\nlibrary(ggplot2) missing in app.R\nthe app only knows what app.R loads\n\n\nthe Console doesn’t respond\nthe app is still running\n🛑 Stop\n\n\n\nFull app.R after every step: shiny-app/steps/ 🔍\n\n58–61 min. The “app only knows app.R” row is new compared to scripts: objects in the Console/Environment are NOT visible to the app when it is started by Run App."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#step-8-a-one-table-report",
-    "href": "week13-block1-bioconductor.html#step-8-a-one-table-report",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
-    "section": "Step 8 · A one-table report 📋",
-    "text": "Step 8 · A one-table report 📋\nreport &lt;- data.frame(\n  symbol      = \"TP53\",\n  name        = gene_info$description,\n  location    = gene_info$maplocation,\n  ensembl     = mapIds(org.Hs.eg.db, \"TP53\", keytype = \"SYMBOL\", column = \"ENSEMBL\"),\n  mrna        = names(tp53_mrna),\n  mrna_bp     = length(tp53_seq),\n  cds_bp      = length(tp53_cds),\n  protein_aa  = length(p53),\n  gc          = round(letterFrequency(tp53_seq, \"GC\", as.prob = TRUE)[[1]], 3)\n)\nwrite.csv(report, \"results/tp53_report.csv\", row.names = FALSE)\n\nEvery number came from code, so for another gene you only change a few IDs 🔁\nThat’s the point of scripts: tomorrow your supervisor asks for BRCA1, and it takes 2 minutes ⏱️\n\n46–48 min. Show the CSV opened in RStudio’s viewer. Next slide: they do exactly this for their own gene."
+    "objectID": "week13-block1-bioconductor.html#your-turn-improve-the-dashboard",
+    "href": "week13-block1-bioconductor.html#your-turn-improve-the-dashboard",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
+    "section": "Your turn: improve the dashboard 🚀",
+    "text": "Your turn: improve the dashboard 🚀\n⏱️ 13 min · pairs · pick two:\n\n🎨 Quality: a radioButtons(\"fill_by\", …) to colour the bars by dex or cell (copy the PCA idea)\n🏷️ PCA: axis labels with the % of variance: labs(x = paste0(\"PC1: \", round(100 * attr(pca, \"percentVar\")[1]), \"% of variance\"))\n🔢 Samples: above the table, a textOutput saying “8 samples from 4 donors”, computed with nrow() and length(unique())\n✍️ About: your name, a link a(\"airway\", href = \"https://bioconductor.org/packages/airway\"), an hr()\n\n▶️ After every change: Run App. Broken? Compare with steps/step04.R\n\n61–74 min. 1 and 2 tested. For 3: output\\(n_samples &lt;- renderText(paste(nrow(samples), \"samples from\",\nlength(unique(samples\\)cell)), “donors”)). Walk around, help with commas."
   },
   {
-    "objectID": "week13-block1-bioconductor.html#your-turn-your-own-gene",
-    "href": "week13-block1-bioconductor.html#your-turn-your-own-gene",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
-    "section": "Your turn: your own gene 🧬",
-    "text": "Your turn: your own gene 🧬\n⏱️ 22 min · breakout rooms · pairs · file scripts/gene_report.R\nA gene from your project (or BRCA1, INS, CFTR, HBB…), steps 1–8:\n\nGene ID, location, aliases, summary (db = \"gene\")\nThe record table: how many records? Which NM_ is the reference? (NCBI Gene page → MANE Select)\nDownload the mRNA once (if (!file.exists(...)))\nLength, GC, CG pairs\nThe CDS: length, where it starts in the mRNA, translate()\nThe protein: does it match your translation? 7–8. Ensembl + UniProt IDs → results/&lt;gene&gt;_report.csv\n\n💡 Bonus: put steps 1–8 into a function gene_report(symbol, mrna_id, protein_id) 🧩\n\n48–70 min. Check-ins at 10 and 18 min. Common issues: wrong record (NC_ chromosome!), forgetting [[1]], the 3 requests/second limit when 20 people search at once (wait and retry), loading dplyr before Bioconductor."
-  },
-  {
-    "objectID": "week13-block1-bioconductor.html#wrap-up-your-new-toolbox",
-    "href": "week13-block1-bioconductor.html#wrap-up-your-new-toolbox",
-    "title": "Week 13 · Block 1 — Tutorial: get to know a gene in R",
-    "section": "Wrap-up: your new toolbox 🧰",
-    "text": "Wrap-up: your new toolbox 🧰\n\n\n\n\n\n\n\nTask\nFunction\n\n\n\n\nsearch NCBI\nentrez_search(db, term, retmax)\n\n\nlook before downloading\nentrez_summary() · extract_from_esummary()\n\n\ndownload\nentrez_fetch(db, id, rettype)\n\n\nread sequences\nreadDNAStringSet() · readAAStringSet()\n\n\nlook inside\nletterFrequency() · alphabetFrequency() · dinucleotideFrequency()\n\n\nfind, cut, translate\nmatchPattern() · subseq() · translate()\n\n\nconvert IDs\nmapIds() · AnnotationDbi::select()\n\n\n\n\nNext block, tutorial 2: your first Shiny app: an interactive explorer for real RNA-seq results, brick by brick 🧱✨\n\n70–80 min. No homework this week. Ask them to install before next block: install.packages(c(“shiny”, “DT”)) (fast). Optional, to rebuild the app data: BiocManager::install(c(“DESeq2”, “airway”))"
+    "objectID": "week13-block1-bioconductor.html#wrap-up",
+    "href": "week13-block1-bioconductor.html#wrap-up",
+    "title": "Week 13 · Block 1 — Build a dashboard: an empty app, then real data",
+    "section": "Wrap-up 🧰",
+    "text": "Wrap-up 🧰\n\n\n\n\n\n\n\nToday you used\n\n\n\n\n\n🧬 Bioconductor\nSummarizedExperiment: assay() · colData() · $\n\n\n📊 statistics\ncolSums() · DESeqDataSet() · vst() · plotPCA(returnData = TRUE)\n\n\n💾 files\nsaveRDS() in the analysis · readRDS() in the app\n\n\n✨ Shiny\nfluidPage() · tabsetPanel() · tabPanel() · radioButtons() · renderPlot() · renderTable()\n\n\n\n\nNext class: which genes changed? DESeq2 → a live volcano plot with sliders, a gene picker, what the genes do, and a download button 🌋🎚️💾\nKeep the airway-dashboard project! We continue from it 📁\n\n74–80 min. No homework. If someone’s install failed: fix it before next class, or use Plan B (ready data)."
   },
   {
     "objectID": "week15-final-project.html#your-role-data-analyst",

@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.7.33">
 
   <meta name="author" content="Klaudia Brzezińska">
-  <title>Programming and Computing Basics – Week 13 · Block 1 — Tutorial: get to know a gene in R</title>
+  <title>Programming and Computing Basics – Week 13 · Block 1 — Build a dashboard: an empty app, then real data</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -193,7 +193,7 @@
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">Week 13 · Block 1 — Tutorial: get to know a gene in R</h1>
+  <h1 class="title">Week 13 · Block 1 — Build a dashboard: an empty app, then real data</h1>
   <p class="subtitle">Programming and Computing Basics · KSE 2026</p>
 
 <div class="quarto-title-authors">
@@ -208,53 +208,60 @@ Klaudia Brzezińska
 <section id="the-task" class="slide level2 smaller">
 <h2>The task 📨</h2>
 <blockquote>
-<p><em>“We keep finding <strong>TP53</strong> in our results. By tomorrow: what is this gene, where is it, what do its sequence and protein look like? Put it in a short report.”</em> — your supervisor</p>
+<p><em>“We sequenced airway cells with and without <strong>dexamethasone</strong> (a steroid for asthma). Can you make us a <strong>dashboard</strong> where we can click through the results? We don’t use R.”</em></p>
 </blockquote>
 <div class="fragment">
-<p>Today: <strong>step by step, together</strong>, the way a bioinformatician would. Then the same for <strong>your own gene</strong> 🧬</p>
+<p>Two classes, one project, the same data, from an <strong>empty app</strong> to a full dashboard 🧱</p>
 <table class="caption-top">
 <colgroup>
-<col style="width: 11%">
-<col style="width: 55%">
-<col style="width: 33%">
+<col style="width: 9%">
+<col style="width: 47%">
+<col style="width: 28%">
+<col style="width: 14%">
 </colgroup>
 <thead>
 <tr class="header">
+<th></th>
 <th>Step</th>
-<th>Question</th>
-<th>Tool</th>
+<th>New tab</th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>1</td>
-<td>What is this gene?</td>
-<td><code>rentrez</code> (NCBI Gene)</td>
+<td><strong>Today</strong></td>
+<td>1 · an empty app that runs</td>
+<td>About</td>
+<td>▶️</td>
 </tr>
 <tr class="even">
-<td>2–3</td>
-<td>Which sequence record do I need? Download it</td>
-<td><code>rentrez</code> (NCBI Nucleotide)</td>
+<td></td>
+<td>2 · the data</td>
+<td>Samples</td>
+<td>📋</td>
 </tr>
 <tr class="odd">
-<td>4–6</td>
-<td>What do the mRNA and the protein look like?</td>
-<td><code>Biostrings</code></td>
+<td></td>
+<td>3 · quality control</td>
+<td>Quality</td>
+<td>📊</td>
 </tr>
 <tr class="even">
-<td>7</td>
-<td>What is it called in other databases?</td>
-<td><code>org.Hs.eg.db</code></td>
+<td></td>
+<td>4 · PCA: do the samples group?</td>
+<td>PCA</td>
+<td>🎯</td>
 </tr>
 <tr class="odd">
-<td>8</td>
-<td>One-table report</td>
-<td><code>data.frame</code> + <code>write.csv</code></td>
+<td><strong>Next class</strong></td>
+<td>5–10 · which genes changed, and what they do</td>
+<td>Volcano, Table, One gene, Functions</td>
+<td>🌋</td>
 </tr>
 </tbody>
 </table>
 <aside class="notes">
-<p>0–4 min. Tutorial format: they type along in scripts/gene_report.R. Each step = one question, a few functions, real output.</p>
+<p>0–3 min. The data: airway (Himes et al.&nbsp;2014), 4 donors, each sample untreated and treated → 8 RNA-seq samples. After EVERY step the app runs. No homework this week: everything happens in class.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -270,109 +277,43 @@ Klaudia Brzezińska
 </section>
 <section id="setup" class="slide level2 smaller">
 <h2>Setup 📦</h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"BiocManager"</span>, <span class="st">"rentrez"</span>, <span class="st">"dplyr"</span>))   <span class="co"># CRAN</span></span>
-<span id="cb1-2"><a></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">"Biostrings"</span>, <span class="st">"org.Hs.eg.db"</span>))     <span class="co"># Bioconductor (once, a few minutes ☕)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>File → New Project → New Directory</strong> → <code>airway-dashboard</code>. Then in the Console:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"shiny"</span>, <span class="st">"DT"</span>, <span class="st">"ggplot2"</span>, <span class="st">"dplyr"</span>, <span class="st">"BiocManager"</span>))</span>
+<span id="cb1-2"><a></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">"airway"</span>, <span class="st">"DESeq2"</span>, <span class="st">"org.Hs.eg.db"</span>, <span class="st">"clusterProfiler"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">library</span>(rentrez)          <span class="co"># NCBI from R</span></span>
-<span id="cb2-2"><a></a><span class="fu">library</span>(Biostrings)       <span class="co"># DNA, RNA, protein sequences</span></span>
-<span id="cb2-3"><a></a><span class="fu">library</span>(org.Hs.eg.db)     <span class="co"># human gene IDs, offline</span></span>
-<span id="cb2-4"><a></a><span class="fu">library</span>(dplyr)            <span class="co"># ⚠️ load dplyr LAST</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>⚠️ Bioconductor packages bring their own <code>select()</code>, <code>count()</code>, <code>rename()</code>… The package loaded <strong>last</strong> wins. Load dplyr last (or write <code>dplyr::count()</code>) and your week 12 code keeps working ✅</p>
-<aside class="notes">
-<p>4–8 min. CRAN = general packages, Bioconductor = biology packages, versions tied to R (R 4.6 → Bioconductor 3.24). If BiocManager asks “Update all/some/none?” → n.&nbsp;Checked: with dplyr loaded first, count() comes from matrixStats, select() from AnnotationDbi, rename()/first() from S4Vectors → confusing errors.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="the-bioinformaticians-toolbox" class="slide level2 smaller">
-<h2>The bioinformatician’s toolbox 🗺️</h2>
+<p>⏳ The Bioconductor part takes a few minutes. Meanwhile: how does a Shiny app work? 👉</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
-<th>I want to…</th>
-<th>R package</th>
-<th>Python 🐍</th>
+<th>Package</th>
+<th>What for</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>download from <strong>NCBI</strong></td>
-<td><strong>rentrez</strong> (CRAN)</td>
-<td>Biopython <code>Entrez</code></td>
+<td><code>shiny</code></td>
+<td>web apps in R</td>
 </tr>
 <tr class="even">
-<td>work with <strong>sequences</strong></td>
-<td><strong>Biostrings</strong></td>
-<td>Biopython <code>Seq</code></td>
+<td><code>airway</code></td>
+<td>the data: a real RNA-seq experiment</td>
 </tr>
 <tr class="odd">
-<td>convert gene <strong>IDs</strong></td>
-<td><strong>org.Hs.eg.db</strong>, biomaRt</td>
-<td>mygene, pybiomart</td>
+<td><code>DESeq2</code></td>
+<td>the standard tool for RNA-seq statistics</td>
 </tr>
 <tr class="even">
-<td><strong>RNA-seq</strong> statistics</td>
-<td><strong>DESeq2</strong>, edgeR, limma</td>
-<td>pydeseq2</td>
+<td><code>org.Hs.eg.db</code></td>
+<td>gene IDs ↔︎ gene names (human)</td>
 </tr>
 <tr class="odd">
-<td>what genes <strong>do</strong> (GO, KEGG)</td>
-<td><strong>clusterProfiler</strong></td>
-<td>gseapy</td>
-</tr>
-<tr class="even">
-<td>genomic <strong>intervals</strong></td>
-<td>GenomicRanges</td>
-<td>pyranges</td>
-</tr>
-<tr class="odd">
-<td><strong>single-cell</strong></td>
-<td>Seurat, scran</td>
-<td>scanpy</td>
+<td><code>clusterProfiler</code></td>
+<td>what do the genes do? (next class)</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Bold</strong> = today’s tutorial · next block: a <strong>Shiny</strong> app on RNA-seq results (DESeq2) 🎯</p>
-<p>Every package has a tutorial: <code>browseVignettes("Biostrings")</code> 📖</p>
 <aside class="notes">
-<p>8–10 min. Don’t read the table: point at the rows. Vignettes = long worked examples, the best docs in the R world.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="step-1-what-is-this-gene" class="slide level2 smaller">
-<h2>Step 1 · What is this gene? 🔎</h2>
-<p>NCBI has many databases: <code>"gene"</code>, <code>"nucleotide"</code>, <code>"protein"</code>, <code>"pubmed"</code>… (<code>entrez_dbs()</code>)</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>gene_hits <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"gene"</span>, <span class="at">term =</span> <span class="st">"TP53[Gene Name] AND Homo sapiens[Organism]"</span>)</span>
-<span id="cb3-2"><a></a>gene_hits<span class="sc">$</span>ids                    <span class="co"># "7157"  ← the NCBI Gene ID</span></span>
-<span id="cb3-3"><a></a></span>
-<span id="cb3-4"><a></a>gene_info <span class="ot">&lt;-</span> <span class="fu">entrez_summary</span>(<span class="at">db =</span> <span class="st">"gene"</span>, <span class="at">id =</span> <span class="st">"7157"</span>)</span>
-<span id="cb3-5"><a></a>gene_info<span class="sc">$</span>description            <span class="co"># "tumor protein p53"</span></span>
-<span id="cb3-6"><a></a>gene_info<span class="sc">$</span>maplocation            <span class="co"># "17p13.1"  → chromosome 17, short arm</span></span>
-<span id="cb3-7"><a></a>gene_info<span class="sc">$</span>otheraliases           <span class="co"># "BCC7, BMFS5, LFS1, P53, TRP53"</span></span>
-<span id="cb3-8"><a></a>gene_info<span class="sc">$</span>summary                <span class="co"># "This gene encodes a tumor suppressor protein containing…"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<p>🧰 <strong>search</strong> → IDs · <strong>summary</strong> → facts about a record · <code>names(gene_info)</code> → what else is there</p>
-<p>The search term = exactly what you’d type on ncbi.nlm.nih.gov: test it there first 🌐</p>
-<aside class="notes">
-<p>10–15 min. Read the summary out loud: tumour suppressor, cell cycle arrest, apoptosis: that’s why it’s everywhere. Aliases matter: papers call it P53, LFS1 (Li-Fraumeni syndrome)… searching only “TP53” can miss things. NCBI: max 3 requests/second without an API key.</p>
+<p>3–10 min. Send the two install lines in the chat before class, ideally people install at home. Update all/some/none? → “n”. Asked to compile from source? → “no”. If it fails for someone: Plan B on the step 2 slide (download the ready results), they still build the app.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -386,47 +327,53 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="step-2-which-record-do-i-need" class="slide level2 smaller">
-<h2>Step 2 · Which record do I need? 🗂️</h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a>hits <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">retmax =</span> <span class="dv">50</span>,</span>
-<span id="cb4-2"><a></a>                      <span class="at">term =</span> <span class="st">"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]"</span>)</span>
-<span id="cb4-3"><a></a>hits<span class="sc">$</span>count                                          <span class="co"># 30 records for ONE gene 😮</span></span>
-<span id="cb4-4"><a></a></span>
-<span id="cb4-5"><a></a>records <span class="ot">&lt;-</span> <span class="fu">entrez_summary</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> hits<span class="sc">$</span>ids)</span>
-<span id="cb4-6"><a></a>info    <span class="ot">&lt;-</span> <span class="fu">extract_from_esummary</span>(records, <span class="fu">c</span>(<span class="st">"caption"</span>, <span class="st">"slen"</span>, <span class="st">"title"</span>))</span>
-<span id="cb4-7"><a></a>record_table <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">accession =</span> <span class="fu">unlist</span>(info[<span class="st">"caption"</span>, ]),</span>
-<span id="cb4-8"><a></a>                           <span class="at">length    =</span> <span class="fu">unlist</span>(info[<span class="st">"slen"</span>, ]),</span>
-<span id="cb4-9"><a></a>                           <span class="at">title     =</span> <span class="fu">unlist</span>(info[<span class="st">"title"</span>, ]), <span class="at">row.names =</span> <span class="cn">NULL</span>)</span>
-<span id="cb4-10"><a></a><span class="fu">table</span>(<span class="fu">substr</span>(record_table<span class="sc">$</span>accession, <span class="dv">1</span>, <span class="dv">3</span>))         <span class="co"># NC_ 2 · NG_ 2 · NM_ 25 · NR_ 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="how-a-shiny-app-works" class="slide level2 smaller">
+<h2>How a Shiny app works 🧠</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">library</span>(shiny)</span>
+<span id="cb2-2"><a></a></span>
+<span id="cb2-3"><a></a>ui <span class="ot">&lt;-</span> <span class="fu">fluidPage</span>(...)                       <span class="co"># 1. what the user SEES (a web page)</span></span>
+<span id="cb2-4"><a></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output) {...}   <span class="co"># 2. what R DOES when something changes</span></span>
+<span id="cb2-5"><a></a><span class="fu">shinyApp</span>(ui, server)                       <span class="co"># 3. glue them together, run</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>Prefix</th>
-<th>What it is</th>
+<th>In <code>ui</code> you place…</th>
+<th>In <code>server</code> you fill it with…</th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>NC_</code></td>
-<td>a whole chromosome (83 million bp!)</td>
+<td><code>radioButtons("colour_by", …)</code></td>
+<td>read it: <code>input$colour_by</code></td>
+<td>🎚️ input</td>
 </tr>
 <tr class="even">
-<td><code>NG_</code></td>
-<td>the gene region in the genome</td>
+<td><code>plotOutput("pca_plot")</code></td>
+<td><code>output$pca_plot &lt;- renderPlot({…})</code></td>
+<td>📊 output</td>
 </tr>
 <tr class="odd">
-<td><code>NM_</code></td>
-<td>an <strong>mRNA</strong> (one per transcript variant) ← we want this</td>
+<td><code>tableOutput("samples_table")</code></td>
+<td><code>output$samples_table &lt;- renderTable({…})</code></td>
+<td>📋 output</td>
 </tr>
 <tr class="even">
-<td><code>NR_</code></td>
-<td>a non-coding RNA</td>
+<td><code>textOutput("n_genes")</code></td>
+<td><code>output$n_genes &lt;- renderText({…})</code></td>
+<td>💬 output</td>
 </tr>
 </tbody>
 </table>
+<p>The <strong>ID in quotes</strong> connects the two sides: <code>"pca_plot"</code> ↔︎ <code>output$pca_plot</code> 🔗</p>
 <aside class="notes">
-<p>15–20 min. Without retmax = 50 you only get the first 20 IDs, and our record is NOT among them: a real trap. Downloading “the first hit” would give chromosome 17 (NC_060941, 84 million bp). That’s why we look first.</p>
+<p>10–13 min. Pairs: xxxOutput() in ui ↔︎ renderXxx() in server. Not a script that runs top to bottom once: the server code re-runs whenever an input it uses changes (“reactivity”).</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -440,18 +387,58 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="step-2-which-record-do-i-need-2" class="slide level2 smaller">
-<h2>Step 2 · Which record do I need? (2) 🎯</h2>
-<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a>record_table <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">"variant 1,"</span>, title))</span>
-<span id="cb5-2"><a></a><span class="co">#      accession length                                                             title</span></span>
-<span id="cb5-3"><a></a><span class="co"># 1 NM_001276760   2512 Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA</span></span>
-<span id="cb5-4"><a></a><span class="co"># 2    NM_000546   2512 Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Two candidates. Which one? 🤔</p>
-<div class="fragment">
-<p>The <strong>reference transcript</strong> (MANE Select): the one everyone agrees to use. It’s marked on the NCBI Gene page and in Ensembl → for TP53: <strong><code>NM_000546</code></strong> ✅</p>
-<p>💡 In real work most of the time goes into steps like this one: <strong>choosing the right input</strong>. The analysis is often the easy part.</p>
+<section id="step-1-an-app-that-runs" class="slide level2 smaller">
+<h2>Step 1 · An app that runs ▶️</h2>
+<p><strong>File → New File → R Script</strong>, save as <strong><code>app.R</code></strong> (this exact name!)</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">library</span>(shiny)</span>
+<span id="cb3-2"><a></a></span>
+<span id="cb3-3"><a></a>ui <span class="ot">&lt;-</span> <span class="fu">fluidPage</span>(</span>
+<span id="cb3-4"><a></a>  <span class="fu">titlePanel</span>(<span class="st">"Airway dashboard: what does dexamethasone do to cells?"</span>),</span>
+<span id="cb3-5"><a></a>  <span class="fu">tabsetPanel</span>(</span>
+<span id="cb3-6"><a></a>    <span class="fu">tabPanel</span>(<span class="st">"About"</span>,</span>
+<span id="cb3-7"><a></a>      <span class="fu">p</span>(<span class="st">"Airway smooth muscle cells from 4 donors, untreated or treated with dexamethasone."</span>),</span>
+<span id="cb3-8"><a></a>      <span class="fu">p</span>(<span class="st">"RNA-seq data: Himes et al. 2014, Bioconductor package airway."</span>)</span>
+<span id="cb3-9"><a></a>    )</span>
+<span id="cb3-10"><a></a>  )</span>
+<span id="cb3-11"><a></a>)</span>
+<span id="cb3-12"><a></a></span>
+<span id="cb3-13"><a></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output) {</span>
+<span id="cb3-14"><a></a>}</span>
+<span id="cb3-15"><a></a></span>
+<span id="cb3-16"><a></a><span class="fu">shinyApp</span>(ui, server)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>RStudio shows <strong>▶️ Run App</strong> instead of <em>Run</em>. Click it: a web page, served by R 🎉 🛑 <strong>Stop</strong> (red button / Esc) before you type in the Console again</p>
 <aside class="notes">
-<p>20–23 min. MANE = Matched Annotation from NCBI and EMBL-EBI: one agreed transcript per gene. Show the TP53 page on NCBI Gene in the browser: “MANE Select” next to NM_000546.6.</p>
+<p>13–18 min. Everyone sees the page before moving on: ✅ in the chat. tabsetPanel = tabs; every step today adds ONE tabPanel. Inside ( ) the pieces are arguments: commas between them. Run App ▾ → Run in Viewer Pane or Run External (browser): both fine.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="two-files-two-jobs" class="slide level2 smaller">
+<h2>Two files, two jobs 🗂️</h2>
+<pre><code>airway-dashboard/
+├── analysis.R   🐢 the heavy biology: run ONCE, line by line, saves results
+├── data/        💾 the results: .rds files
+└── app.R        ⚡ the dashboard: only reads data/ and shows it</code></pre>
+<div class="fragment">
+<p><strong>File → New File → R Script</strong>, save as <code>analysis.R</code>, start it with:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="fu">library</span>(airway)</span>
+<span id="cb5-2"><a></a><span class="fu">library</span>(DESeq2)</span>
+<span id="cb5-3"><a></a><span class="fu">library</span>(org.Hs.eg.db)</span>
+<span id="cb5-4"><a></a><span class="fu">library</span>(clusterProfiler)</span>
+<span id="cb5-5"><a></a><span class="fu">library</span>(dplyr)          <span class="co"># last! (Bioconductor has its own select(), count()...)</span></span>
+<span id="cb5-6"><a></a></span>
+<span id="cb5-7"><a></a><span class="fu">dir.create</span>(<span class="st">"data"</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>saveRDS(object, "file.rds")</code> saves one R object · <code>readRDS("file.rds")</code> gives it back, exactly 💾</p>
+<aside class="notes">
+<p>18–22 min. Why two files: the statistics take seconds to minutes, the app must start instantly (and the biologists’ computer doesn’t need DESeq2). Like pickle in Python. Run analysis.R line by line with Ctrl/Cmd + Enter, NOT Run App.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -465,22 +452,25 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="step-3-download-it-once" class="slide level2 smaller">
-<h2>Step 3 · Download it once 💾</h2>
-<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(<span class="st">"data/tp53_mrna.fasta"</span>)) {               <span class="co"># download only once</span></span>
-<span id="cb6-2"><a></a>  tp53_fasta <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)</span>
-<span id="cb6-3"><a></a>  <span class="fu">writeLines</span>(tp53_fasta, <span class="st">"data/tp53_mrna.fasta"</span>)</span>
-<span id="cb6-4"><a></a>}</span>
-<span id="cb6-5"><a></a>tp53_mrna <span class="ot">&lt;-</span> <span class="fu">readDNAStringSet</span>(<span class="st">"data/tp53_mrna.fasta"</span>)</span>
-<span id="cb6-6"><a></a>tp53_mrna</span>
-<span id="cb6-7"><a></a><span class="co"># DNAStringSet object of length 1:</span></span>
-<span id="cb6-8"><a></a><span class="co">#     width sequence                                          names</span></span>
-<span id="cb6-9"><a></a><span class="co"># [1]  2512 CTCAAAAGTCTAGAGCCACCGTC...TTTACAATAAAACTTTGCTGCCA NM_000546.6 Homo ...</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="step-2-the-data" class="slide level2 smaller">
+<h2>Step 2 · The data 🧬</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="fu">data</span>(airway)</span>
+<span id="cb6-2"><a></a>airway</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<pre><code>class: RangedSummarizedExperiment
+dim: 63677 8
+assays(1): counts
+rownames(63677): ENSG00000000003 ENSG00000000005 ... ENSG00000273493
+colData names(9): SampleName cell ... Sample BioSample</code></pre>
 <div class="fragment">
-<p>🧰 <code>rettype</code> decides <strong>what</strong> you get: <code>"fasta"</code> (sequence), <code>"gb"</code> (full GenBank record), <code>"fasta_cds_na"</code> (only the coding part)</p>
-<p>Why <code>if (!file.exists(...))</code>? Re-running the script shouldn’t ask NCBI again: faster, polite, and it works offline 🔌</p>
+<p>A <strong>SummarizedExperiment</strong>: one box for a whole experiment 📦</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a><span class="fu">assay</span>(airway)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]     <span class="co"># the counts: genes × samples (a matrix)</span></span>
+<span id="cb8-2"><a></a><span class="fu">colData</span>(airway)             <span class="co"># the samples: one row per column of the matrix</span></span>
+<span id="cb8-3"><a></a>airway<span class="sc">$</span>dex                  <span class="co"># one column of colData: untrt / trt</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<pre><code>                SRR1039508 SRR1039509 SRR1039512 SRR1039513
+ENSG00000000003        679        448        873        408
+ENSG00000000005          0          0          0          0</code></pre>
 <aside class="notes">
-<p>23–27 min. Same idea as the friendly “file missing” check in their projects. A FASTA from NCBI is just text: writeLines saves it, readDNAStringSet reads it into a proper sequence object.</p>
+<p>22–28 min. 63 677 genes × 8 samples. Each number = how many reads came from that gene in that sample. The box keeps counts and sample info together: subset the columns and colData follows automatically. ENSG… = Ensembl gene IDs. We get names (symbols) next class with mapIds().</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -494,45 +484,186 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="step-4-look-at-the-mrna" class="slide level2 smaller">
-<h2>Step 4 · Look at the mRNA 🧬</h2>
-<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>tp53_seq <span class="ot">&lt;-</span> tp53_mrna[[<span class="dv">1</span>]]                          <span class="co"># one sequence out of the set</span></span>
-<span id="cb7-2"><a></a></span>
-<span id="cb7-3"><a></a><span class="fu">length</span>(tp53_seq)                                    <span class="co"># 2512 bp</span></span>
-<span id="cb7-4"><a></a><span class="fu">letterFrequency</span>(tp53_seq, <span class="st">"GC"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)     <span class="co"># 0.534</span></span>
-<span id="cb7-5"><a></a><span class="fu">alphabetFrequency</span>(tp53_seq, <span class="at">baseOnly =</span> <span class="cn">TRUE</span>)        <span class="co"># A 532 · C 720 · G 621 · T 639</span></span>
-<span id="cb7-6"><a></a><span class="fu">dinucleotideFrequency</span>(tp53_seq)[<span class="st">"CG"</span>]               <span class="co"># 63 CG pairs</span></span>
-<span id="cb7-7"><a></a><span class="fu">subseq</span>(tp53_seq, <span class="dv">1</span>, <span class="dv">30</span>)                             <span class="co"># CTCAAAAGTCTAGAGCCACCGTCCAGGGAG</span></span>
-<span id="cb7-8"><a></a><span class="fu">countPattern</span>(<span class="st">"ATG"</span>, tp53_seq)                       <span class="co"># 38 ATGs: which one is the real start? 🤔</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="step-2-samples-tab" class="slide level2 smaller">
+<h2>Step 2 · Samples tab 📋</h2>
+<p><code>analysis.R</code>:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>samples <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">sample =</span> <span class="fu">colnames</span>(airway),</span>
+<span id="cb10-2"><a></a>                      <span class="at">cell   =</span> airway<span class="sc">$</span>cell,</span>
+<span id="cb10-3"><a></a>                      <span class="at">dex    =</span> airway<span class="sc">$</span>dex)</span>
+<span id="cb10-4"><a></a><span class="fu">saveRDS</span>(samples, <span class="st">"data/samples.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>app.R</code>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a>samples <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/samples.rds"</span>)         <span class="co"># top, after library(shiny)</span></span>
+<span id="cb11-2"><a></a></span>
+<span id="cb11-3"><a></a><span class="fu">tabPanel</span>(<span class="st">"Samples"</span>, <span class="fu">tableOutput</span>(<span class="st">"samples_table"</span>))   <span class="co"># ui: after "About" ( + a comma!)</span></span>
+<span id="cb11-4"><a></a></span>
+<span id="cb11-5"><a></a>output<span class="sc">$</span>samples_table <span class="ot">&lt;-</span> <span class="fu">renderTable</span>(samples)     <span class="co"># server: inside { }</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>▶️ Run App → a new tab with 8 samples: 4 donors (<code>cell</code>) × untreated / treated (<code>dex</code>) ✅</p>
+<p>💡 Plan B, if Bioconductor didn’t install: <a href="https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app#plan-b">download the ready <code>data/</code></a> and keep building the app</p>
+<aside class="notes">
+<p>28–34 min. The comma after the About tabPanel’s closing bracket is THE classic error: “unexpected symbol”. Full app after each step: shiny-app/steps/ in the course repo, if someone gets lost.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="step-3-quality-how-many-reads-per-sample" class="slide level2 smaller">
+<h2>Step 3 · Quality: how many reads per sample? 📊</h2>
+<p><code>analysis.R</code>:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a><span class="fu">colSums</span>(<span class="fu">assay</span>(airway)) <span class="sc">/</span> <span class="fl">1e6</span>                  <span class="co"># million reads per sample</span></span>
+<span id="cb12-2"><a></a><span class="fu">sum</span>(<span class="fu">rowSums</span>(<span class="fu">assay</span>(airway)) <span class="sc">==</span> <span class="dv">0</span>)              <span class="co"># 30208 genes never seen 🙈</span></span>
+<span id="cb12-3"><a></a></span>
+<span id="cb12-4"><a></a>library_sizes <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">sample        =</span> <span class="fu">colnames</span>(airway),</span>
+<span id="cb12-5"><a></a>                            <span class="at">million_reads =</span> <span class="fu">colSums</span>(<span class="fu">assay</span>(airway)) <span class="sc">/</span> <span class="fl">1e6</span>,</span>
+<span id="cb12-6"><a></a>                            <span class="at">cell          =</span> airway<span class="sc">$</span>cell,</span>
+<span id="cb12-7"><a></a>                            <span class="at">dex           =</span> airway<span class="sc">$</span>dex)</span>
+<span id="cb12-8"><a></a><span class="fu">saveRDS</span>(library_sizes, <span class="st">"data/library_sizes.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
+<p><code>app.R</code>:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="fu">library</span>(ggplot2)                                         <span class="co"># top</span></span>
+<span id="cb13-2"><a></a>library_sizes <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/library_sizes.rds"</span>)</span>
+<span id="cb13-3"><a></a></span>
+<span id="cb13-4"><a></a><span class="fu">tabPanel</span>(<span class="st">"Quality"</span>, <span class="fu">plotOutput</span>(<span class="st">"library_plot"</span>))          <span class="co"># ui</span></span>
+<span id="cb13-5"><a></a></span>
+<span id="cb13-6"><a></a>output<span class="sc">$</span>library_plot <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({                      <span class="co"># server</span></span>
+<span id="cb13-7"><a></a>  <span class="fu">ggplot</span>(library_sizes, <span class="fu">aes</span>(<span class="at">x =</span> sample, <span class="at">y =</span> million_reads, <span class="at">fill =</span> dex)) <span class="sc">+</span></span>
+<span id="cb13-8"><a></a>    <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb13-9"><a></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"million reads"</span>) <span class="sc">+</span></span>
+<span id="cb13-10"><a></a>    <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
+<span id="cb13-11"><a></a>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<aside class="notes">
+<p>34–42 min. 15.2 to 30.8 million reads: different depths, that’s why DESeq2 normalises (size factors) next class. Nearly half the genes have zero reads everywhere: not expressed in airway muscle cells. renderPlot({ }) = your week 12 ggplot2, wrapped.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="step-4-pca-do-the-samples-group" class="slide level2 smaller">
+<h2>Step 4 · PCA: do the samples group? 🎯</h2>
+<p>8 samples × 63 677 genes → <strong>2 numbers per sample</strong> (PC1, PC2) that keep most of the differences</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a>dds <span class="ot">&lt;-</span> <span class="fu">DESeqDataSet</span>(airway, <span class="at">design =</span> <span class="sc">~</span> cell <span class="sc">+</span> dex)   <span class="co"># dds = DESeq data set</span></span>
+<span id="cb14-2"><a></a>dds<span class="sc">$</span>dex <span class="ot">&lt;-</span> <span class="fu">relevel</span>(dds<span class="sc">$</span>dex, <span class="at">ref =</span> <span class="st">"untrt"</span>)           <span class="co"># untreated = the baseline</span></span>
+<span id="cb14-3"><a></a>vsd <span class="ot">&lt;-</span> <span class="fu">vst</span>(dds)                                      <span class="co"># variance-stabilised counts</span></span>
+<span id="cb14-4"><a></a>pca <span class="ot">&lt;-</span> <span class="fu">plotPCA</span>(vsd, <span class="at">intgroup =</span> <span class="fu">c</span>(<span class="st">"dex"</span>, <span class="st">"cell"</span>), <span class="at">returnData =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb14-5"><a></a><span class="fu">attr</span>(pca, <span class="st">"percentVar"</span>)                              <span class="co"># 0.41 0.26</span></span>
+<span id="cb14-6"><a></a><span class="fu">saveRDS</span>(pca, <span class="st">"data/pca.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<ul>
+<li><code>design = ~ cell + dex</code>: compare treated vs untreated <strong>within each donor</strong> 🧑‍🤝‍🧑</li>
+<li><code>vst()</code>: raw counts are dominated by the big genes; this puts them on a fair, log-like scale ⚖️</li>
+<li><code>returnData = TRUE</code>: give me the <strong>numbers</strong>, I’ll draw them myself 🎨</li>
+</ul>
+<aside class="notes">
+<p>42–50 min. PCA = rotate the data so that the 1st axis shows the biggest differences between samples. PC1 explains 41% of the variance, PC2 26%. dds is the conventional name in every DESeq2 tutorial, that’s why we keep it. relevel: otherwise “trt” vs “untrt” goes alphabetically.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="step-4-pca-tab-with-the-first-input" class="slide level2 smaller">
+<h2>Step 4 · PCA tab with the first input 🎚️</h2>
+<div class="sourceCode" id="cb15" data-code-line-numbers="1,4,6,10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a>pca <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/pca.rds"</span>)                            <span class="co"># top</span></span>
+<span id="cb15-2"><a></a></span>
+<span id="cb15-3"><a></a><span class="fu">tabPanel</span>(<span class="st">"PCA"</span>,                                           <span class="co"># ui</span></span>
+<span id="cb15-4"><a></a>  <span class="fu">radioButtons</span>(<span class="st">"colour_by"</span>, <span class="st">"Colour by"</span>, <span class="at">choices =</span> <span class="fu">c</span>(<span class="st">"dex"</span>, <span class="st">"cell"</span>), <span class="at">inline =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb15-5"><a></a>  <span class="fu">plotOutput</span>(<span class="st">"pca_plot"</span>)</span>
+<span id="cb15-6"><a></a>)</span>
+<span id="cb15-7"><a></a></span>
+<span id="cb15-8"><a></a>output<span class="sc">$</span>pca_plot <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({                           <span class="co"># server</span></span>
+<span id="cb15-9"><a></a>  <span class="fu">ggplot</span>(pca, <span class="fu">aes</span>(<span class="at">x =</span> PC1, <span class="at">y =</span> PC2, <span class="at">colour =</span> .data[[input<span class="sc">$</span>colour_by]])) <span class="sc">+</span></span>
+<span id="cb15-10"><a></a>    <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb15-11"><a></a>    <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
+<span id="cb15-12"><a></a>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<p>Click <em>dex</em> / <em>cell</em>: the plot redraws <strong>by itself</strong> 🤯 Shiny sees <code>input$colour_by</code> inside <code>renderPlot</code>.</p>
+<ul>
+<li>colour by <strong>dex</strong> → PC1 (41%) splits untreated | treated: the drug matters most 💊</li>
+<li>colour by <strong>cell</strong> → PC2 (26%) separates the donors 🧑‍🤝‍🧑</li>
+</ul>
+<p><code>.data[["dex"]]</code> = “the column whose name is in this string” (<code>input$</code> always gives a string)</p>
+<aside class="notes">
+<p>50–58 min. First reactivity moment: let them click for a minute. Without .data[[ ]], colour = input$colour_by would colour everything by the constant text “dex”.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="when-it-breaks" class="slide level2 smaller">
+<h2>When it breaks 🔧</h2>
 <table class="caption-top">
+<colgroup>
+<col style="width: 40%">
+<col style="width: 32%">
+<col style="width: 28%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>You wrote by hand (weeks 3–12)</th>
-<th>Biostrings</th>
+<th>You see</th>
+<th>Why</th>
+<th>Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>gc_content()</code></td>
-<td><code>letterFrequency(x, "GC", as.prob = TRUE)</code></td>
+<td><code>Error: unexpected symbol</code></td>
+<td>missing <strong>comma</strong> between pieces of <code>ui</code></td>
+<td>a comma after <code>)</code> of the previous tabPanel</td>
 </tr>
 <tr class="even">
-<td>counting letters with a dict</td>
-<td><code>alphabetFrequency()</code></td>
+<td>the tab is there but <strong>empty</strong></td>
+<td>ID in <code>ui</code> ≠ name in <code>output$</code></td>
+<td>same spelling: <code>"pca_plot"</code> ↔︎ <code>output$pca_plot</code></td>
 </tr>
 <tr class="odd">
-<td>reverse complement with a loop</td>
-<td><code>reverseComplement()</code></td>
+<td><code>cannot open file 'data/pca.rds'</code></td>
+<td>the analysis step wasn’t run, or wrong folder</td>
+<td>run it in <code>analysis.R</code>; open the <strong>project</strong></td>
 </tr>
 <tr class="even">
-<td>codon table + loop</td>
-<td><code>translate()</code></td>
+<td><code>could not find function "ggplot"</code></td>
+<td><code>library(ggplot2)</code> missing in <code>app.R</code></td>
+<td>the app only knows what <strong><code>app.R</code></strong> loads</td>
+</tr>
+<tr class="odd">
+<td>the Console doesn’t respond</td>
+<td>the app is still running</td>
+<td>🛑 Stop</td>
 </tr>
 </tbody>
 </table>
+<p>Full <code>app.R</code> after every step: <a href="https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app/steps"><code>shiny-app/steps/</code></a> 🔍</p>
 <aside class="notes">
-<p>27–32 min. [[1]] = take the sequence out of the set (like a list). 38 ATGs, but only one starts the protein (position 143). Writing them yourself was the point: now you know what these functions do. ATG appears many times: which one is the real start? → next step.</p>
+<p>58–61 min. The “app only knows app.R” row is new compared to scripts: objects in the Console/Environment are NOT visible to the app when it is started by Run App.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -544,141 +675,20 @@ Klaudia Brzezińska
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
-</div>
 </section>
-<section id="step-5-where-is-the-protein-coding-part" class="slide level2 smaller">
-<h2>Step 5 · Where is the protein-coding part? ✂️</h2>
-<p>An mRNA = 5’ UTR + <strong>coding sequence (CDS)</strong> + 3’ UTR. NCBI can give the CDS alone:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a>cds_fasta <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>, <span class="at">rettype =</span> <span class="st">"fasta_cds_na"</span>)</span>
-<span id="cb8-2"><a></a><span class="fu">writeLines</span>(cds_fasta, <span class="st">"data/tp53_cds.fasta"</span>)</span>
-<span id="cb8-3"><a></a>tp53_cds <span class="ot">&lt;-</span> <span class="fu">readDNAStringSet</span>(<span class="st">"data/tp53_cds.fasta"</span>)[[<span class="dv">1</span>]]</span>
-<span id="cb8-4"><a></a></span>
-<span id="cb8-5"><a></a><span class="fu">length</span>(tp53_cds)                          <span class="co"># 1182 bp = 394 codons</span></span>
-<span id="cb8-6"><a></a><span class="fu">start</span>(<span class="fu">matchPattern</span>(tp53_cds, tp53_seq))   <span class="co"># 143 → the CDS starts at base 143 of the mRNA</span></span>
-<span id="cb8-7"><a></a><span class="fu">translate</span>(tp53_cds)                       <span class="co"># MEEPQSDPSVEPPLSQETFSDLWKLL…KTEGPDSD*  (394 letters)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<p>The header says it too: <code>[location=143..1324]</code> · 2512 bp mRNA, only <strong>1182 bp</strong> code for protein 🤯</p>
-<p>🧰 <code>matchPattern()</code> also takes a whole sequence as the pattern · in <code>translate()</code>, <code>*</code> = stop codon</p>
-<aside class="notes">
-<p>32–37 min. 1182 / 3 = 394 codons = 393 amino acids + stop. Ask: why is translate() of the whole mRNA nonsense? (starts in the UTR, wrong reading frame). matchPattern uses Boyer-Moore for exact matches.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="step-6-the-protein-and-a-check" class="slide level2 smaller">
-<h2>Step 6 · The protein, and a check ✅</h2>
-<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>p53_fasta <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"protein"</span>, <span class="at">id =</span> <span class="st">"NP_000537"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)</span>
-<span id="cb9-2"><a></a><span class="fu">writeLines</span>(p53_fasta, <span class="st">"data/p53_protein.fasta"</span>)</span>
-<span id="cb9-3"><a></a>p53 <span class="ot">&lt;-</span> <span class="fu">readAAStringSet</span>(<span class="st">"data/p53_protein.fasta"</span>)[[<span class="dv">1</span>]]      <span class="co"># AA, not DNA!</span></span>
-<span id="cb9-4"><a></a></span>
-<span id="cb9-5"><a></a><span class="fu">length</span>(p53)                                                <span class="co"># 393 amino acids</span></span>
-<span id="cb9-6"><a></a><span class="fu">as.character</span>(<span class="fu">translate</span>(tp53_cds)) <span class="sc">==</span> <span class="fu">paste0</span>(<span class="fu">as.character</span>(p53), <span class="st">"*"</span>)   <span class="co"># TRUE 🎉</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a><span class="fu">alphabetFrequency</span>(p53)[<span class="fu">c</span>(<span class="st">"P"</span>, <span class="st">"S"</span>, <span class="st">"L"</span>)]   <span class="co"># prolines, serines, leucines</span></span>
-<span id="cb10-2"><a></a><span class="fu">letterFrequency</span>(p53, <span class="st">"DE"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>) <span class="co"># share of acidic amino acids</span></span>
-<span id="cb10-3"><a></a><span class="fu">matchPattern</span>(<span class="st">"LLPE"</span>, p53)                  <span class="co"># a motif: positions 25–28</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>💡 Our translation = NCBI’s protein: two independent routes, same answer. <strong>Always check your work like this</strong> 🔁</p>
-<aside class="notes">
-<p>37–42 min. Same functions as for DNA, only the alphabet changes (20 amino acids instead of 4 bases). readDNAStringSet on a protein file is an error (L, P are not DNA): show once.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="step-7-its-names-in-other-databases" class="slide level2 smaller">
-<h2>Step 7 · Its names in other databases 🏷️</h2>
-<p>Every database has its own ID. Converting = half of bioinformatics 😅</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a>AnnotationDbi<span class="sc">::</span><span class="fu">select</span>(org.Hs.eg.db, <span class="at">keys =</span> <span class="st">"TP53"</span>, <span class="at">keytype =</span> <span class="st">"SYMBOL"</span>,</span>
-<span id="cb11-2"><a></a>                      <span class="at">columns =</span> <span class="fu">c</span>(<span class="st">"ENTREZID"</span>, <span class="st">"ENSEMBL"</span>, <span class="st">"UNIPROT"</span>, <span class="st">"MAP"</span>))</span>
-<span id="cb11-3"><a></a><span class="co">#   SYMBOL ENTREZID         ENSEMBL    UNIPROT     MAP</span></span>
-<span id="cb11-4"><a></a><span class="co"># 1   TP53     7157 ENSG00000141510     P04637 17p13.1</span></span>
-<span id="cb11-5"><a></a><span class="co"># 2   TP53     7157 ENSG00000141510     K7PPA8 17p13.1     … 7 rows: 7 UniProt entries!</span></span>
-<span id="cb11-6"><a></a></span>
-<span id="cb11-7"><a></a><span class="fu">mapIds</span>(org.Hs.eg.db, <span class="at">keys =</span> <span class="fu">c</span>(<span class="st">"TP53"</span>, <span class="st">"BRCA1"</span>, <span class="st">"ALB"</span>), <span class="at">keytype =</span> <span class="st">"SYMBOL"</span>, <span class="at">column =</span> <span class="st">"ENSEMBL"</span>)</span>
-<span id="cb11-8"><a></a><span class="co">#              TP53             BRCA1               ALB</span></span>
-<span id="cb11-9"><a></a><span class="co"># "ENSG00000141510" "ENSG00000012048" "ENSG00000163631"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<p>🧰 <code>select()</code> = <strong>all</strong> matches (one gene → 7 rows) · <code>mapIds()</code> = <strong>one</strong> answer per gene · <code>keytypes()</code> = what you can convert</p>
-<p>Also inside: GO terms. TP53 has 207 annotations (116 biological process, 53 molecular function, 38 cellular component) 🧩</p>
-<aside class="notes">
-<p>42–46 min. org.Hs.eg.db is offline (a local database). Mouse: org.Mm.eg.db, fly: org.Dm.eg.db. Write AnnotationDbi::select() in full: see the setup slide. P04637 is the main (reviewed) UniProt entry; the other 6 are unreviewed fragments/isoforms. P04637 → uniprot.org for protein structure.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="step-8-a-one-table-report" class="slide level2 smaller">
-<h2>Step 8 · A one-table report 📋</h2>
-<div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>report <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb12-2"><a></a>  <span class="at">symbol      =</span> <span class="st">"TP53"</span>,</span>
-<span id="cb12-3"><a></a>  <span class="at">name        =</span> gene_info<span class="sc">$</span>description,</span>
-<span id="cb12-4"><a></a>  <span class="at">location    =</span> gene_info<span class="sc">$</span>maplocation,</span>
-<span id="cb12-5"><a></a>  <span class="at">ensembl     =</span> <span class="fu">mapIds</span>(org.Hs.eg.db, <span class="st">"TP53"</span>, <span class="at">keytype =</span> <span class="st">"SYMBOL"</span>, <span class="at">column =</span> <span class="st">"ENSEMBL"</span>),</span>
-<span id="cb12-6"><a></a>  <span class="at">mrna        =</span> <span class="fu">names</span>(tp53_mrna),</span>
-<span id="cb12-7"><a></a>  <span class="at">mrna_bp     =</span> <span class="fu">length</span>(tp53_seq),</span>
-<span id="cb12-8"><a></a>  <span class="at">cds_bp      =</span> <span class="fu">length</span>(tp53_cds),</span>
-<span id="cb12-9"><a></a>  <span class="at">protein_aa  =</span> <span class="fu">length</span>(p53),</span>
-<span id="cb12-10"><a></a>  <span class="at">gc          =</span> <span class="fu">round</span>(<span class="fu">letterFrequency</span>(tp53_seq, <span class="st">"GC"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)[[<span class="dv">1</span>]], <span class="dv">3</span>)</span>
-<span id="cb12-11"><a></a>)</span>
-<span id="cb12-12"><a></a><span class="fu">write.csv</span>(report, <span class="st">"results/tp53_report.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<p>Every number came from code, so for another gene you only change a few IDs 🔁</p>
-<p>That’s the point of scripts: tomorrow your supervisor asks for <strong>BRCA1</strong>, and it takes 2 minutes ⏱️</p>
-<aside class="notes">
-<p>46–48 min. Show the CSV opened in RStudio’s viewer. Next slide: they do exactly this for their own gene.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="your-turn-your-own-gene" class="slide level2 smaller">
-<h2>Your turn: your own gene 🧬</h2>
-<p>⏱️ 22 min · breakout rooms · pairs · file <strong><code>scripts/gene_report.R</code></strong></p>
-<p>A gene from <strong>your project</strong> (or <em>BRCA1</em>, <em>INS</em>, <em>CFTR</em>, <em>HBB</em>…), steps 1–8:</p>
+<section id="your-turn-improve-the-dashboard" class="slide level2 smaller">
+<h2>Your turn: improve the dashboard 🚀</h2>
+<p>⏱️ 13 min · pairs · pick <strong>two</strong>:</p>
 <ol type="1">
-<li>Gene ID, location, aliases, summary (<code>db = "gene"</code>)</li>
-<li>The record table: how many records? Which <code>NM_</code> is the reference? (NCBI Gene page → MANE Select)</li>
-<li>Download the mRNA <strong>once</strong> (<code>if (!file.exists(...))</code>)</li>
-<li>Length, GC, CG pairs</li>
-<li>The CDS: length, where it starts in the mRNA, <code>translate()</code></li>
-<li>The protein: does it match your translation? 7–8. Ensembl + UniProt IDs → <code>results/&lt;gene&gt;_report.csv</code></li>
+<li>🎨 <strong>Quality:</strong> a <code>radioButtons("fill_by", …)</code> to colour the bars by <code>dex</code> or <code>cell</code> (copy the PCA idea)</li>
+<li>🏷️ <strong>PCA:</strong> axis labels with the % of variance: <code>labs(x = paste0("PC1: ", round(100 * attr(pca, "percentVar")[1]), "% of variance"))</code></li>
+<li>🔢 <strong>Samples:</strong> above the table, a <code>textOutput</code> saying <em>“8 samples from 4 donors”</em>, computed with <code>nrow()</code> and <code>length(unique())</code></li>
+<li>✍️ <strong>About:</strong> your name, a link <code>a("airway", href = "https://bioconductor.org/packages/airway")</code>, an <code>hr()</code></li>
 </ol>
-<p>💡 <strong>Bonus:</strong> put steps 1–8 into a function <code>gene_report(symbol, mrna_id, protein_id)</code> 🧩</p>
+<p>▶️ After every change: Run App. Broken? Compare with <a href="https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app/steps"><code>steps/step04.R</code></a></p>
 <aside class="notes">
-<p>48–70 min. Check-ins at 10 and 18 min. Common issues: wrong record (NC_ chromosome!), forgetting [[1]], the 3 requests/second limit when 20 people search at once (wait and retry), loading dplyr before Bioconductor.</p>
+<p>61–74 min. 1 and 2 tested. For 3: output<span class="math inline">\(n_samples &lt;- renderText(paste(nrow(samples), "samples from",
+length(unique(samples\)</span>cell)), “donors”)). Walk around, help with commas.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -691,8 +701,8 @@ Klaudia Brzezińska
           display:block!important;
       }</style></aside>
 </section>
-<section id="wrap-up-your-new-toolbox" class="slide level2 smaller">
-<h2>Wrap-up: your new toolbox 🧰</h2>
+<section id="wrap-up" class="slide level2 smaller">
+<h2>Wrap-up 🧰</h2>
 <table class="caption-top">
 <colgroup>
 <col style="width: 29%">
@@ -700,45 +710,34 @@ Klaudia Brzezińska
 </colgroup>
 <thead>
 <tr class="header">
-<th>Task</th>
-<th>Function</th>
+<th>Today you used</th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>search NCBI</td>
-<td><code>entrez_search(db, term, retmax)</code></td>
+<td>🧬 Bioconductor</td>
+<td><code>SummarizedExperiment</code>: <code>assay()</code> · <code>colData()</code> · <code>$</code></td>
 </tr>
 <tr class="even">
-<td>look before downloading</td>
-<td><code>entrez_summary()</code> · <code>extract_from_esummary()</code></td>
+<td>📊 statistics</td>
+<td><code>colSums()</code> · <code>DESeqDataSet()</code> · <code>vst()</code> · <code>plotPCA(returnData = TRUE)</code></td>
 </tr>
 <tr class="odd">
-<td>download</td>
-<td><code>entrez_fetch(db, id, rettype)</code></td>
+<td>💾 files</td>
+<td><code>saveRDS()</code> in the analysis · <code>readRDS()</code> in the app</td>
 </tr>
 <tr class="even">
-<td>read sequences</td>
-<td><code>readDNAStringSet()</code> · <code>readAAStringSet()</code></td>
-</tr>
-<tr class="odd">
-<td>look inside</td>
-<td><code>letterFrequency()</code> · <code>alphabetFrequency()</code> · <code>dinucleotideFrequency()</code></td>
-</tr>
-<tr class="even">
-<td>find, cut, translate</td>
-<td><code>matchPattern()</code> · <code>subseq()</code> · <code>translate()</code></td>
-</tr>
-<tr class="odd">
-<td>convert IDs</td>
-<td><code>mapIds()</code> · <code>AnnotationDbi::select()</code></td>
+<td>✨ Shiny</td>
+<td><code>fluidPage()</code> · <code>tabsetPanel()</code> · <code>tabPanel()</code> · <code>radioButtons()</code> · <code>renderPlot()</code> · <code>renderTable()</code></td>
 </tr>
 </tbody>
 </table>
 <div class="fragment">
-<p>Next block, tutorial 2: <strong>your first Shiny app</strong>: an interactive explorer for real RNA-seq results, brick by brick 🧱✨</p>
+<p>Next class: <strong>which genes changed?</strong> DESeq2 → a live volcano plot with sliders, a gene picker, what the genes do, and a download button 🌋🎚️💾</p>
+<p><strong>Keep the <code>airway-dashboard</code> project!</strong> We continue from it 📁</p>
 <aside class="notes">
-<p>70–80 min. No homework this week. Ask them to install before next block: install.packages(c(“shiny”, “DT”)) (fast). Optional, to rebuild the app data: BiocManager::install(c(“DESeq2”, “airway”))</p>
+<p>74–80 min. No homework. If someone’s install failed: fix it before next class, or use Plan B (ready data).</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
