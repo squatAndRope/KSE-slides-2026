@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.7.33">
 
   <meta name="author" content="Klaudia Brzezińska">
-  <title>Programming and Computing Basics – Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq</title>
+  <title>Programming and Computing Basics – Week 13 · Block 2 — Tutorial: what does a drug do to cells?</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -193,7 +193,7 @@
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq</h1>
+  <h1 class="title">Week 13 · Block 2 — Tutorial: what does a drug do to cells?</h1>
   <p class="subtitle">Programming and Computing Basics · KSE 2026</p>
 
 <div class="quarto-title-authors">
@@ -205,102 +205,56 @@ Klaudia Brzezińska
 </div>
 
 </section>
-<section id="warm-up" class="slide level2 smaller">
-<h2>Warm-up 🔥</h2>
-<p>⏱️ 5 min · RStudio</p>
-<p>From memory, without your notes:</p>
-<ol type="1">
-<li>Install a Bioconductor package: which function? 📦</li>
-<li>Download the FASTA of <code>NM_000546</code> and read it into Biostrings 🌐</li>
-<li>Its GC content 🧬</li>
-</ol>
-<p>Then: is <code>ENSG00000141510</code> the same gene as <code>TP53</code>? How would you check? 🤔</p>
-<aside class="notes">
-<p>0–5 min. 1: BiocManager::install(). 2: entrez_fetch + writeLines + readDNAStringSet. 3: letterFrequency(…, as.prob = TRUE). The last question leads into the annotation slides: yes, it is TP53’s Ensembl ID.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="one-gene-many-names" class="slide level2 smaller">
-<h2>One gene, many names 🏷️</h2>
-<p>Converting IDs is half of bioinformatics 😅 Symbol ↔︎ Ensembl ↔︎ Entrez:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="st">"org.Hs.eg.db"</span>)     <span class="co"># human annotation, offline (Mm = mouse, Dm = fly…)</span></span>
-<span id="cb1-2"><a></a><span class="fu">library</span>(org.Hs.eg.db)</span>
-<span id="cb1-3"><a></a></span>
-<span id="cb1-4"><a></a><span class="fu">mapIds</span>(org.Hs.eg.db, <span class="at">keys =</span> <span class="fu">c</span>(<span class="st">"TP53"</span>, <span class="st">"BRCA1"</span>, <span class="st">"ALB"</span>),</span>
-<span id="cb1-5"><a></a>       <span class="at">keytype =</span> <span class="st">"SYMBOL"</span>, <span class="at">column =</span> <span class="st">"ENSEMBL"</span>)</span>
-<span id="cb1-6"><a></a><span class="co">#              TP53             BRCA1               ALB</span></span>
-<span id="cb1-7"><a></a><span class="co"># "ENSG00000141510" "ENSG00000012048" "ENSG00000163631"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<p>Several columns at once = a table:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a>AnnotationDbi<span class="sc">::</span><span class="fu">select</span>(org.Hs.eg.db, <span class="at">keys =</span> <span class="fu">c</span>(<span class="st">"TP53"</span>, <span class="st">"BRCA1"</span>), <span class="at">keytype =</span> <span class="st">"SYMBOL"</span>,</span>
-<span id="cb2-2"><a></a>                      <span class="at">columns =</span> <span class="fu">c</span>(<span class="st">"ENTREZID"</span>, <span class="st">"ENSEMBL"</span>, <span class="st">"GENENAME"</span>))</span>
-<span id="cb2-3"><a></a><span class="co">#   SYMBOL ENTREZID         ENSEMBL                    GENENAME</span></span>
-<span id="cb2-4"><a></a><span class="co"># 1   TP53     7157 ENSG00000141510           tumor protein p53</span></span>
-<span id="cb2-5"><a></a><span class="co"># 2  BRCA1      672 ENSG00000012048 BRCA1 DNA repair associated</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p><code>keytypes(org.Hs.eg.db)</code>: SYMBOL, ENTREZID, ENSEMBL, UNIPROT, GO, REFSEQ… 🗝️</p>
-<aside class="notes">
-<p>5–10 min. org.Hs.eg.db = a local database, fast and works offline. biomaRt = online, everything Ensembl has, but the server is sometimes slow or down. Plan B output: BRCA1 chr17 43044292–43170245; TP53 chr17 7661779–7687546. keytypes(org.Hs.eg.db) lists what you can convert between.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="ensembl-online-biomart" class="slide level2 smaller">
-<h2>Ensembl online: biomaRt 🌍</h2>
-<p>More details (positions, transcripts, other species) live in <strong>Ensembl</strong>: <code>biomaRt</code> asks it online</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">library</span>(biomaRt)</span>
-<span id="cb3-2"><a></a>mart <span class="ot">&lt;-</span> <span class="fu">useEnsembl</span>(<span class="at">biomart =</span> <span class="st">"genes"</span>, <span class="at">dataset =</span> <span class="st">"hsapiens_gene_ensembl"</span>)</span>
-<span id="cb3-3"><a></a><span class="fu">getBM</span>(<span class="at">attributes =</span> <span class="fu">c</span>(<span class="st">"hgnc_symbol"</span>, <span class="st">"chromosome_name"</span>, <span class="st">"start_position"</span>, <span class="st">"end_position"</span>),</span>
-<span id="cb3-4"><a></a>      <span class="at">filters =</span> <span class="st">"hgnc_symbol"</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"TP53"</span>, <span class="st">"BRCA1"</span>), <span class="at">mart =</span> mart)</span>
-<span id="cb3-5"><a></a><span class="co">#   hgnc_symbol chromosome_name start_position end_position</span></span>
-<span id="cb3-6"><a></a><span class="co"># 1       BRCA1              17       43044292     43170245</span></span>
-<span id="cb3-7"><a></a><span class="co"># 2        TP53              17        7661779      7687546</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="the-task" class="slide level2 smaller">
+<h2>The task 📨</h2>
+<blockquote>
+<p><em>“Airway cells were treated with <strong>dexamethasone</strong> (an asthma steroid) and their RNA sequenced. Which genes respond, and what do they do? Figures for the group meeting, please.”</em></p>
+</blockquote>
 <div class="fragment">
 <table class="caption-top">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 55%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
-<th><strong>org.Hs.eg.db</strong></th>
-<th><strong>biomaRt</strong></th>
+<th>Step</th>
+<th>Question</th>
+<th>Tool</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>where</td>
-<td>on your disk 💾</td>
-<td>Ensembl server 🌍</td>
+<td>1</td>
+<td>What is in the data?</td>
+<td><code>SummarizedExperiment</code></td>
 </tr>
 <tr class="even">
-<td>speed</td>
-<td>instant</td>
-<td>seconds, sometimes down</td>
+<td>2–3</td>
+<td>Is the data OK? Do the samples group as expected?</td>
+<td><code>colSums()</code>, PCA</td>
 </tr>
 <tr class="odd">
-<td>what</td>
-<td>ID conversion</td>
-<td>everything Ensembl has, any species</td>
+<td>4–5</td>
+<td>Which genes changed? With names</td>
+<td><code>DESeq2</code>, <code>org.Hs.eg.db</code></td>
+</tr>
+<tr class="even">
+<td>6–7</td>
+<td>Show it: volcano plot, one gene up close</td>
+<td><code>ggplot2</code></td>
+</tr>
+<tr class="odd">
+<td>8–9</td>
+<td>What do these genes do? Save everything</td>
+<td><code>clusterProfiler</code></td>
 </tr>
 </tbody>
 </table>
+<p>Real data (Himes et al.&nbsp;2014): 4 cell lines × untreated/treated = 8 samples 🧫</p>
 <aside class="notes">
-<p>10–13 min. Other species: dataset = “mmusculus_gene_ensembl” etc.; listDatasets(useEnsembl(“genes”)) lists them. If the server is down, the output is on the slide: that’s plan B.</p>
+<p>0–4 min. Same tutorial format as last block: they type along in scripts/rnaseq.R.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -314,41 +268,21 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="genes-as-coordinates-genomicranges" class="slide level2 smaller">
-<h2>Genes as coordinates: GenomicRanges 📍</h2>
-<p>A gene = <strong>chromosome + start + end</strong>. <code>GRanges</code> = a vector of such intervals</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">library</span>(GenomicRanges)</span>
-<span id="cb4-2"><a></a>gene_ranges <span class="ot">&lt;-</span> <span class="fu">GRanges</span>(<span class="at">seqnames =</span> <span class="fu">c</span>(<span class="st">"chr17"</span>, <span class="st">"chr17"</span>),</span>
-<span id="cb4-3"><a></a>              <span class="at">ranges   =</span> <span class="fu">IRanges</span>(<span class="at">start =</span> <span class="fu">c</span>(<span class="dv">43044292</span>, <span class="dv">7661779</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">43170245</span>, <span class="dv">7687546</span>)),</span>
-<span id="cb4-4"><a></a>              <span class="at">symbol   =</span> <span class="fu">c</span>(<span class="st">"BRCA1"</span>, <span class="st">"TP53"</span>))        <span class="co"># the biomaRt output, as ranges</span></span>
-<span id="cb4-5"><a></a><span class="fu">width</span>(gene_ranges)                                           <span class="co"># 125954 25768  (bp)</span></span>
-<span id="cb4-6"><a></a><span class="fu">subsetByOverlaps</span>(gene_ranges, <span class="fu">GRanges</span>(<span class="st">"chr17"</span>, <span class="fu">IRanges</span>(<span class="dv">7000000</span>, <span class="dv">8000000</span>)))   <span class="co"># → only TP53</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="setup" class="slide level2 smaller">
+<h2>Setup 📦</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">c</span>(<span class="st">"DESeq2"</span>, <span class="st">"airway"</span>, <span class="st">"org.Hs.eg.db"</span>, <span class="st">"clusterProfiler"</span>))   <span class="co"># once, 10+ min ☕</span></span>
+<span id="cb1-2"><a></a></span>
+<span id="cb1-3"><a></a><span class="fu">library</span>(DESeq2)            <span class="co"># RNA-seq statistics</span></span>
+<span id="cb1-4"><a></a><span class="fu">library</span>(airway)            <span class="co"># the data, as an R package</span></span>
+<span id="cb1-5"><a></a><span class="fu">library</span>(org.Hs.eg.db)      <span class="co"># gene IDs → names</span></span>
+<span id="cb1-6"><a></a><span class="fu">library</span>(clusterProfiler)   <span class="co"># what do genes do?</span></span>
+<span id="cb1-7"><a></a><span class="fu">library</span>(dplyr)             <span class="co"># ⚠️ last, so select() / count() are dplyr's</span></span>
+<span id="cb1-8"><a></a><span class="fu">library</span>(ggplot2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
-<p>⚠️ <strong>Same gene, two addresses</strong>: in <code>airway</code>, TP53 sits at <code>17:7565097-7590856</code></p>
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>genome build</th>
-<th>TP53 starts at</th>
-<th>used by</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>GRCh37 (hg19)</td>
-<td>7 565 097</td>
-<td>airway, older papers</td>
-</tr>
-<tr class="even">
-<td>GRCh38 (hg38)</td>
-<td>7 661 779</td>
-<td>Ensembl today, biomaRt</td>
-</tr>
-</tbody>
-</table>
-<p>Always check <strong>which build</strong> your coordinates come from 🧭</p>
+<p>RNA-seq in one sentence: count how many RNA fragments come from each gene in each sample. More reads = more active gene 📈</p>
+<p>Where such data lives: <strong>GEO</strong> (<code>GEOquery::getGEO("GSE52778")</code> = this study) · <strong>SRA</strong> (raw reads) · Bioconductor data packages (<code>airway</code>) 📚</p>
 <aside class="notes">
-<p>13–18 min. Python: pyranges. GRanges is also inside every SummarizedExperiment: rowRanges(airway). subsetByOverlaps(airway, GRanges(“17”, IRanges(7550000, 7600000))) → ATP1B2, WRAP53, TP53, RP11-199F11.2 (airway writes “17”, not “chr17”: another naming trap). Mixing builds = silently wrong overlaps.</p>
+<p>4–8 min. airway is the cleaned version of GSE52778. Counting reads (alignment, featureCounts / salmon) happens before R, on a server: we start from the count table, as you usually do in R.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -362,96 +296,53 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="ready-made-datasets" class="slide level2 smaller">
-<h2>Ready-made datasets 📚</h2>
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>Where</th>
-<th>How in R</th>
-<th>You get</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>GEO</strong></td>
-<td><code>GEOquery::getGEO("GSE52778")</code></td>
-<td>samples + files</td>
-</tr>
-<tr class="even">
-<td><strong>data packages</strong></td>
-<td><code>library(airway)</code></td>
-<td>a whole experiment</td>
-</tr>
-<tr class="odd">
-<td>any <strong>URL</strong></td>
-<td><code>download.file(url, "data/file.csv")</code></td>
-<td>a file on disk</td>
-</tr>
-</tbody>
-</table>
-<div class="fragment">
-<p><code>airway</code>: real RNA-seq, human airway cells <strong>± dexamethasone</strong> (Himes et al.&nbsp;2014)</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="st">"airway"</span>)</span>
-<span id="cb5-2"><a></a><span class="fu">library</span>(airway)</span>
-<span id="cb5-3"><a></a><span class="fu">data</span>(airway)</span>
-<span id="cb5-4"><a></a>airway         <span class="co"># RangedSummarizedExperiment · dim: 63677 8 (genes × samples)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p><strong>SummarizedExperiment</strong> = counts <code>assay()</code> + samples <code>colData()</code> + genes <code>rowData()</code>, one object 📦</p>
-<aside class="notes">
-<p>18–21 min. GSE52778 is exactly the airway study in GEO: the data package is the cleaned-up version. getGEO() now returns a list of SummarizedExperiment: colData(gse[[1]]) = 16 samples (title N61311_untreated, N61311_Dex…), 0 genes, because for RNA-seq the counts sit in supplementary files (getGEOSuppFiles(“GSE52778”)). SummarizedExperiment is the standard container in Bioconductor: DESeq2, edgeR etc. all take it.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="inside-a-summarizedexperiment" class="slide level2 smaller">
-<h2>Inside a SummarizedExperiment 📦</h2>
-<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="fu">assay</span>(airway)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]          <span class="co"># counts: genes × samples</span></span>
-<span id="cb6-2"><a></a><span class="co">#                 SRR1039508 SRR1039509 SRR1039512 SRR1039513</span></span>
-<span id="cb6-3"><a></a><span class="co"># ENSG00000000003        679        448        873        408</span></span>
-<span id="cb6-4"><a></a><span class="co"># ENSG00000000005          0          0          0          0</span></span>
-<span id="cb6-5"><a></a><span class="co"># ENSG00000000419        467        515        621        365</span></span>
-<span id="cb6-6"><a></a></span>
-<span id="cb6-7"><a></a><span class="fu">colData</span>(airway)[, <span class="fu">c</span>(<span class="st">"cell"</span>, <span class="st">"dex"</span>)]          <span class="co"># one row per sample: cell line, untrt / trt</span></span>
-<span id="cb6-8"><a></a><span class="fu">rowData</span>(airway)[, <span class="fu">c</span>(<span class="st">"gene_name"</span>, <span class="st">"gene_biotype"</span>)]  <span class="co"># one row per gene: TSPAN6 protein_coding …</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="step-1-what-is-in-the-data" class="slide level2 smaller">
+<h2>Step 1 · What is in the data? 📦</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">data</span>(airway)</span>
+<span id="cb2-2"><a></a>airway                        <span class="co"># class: RangedSummarizedExperiment · dim: 63677 8</span></span>
+<span id="cb2-3"><a></a></span>
+<span id="cb2-4"><a></a><span class="fu">assay</span>(airway)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]       <span class="co"># the counts: genes × samples</span></span>
+<span id="cb2-5"><a></a><span class="co">#                 SRR1039508 SRR1039509 SRR1039512 SRR1039513</span></span>
+<span id="cb2-6"><a></a><span class="co"># ENSG00000000003        679        448        873        408</span></span>
+<span id="cb2-7"><a></a><span class="co"># ENSG00000000005          0          0          0          0</span></span>
+<span id="cb2-8"><a></a><span class="co"># ENSG00000000419        467        515        621        365</span></span>
+<span id="cb2-9"><a></a></span>
+<span id="cb2-10"><a></a><span class="fu">colData</span>(airway)[, <span class="fu">c</span>(<span class="st">"cell"</span>, <span class="st">"dex"</span>)]     <span class="co"># one row per sample: cell line, untrt / trt</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>SummarizedExperiment</th>
-<th>Python 🐍 (scanpy AnnData)</th>
 <th>What</th>
+<th>Python 🐍 (AnnData)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>assay()</code></td>
-<td><code>.X</code></td>
 <td>the numbers</td>
+<td><code>.X</code></td>
 </tr>
 <tr class="even">
 <td><code>colData()</code></td>
+<td>about the <strong>samples</strong></td>
 <td><code>.obs</code></td>
-<td>about the samples</td>
 </tr>
 <tr class="odd">
 <td><code>rowData()</code></td>
+<td>about the <strong>genes</strong> (<code>gene_name</code>, <code>gene_biotype</code>…)</td>
 <td><code>.var</code></td>
-<td>about the genes</td>
 </tr>
 </tbody>
 </table>
-<p><code>airway$dex</code> = a column of <code>colData()</code>, like <code>df$col</code> 💡</p>
+<p>Three tables that always stay in sync. <code>airway$dex</code> = a column of <code>colData()</code>, like <code>df$col</code> 💡</p>
 <aside class="notes">
-<p>21–25 min. Three tables that always stay in sync: subset genes or samples and all three follow. sum(rowSums(assay(airway)) == 0) → 30208 genes never seen: normal for RNA-seq.</p>
+<p>8–13 min. Ask: why are rows Ensembl IDs, not names? (IDs are unique and stable; names change) → step 5.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -465,24 +356,21 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="rna-seq-in-a-few-lines-deseq2" class="slide level2 smaller">
-<h2>RNA-seq in a few lines: DESeq2 🔬</h2>
-<p>“Which genes change when the cells get dexamethasone?”</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a><span class="fu">library</span>(DESeq2)</span>
-<span id="cb7-2"><a></a>dds <span class="ot">&lt;-</span> <span class="fu">DESeqDataSet</span>(airway, <span class="at">design =</span> <span class="sc">~</span> cell <span class="sc">+</span> dex)   <span class="co"># dds: the name every DESeq2 tutorial uses</span></span>
-<span id="cb7-3"><a></a>dds<span class="sc">$</span>dex <span class="ot">&lt;-</span> <span class="fu">relevel</span>(dds<span class="sc">$</span>dex, <span class="at">ref =</span> <span class="st">"untrt"</span>)           <span class="co"># compare treated vs untreated</span></span>
-<span id="cb7-4"><a></a>dds <span class="ot">&lt;-</span> <span class="fu">DESeq</span>(dds)                                    <span class="co"># normalise + statistics, one line</span></span>
-<span id="cb7-5"><a></a>de_results <span class="ot">&lt;-</span> <span class="fu">results</span>(dds)</span>
-<span id="cb7-6"><a></a></span>
-<span id="cb7-7"><a></a><span class="fu">as.data.frame</span>(de_results) <span class="sc">|&gt;</span>                                <span class="co"># → dplyr, as usual</span></span>
-<span id="cb7-8"><a></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(padj)) <span class="sc">|&gt;</span></span>
-<span id="cb7-9"><a></a>  <span class="fu">arrange</span>(padj) <span class="sc">|&gt;</span></span>
-<span id="cb7-10"><a></a>  <span class="fu">head</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="step-2-is-the-data-ok" class="slide level2 smaller">
+<h2>Step 2 · Is the data OK? 🩺</h2>
+<p>Before any statistics: <strong>how many reads did each sample get?</strong></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>library_sizes <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">sample =</span> <span class="fu">colnames</span>(airway),</span>
+<span id="cb3-2"><a></a>                            <span class="at">million_reads =</span> <span class="fu">colSums</span>(<span class="fu">assay</span>(airway)) <span class="sc">/</span> <span class="fl">1e6</span>,</span>
+<span id="cb3-3"><a></a>                            <span class="at">dex =</span> airway<span class="sc">$</span>dex)</span>
+<span id="cb3-4"><a></a><span class="fu">ggplot</span>(library_sizes, <span class="fu">aes</span>(<span class="at">x =</span> sample, <span class="at">y =</span> million_reads, <span class="at">fill =</span> dex)) <span class="sc">+</span></span>
+<span id="cb3-5"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span> <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
+<span id="cb3-6"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Reads per sample"</span>, <span class="at">y =</span> <span class="st">"million reads"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>15–31 million reads per sample: similar enough ✅ (one sample with 0.5 million = a failed sample 🚩)</p>
 <div class="fragment">
-<div class="sourceCode" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a><span class="fu">ggplot</span>(<span class="fu">as.data.frame</span>(de_results), <span class="fu">aes</span>(log2FoldChange, <span class="sc">-</span><span class="fu">log10</span>(padj), <span class="at">colour =</span> padj <span class="sc">&lt;</span> <span class="fl">0.05</span>)) <span class="sc">+</span></span>
-<span id="cb8-2"><a></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.5</span>)                             <span class="co"># a volcano plot 🌋</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">sum</span>(<span class="fu">rowSums</span>(<span class="fu">assay</span>(airway)) <span class="sc">==</span> <span class="dv">0</span>)       <span class="co"># 30208 genes never seen in any sample</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Almost half the genes are silent in airway cells: normal, not every gene is active in every tissue 💤</p>
 <aside class="notes">
-<p>25–31 min. Run it live (DESeq() takes ~10 s). design = ~ cell + dex: compare treatment while accounting for the 4 cell lines. log2FoldChange = how much it changed (1 = doubled); padj = p-value corrected for testing ~30 000 genes. Don’t teach the statistics: show that the whole published analysis is 5 lines + their dplyr/ggplot2.</p>
+<p>13–17 min. DESeq2 normalises for library size itself, so the difference between 15 and 31 million is fine. The check is for disasters: a sample with almost no reads, a swapped label.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -496,20 +384,23 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="reading-the-results" class="slide level2 smaller">
-<h2>Reading the results 🌋</h2>
-<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>de_table <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(de_results) <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(padj))</span>
-<span id="cb9-2"><a></a><span class="fu">sum</span>(de_table<span class="sc">$</span>padj <span class="sc">&lt;</span> <span class="fl">0.05</span>)                               <span class="co"># 3993 genes changed</span></span>
-<span id="cb9-3"><a></a>de_table <span class="sc">|&gt;</span> <span class="fu">filter</span>(padj <span class="sc">&lt;</span> <span class="fl">0.05</span>, log2FoldChange <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span> <span class="fu">nrow</span>()   <span class="co"># 2196 up ⬆️ (1797 down ⬇️)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="step-3-do-the-samples-group-as-expected" class="slide level2 smaller">
+<h2>Step 3 · Do the samples group as expected? 🧭</h2>
+<p><strong>PCA</strong>: squeeze 63 677 genes into 2 axes, so similar samples land close together</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a>dds <span class="ot">&lt;-</span> <span class="fu">DESeqDataSet</span>(airway, <span class="at">design =</span> <span class="sc">~</span> cell <span class="sc">+</span> dex)   <span class="co"># dds: the name every DESeq2 tutorial uses</span></span>
+<span id="cb5-2"><a></a>vsd <span class="ot">&lt;-</span> <span class="fu">vst</span>(dds)                                       <span class="co"># stabilise the counts for plotting</span></span>
+<span id="cb5-3"><a></a>pca <span class="ot">&lt;-</span> <span class="fu">plotPCA</span>(vsd, <span class="at">intgroup =</span> <span class="fu">c</span>(<span class="st">"dex"</span>, <span class="st">"cell"</span>), <span class="at">returnData =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-4"><a></a><span class="fu">ggplot</span>(pca, <span class="fu">aes</span>(PC1, PC2, <span class="at">colour =</span> dex, <span class="at">shape =</span> cell)) <span class="sc">+</span></span>
+<span id="cb5-5"><a></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
+<span id="cb5-6"><a></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"PC1 (41%)"</span>, <span class="at">y =</span> <span class="st">"PC2 (26%)"</span>, <span class="at">title =</span> <span class="st">"Samples"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
-<p>Top gene <code>ENSG00000152583</code> = <strong>SPARCL1</strong> (<code>mapIds()</code>!): what do the counts look like?</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>sparcl1_counts <span class="ot">&lt;-</span> <span class="fu">plotCounts</span>(dds, <span class="at">gene =</span> <span class="st">"ENSG00000152583"</span>, <span class="at">intgroup =</span> <span class="st">"dex"</span>, <span class="at">returnData =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb10-2"><a></a><span class="fu">ggplot</span>(sparcl1_counts, <span class="fu">aes</span>(<span class="at">x =</span> dex, <span class="at">y =</span> count)) <span class="sc">+</span></span>
-<span id="cb10-3"><a></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span> <span class="fu">scale_y_log10</span>() <span class="sc">+</span></span>
-<span id="cb10-4"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"SPARCL1"</span>, <span class="at">y =</span> <span class="st">"normalised count (log scale)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>untrt ~60–86 → trt ~1400–2300: <strong>~25× more</strong> with dexamethasone 💊</p>
+<ul>
+<li><strong>PC1 (41%)</strong> splits untreated (left) from treated (right): the drug is the biggest effect 💊</li>
+<li><strong>PC2 (26%)</strong> splits the cell lines: donors differ too 👥</li>
+</ul>
+<p>That’s why the design is <code>~ cell + dex</code>: compare treated vs untreated <strong>within</strong> each cell line 🎯</p>
 <aside class="notes">
-<p>31–35 min. log2FoldChange 4.57 → 2^4.57 ≈ 24: matches the counts. Always look at the raw data behind a p-value.</p>
+<p>17–22 min. If one treated sample sat among the untreated ones: label swap? Always look before testing. vst = variance stabilising transformation; percentVar from attr(pca, “percentVar”): 0.41 and 0.26.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -523,134 +414,15 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="exercise-1-annotate-and-analyse" class="slide level2 smaller">
-<h2>Exercise 1: annotate and analyse 🔬</h2>
-<p>⏱️ 15 min · breakout rooms · pairs · file <strong><code>scripts/rnaseq.R</code></strong></p>
-<ol type="1">
-<li><code>mapIds()</code>: the Ensembl IDs of 3 genes from your project (or <em>TP53</em>, <em>BRCA1</em>, <em>INS</em>)</li>
-<li><code>AnnotationDbi::select()</code>: a table of your genes with ENTREZID + GENENAME</li>
-<li><code>airway</code>: how many genes, how many samples, which cell lines?</li>
-<li>Run DESeq2 (the slide): how many genes have <code>padj &lt; 0.05</code>? How many up, how many down?</li>
-<li>The <strong>top 10</strong> genes as a table with <strong>symbols</strong> (<code>mapIds()</code> from Ensembl IDs)</li>
-<li>A volcano plot with <code>labs()</code> + <code>ggsave()</code> into <code>results/</code></li>
-</ol>
-<p>💡 <strong>Bonus:</strong> the counts plot for gene #2 of your top 10</p>
-<aside class="notes">
-<p>35–50 min. Answers (Bioconductor 3.24): 63677 genes × 8 samples, 4 cell lines; 3993 padj &lt; 0.05, 2196 up, 1797 down; top 5: SPARCL1, CACNB2, DUSP1, SAMHD1, MAOA. Some Ensembl IDs have no symbol: NA is fine, say why.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="what-do-the-changed-genes-have-in-common" class="slide level2 smaller">
-<h2>What do the changed genes have in common? 🧩</h2>
-<p>3993 genes changed: nobody reads 3993 names. <strong>Enrichment</strong> asks: which <strong>functions</strong> (GO terms) appear among them more often than by chance?</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="fu">library</span>(clusterProfiler)</span>
-<span id="cb11-2"><a></a>up_genes <span class="ot">&lt;-</span> <span class="fu">rownames</span>(de_table)[de_table<span class="sc">$</span>padj <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span></span>
-<span id="cb11-3"><a></a>                               de_table<span class="sc">$</span>log2FoldChange <span class="sc">&gt;</span> <span class="dv">1</span>]   <span class="co"># 528 genes, ≥ 2× up</span></span>
-<span id="cb11-4"><a></a>go_up <span class="ot">&lt;-</span> <span class="fu">enrichGO</span>(<span class="at">gene     =</span> up_genes,</span>
-<span id="cb11-5"><a></a>                <span class="at">universe =</span> <span class="fu">rownames</span>(de_table),   <span class="co"># compared with all tested genes</span></span>
-<span id="cb11-6"><a></a>                <span class="at">OrgDb    =</span> org.Hs.eg.db, <span class="at">keyType =</span> <span class="st">"ENSEMBL"</span>,</span>
-<span id="cb11-7"><a></a>                <span class="at">ont      =</span> <span class="st">"BP"</span>)               <span class="co"># BP = biological process</span></span>
-<span id="cb11-8"><a></a><span class="fu">head</span>(<span class="fu">as.data.frame</span>(go_up)[, <span class="fu">c</span>(<span class="st">"Description"</span>, <span class="st">"GeneRatio"</span>, <span class="st">"p.adjust"</span>)])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<pre><code>                                   Description GeneRatio     p.adjust
-             extracellular matrix organization    24/409 0.0002033303
-                             muscle adaptation    13/409 0.0006236660
-           cellular response to hormone stimulus  35/409 0.0041755200</code></pre>
-<p>“Response to <strong>hormone</strong>”: dexamethasone <em>is</em> a hormone (a glucocorticoid) 💊 the biology checks out ✅</p>
-<aside class="notes">
-<p>50–54 min. GeneRatio 24/409: 24 of our 409 annotated genes are in that GO term. Universe = all genes DESeq2 tested, not the whole genome: otherwise everything looks enriched. Python: gseapy / g:Profiler. Down genes (log2FC &lt; -1, 483 genes): top term “G protein-coupled receptor signaling pathway”.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="enrichment-as-a-picture" class="slide level2 smaller">
-<h2>Enrichment as a picture 🎨</h2>
-<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="fu">dotplot</span>(go_up, <span class="at">showCategory =</span> <span class="dv">10</span>)                                  <span class="co"># one line, a ggplot2 object</span></span>
-<span id="cb13-2"><a></a><span class="fu">ggsave</span>(<span class="st">"results/go_up.png"</span>, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">6</span>)</span>
-<span id="cb13-3"><a></a></span>
-<span id="cb13-4"><a></a>go_up_symbols <span class="ot">&lt;-</span> <span class="fu">setReadable</span>(go_up, <span class="at">OrgDb =</span> org.Hs.eg.db, <span class="at">keyType =</span> <span class="st">"ENSEMBL"</span>)</span>
-<span id="cb13-5"><a></a><span class="fu">as.data.frame</span>(go_up_symbols)<span class="sc">$</span>geneID[<span class="dv">1</span>]        <span class="co"># "CFLAR/GPM6B/COL11A1/NTN4/COL4A4/…" ← symbols</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="step-4-which-genes-changed" class="slide level2 smaller">
+<h2>Step 4 · Which genes changed? 🔬</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a>dds<span class="sc">$</span>dex <span class="ot">&lt;-</span> <span class="fu">relevel</span>(dds<span class="sc">$</span>dex, <span class="at">ref =</span> <span class="st">"untrt"</span>)   <span class="co"># compare treated vs untreated</span></span>
+<span id="cb6-2"><a></a>dds <span class="ot">&lt;-</span> <span class="fu">DESeq</span>(dds)                            <span class="co"># normalise + model + test, ~10 s</span></span>
+<span id="cb6-3"><a></a>de_results <span class="ot">&lt;-</span> <span class="fu">results</span>(dds)</span>
+<span id="cb6-4"><a></a><span class="fu">summary</span>(de_results)</span>
+<span id="cb6-5"><a></a><span class="co"># LFC &gt; 0 (up)       : 2604, 7.8%      (adjusted p-value &lt; 0.1)</span></span>
+<span id="cb6-6"><a></a><span class="co"># LFC &lt; 0 (down)     : 2216, 6.6%</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>Dot</th>
-<th>means</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>position on x (GeneRatio)</td>
-<td>share of your genes in this term</td>
-</tr>
-<tr class="even">
-<td>size</td>
-<td>how many genes</td>
-</tr>
-<tr class="odd">
-<td>colour</td>
-<td><code>p.adjust</code>: how sure</td>
-</tr>
-</tbody>
-</table>
-<p>Other databases, same idea: <code>enrichKEGG()</code> (pathways), <code>enricher()</code> (your own gene lists) 🗂️</p>
-<aside class="notes">
-<p>54–57 min. Show the dotplot live (it takes ~10 s). Since dotplot returns a ggplot, + labs(title = …) works.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</div>
-</section>
-<section id="exercise-2-what-do-the-down-genes-do" class="slide level2 smaller">
-<h2>Exercise 2: what do the down genes do? ⬇️</h2>
-<p>⏱️ 9 min · same pairs · same file <strong><code>scripts/rnaseq.R</code></strong></p>
-<ol type="1">
-<li><code>down_genes</code>: genes with <code>padj &lt; 0.05</code> and <code>log2FoldChange &lt; -1</code>: how many?</li>
-<li><code>enrichGO()</code> on them (same universe), the top 5 terms</li>
-<li>A <code>dotplot()</code> with a title, saved with <code>ggsave()</code></li>
-<li>In one sentence: what do the up genes do, what do the down genes do? 🗣️</li>
-</ol>
-<p>💡 <strong>Bonus:</strong> <code>ont = "MF"</code> (molecular function) instead of <code>"BP"</code>: what changes?</p>
-<aside class="notes">
-<p>57–66 min. Answers: 483 down genes; top term G protein-coupled receptor signaling pathway, then metal ion transport, cell projection morphogenesis. If enrichGO is slow on someone’s laptop, do it together on screen.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
-</section>
-<section id="bioinformatics-python-or-r" class="slide level2 smaller">
-<h2>Bioinformatics: Python 🐍 or R 🇷?</h2>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -658,44 +430,28 @@ Klaudia Brzezińska
 </colgroup>
 <thead>
 <tr class="header">
-<th>Task</th>
-<th>Usual choice</th>
+<th>Column</th>
+<th>Means</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Parsing files, automating pipelines, servers</td>
-<td>Python 🐍 (Biopython, Snakemake)</td>
+<td><code>baseMean</code></td>
+<td>average expression</td>
 </tr>
 <tr class="even">
-<td>Sequences</td>
-<td>both: Biopython ≈ Biostrings</td>
+<td><code>log2FoldChange</code></td>
+<td>how much it changed: 1 = doubled, −1 = halved</td>
 </tr>
 <tr class="odd">
-<td>Differential expression, statistics</td>
-<td><strong>R</strong> (DESeq2, edgeR, limma) 🇷</td>
-</tr>
-<tr class="even">
-<td>Enrichment, publication figures</td>
-<td><strong>R</strong> (clusterProfiler, ggplot2) 📊</td>
-</tr>
-<tr class="odd">
-<td>Single-cell</td>
-<td>both: scanpy ≈ Seurat</td>
-</tr>
-<tr class="even">
-<td>Machine learning</td>
-<td>Python 🤖</td>
+<td><code>padj</code></td>
+<td>p-value corrected for testing ~30 000 genes: &lt; 0.05 = believable</td>
 </tr>
 </tbody>
 </table>
-<div class="fragment">
-<p>Most bioinformaticians use <strong>both</strong>: Python to prepare data, R to analyse and plot it 💛</p>
-<blockquote>
-<p>You did not learn Python. You learned to program, in Python and R. 🎓</p>
-</blockquote>
+<p>DESeq2 is the reason many people learn R: the published analysis is these 4 lines 🏆</p>
 <aside class="notes">
-<p>66–68 min. The “You learned to program” line is the takeaway for the whole course.</p>
+<p>22–27 min. Don’t teach the statistics. relevel: otherwise R takes alphabetical order and “trt” would be the reference. summary() uses padj &lt; 0.1 by default; we use 0.05 on the next slide.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -709,28 +465,54 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
-<section id="where-to-go-next" class="slide level2 smaller">
-<h2>Where to go next 🌱</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<p><strong>R / Bioconductor</strong> 🇷</p>
-<ul>
-<li>bioconductor.org → Workflows 🧪</li>
-<li><em>Orchestrating Single-Cell Analysis</em> (free book)</li>
-<li>DESeq2 vignette: <code>browseVignettes("DESeq2")</code></li>
-</ul>
-</div><div class="column" style="width:50%;">
-<p><strong>Python</strong> 🐍</p>
-<ul>
-<li>Biopython Tutorial &amp; Cookbook 📖</li>
-<li>Rosalind.info (puzzles) 🧩</li>
-<li>scanpy tutorials</li>
-</ul>
-</div></div>
-<div class="fragment">
-<p>And: The Carpentries lessons, free and biology-focused 🎓</p>
+<section id="step-5-a-table-with-gene-names" class="slide level2 smaller">
+<h2>Step 5 · A table with gene names 📋</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>de_table <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(de_results) <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(padj))</span>
+<span id="cb7-2"><a></a>de_table<span class="sc">$</span>symbol <span class="ot">&lt;-</span> <span class="fu">mapIds</span>(org.Hs.eg.db, <span class="at">keys =</span> <span class="fu">rownames</span>(de_table),</span>
+<span id="cb7-3"><a></a>                          <span class="at">keytype =</span> <span class="st">"ENSEMBL"</span>, <span class="at">column =</span> <span class="st">"SYMBOL"</span>)</span>
+<span id="cb7-4"><a></a></span>
+<span id="cb7-5"><a></a><span class="fu">sum</span>(de_table<span class="sc">$</span>padj <span class="sc">&lt;</span> <span class="fl">0.05</span>)                                   <span class="co"># 3993 genes changed</span></span>
+<span id="cb7-6"><a></a>de_table <span class="sc">|&gt;</span> <span class="fu">filter</span>(padj <span class="sc">&lt;</span> <span class="fl">0.05</span>, log2FoldChange <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span> <span class="fu">nrow</span>()   <span class="co"># 2196 up ⬆️ (1797 down ⬇️)</span></span>
+<span id="cb7-7"><a></a></span>
+<span id="cb7-8"><a></a>de_table <span class="sc">|&gt;</span> <span class="fu">arrange</span>(padj) <span class="sc">|&gt;</span> <span class="fu">select</span>(symbol, log2FoldChange, padj) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">5</span>)</span>
+<span id="cb7-9"><a></a><span class="co">#                  symbol log2FoldChange          padj</span></span>
+<span id="cb7-10"><a></a><span class="co"># ENSG00000152583 SPARCL1       4.574919 4.004176e-132</span></span>
+<span id="cb7-11"><a></a><span class="co"># ENSG00000165995  CACNB2       3.291062 7.062837e-131</span></span>
+<span id="cb7-12"><a></a><span class="co"># ENSG00000120129   DUSP1       2.947810 2.202592e-126</span></span>
+<span id="cb7-13"><a></a><span class="co"># ENSG00000101347  SAMHD1       3.766996 4.316364e-126</span></span>
+<span id="cb7-14"><a></a><span class="co"># ENSG00000189221    MAOA       3.353580 3.961692e-120</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>After step 5 it’s <strong>dplyr from week 12</strong>: <code>filter</code>, <code>arrange</code>, <code>select</code> 🤝</p>
 <aside class="notes">
-<p>68–69 min. Put the actual links in the chat.</p>
+<p>27–31 min. Some Ensembl IDs have no symbol (NA): non-coding or new genes. NA padj = genes DESeq2 filtered out (too few reads). DUSP1 is a textbook glucocorticoid target: the biology checks out.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="step-6-the-volcano-plot" class="slide level2 smaller">
+<h2>Step 6 · The volcano plot 🌋</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a>volcano <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(de_table, <span class="fu">aes</span>(<span class="at">x =</span> log2FoldChange, <span class="at">y =</span> <span class="sc">-</span><span class="fu">log10</span>(padj),</span>
+<span id="cb8-2"><a></a>                                <span class="at">colour =</span> padj <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span> <span class="fu">abs</span>(log2FoldChange) <span class="sc">&gt;</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb8-3"><a></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb8-4"><a></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"grey60"</span>, <span class="st">"firebrick"</span>), <span class="at">name =</span> <span class="st">"changed ≥ 2×"</span>) <span class="sc">+</span></span>
+<span id="cb8-5"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Dexamethasone vs untreated"</span>, <span class="at">x =</span> <span class="st">"log2 fold change"</span>, <span class="at">y =</span> <span class="st">"-log10 adjusted p"</span>) <span class="sc">+</span></span>
+<span id="cb8-6"><a></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb8-7"><a></a><span class="fu">ggsave</span>(<span class="st">"results/volcano.png"</span>, volcano, <span class="at">width =</span> <span class="dv">7</span>, <span class="at">height =</span> <span class="dv">5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<ul>
+<li><strong>right</strong> = up, <strong>left</strong> = down, <strong>higher</strong> = more certain</li>
+<li>red = significant <strong>and</strong> at least 2× change: the genes worth talking about 🎯</li>
+</ul>
+<p>The most common figure in RNA-seq papers, in ggplot2 from week 12 📊</p>
+<aside class="notes">
+<p>31–35 min. abs(log2FoldChange) &gt; 1 = at least doubled or halved. Colour by a logical expression is a nice reminder that aes() takes any expression, not only a column name.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -743,26 +525,188 @@ Klaudia Brzezińska
           display:block!important;
       }</style></aside>
 </div>
+</section>
+<section id="step-7-one-gene-up-close" class="slide level2 smaller">
+<h2>Step 7 · One gene up close 🔍</h2>
+<p>Never trust a p-value without looking at the data behind it:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>sparcl1_counts <span class="ot">&lt;-</span> <span class="fu">plotCounts</span>(dds, <span class="at">gene =</span> <span class="st">"ENSG00000152583"</span>, <span class="at">intgroup =</span> <span class="st">"dex"</span>,</span>
+<span id="cb9-2"><a></a>                             <span class="at">returnData =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-3"><a></a><span class="fu">ggplot</span>(sparcl1_counts, <span class="fu">aes</span>(<span class="at">x =</span> dex, <span class="at">y =</span> count)) <span class="sc">+</span></span>
+<span id="cb9-4"><a></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb9-5"><a></a>  <span class="fu">scale_y_log10</span>() <span class="sc">+</span></span>
+<span id="cb9-6"><a></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"SPARCL1"</span>, <span class="at">y =</span> <span class="st">"normalised count (log scale)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<p>untreated ~60–86 → treated ~1400–2300: <strong>~25× more</strong> with dexamethasone 💊</p>
+<p>log2FoldChange = 4.57 → 2^4.57 ≈ 24 ✅ the number and the picture agree</p>
+<aside class="notes">
+<p>35–38 min. plotCounts(returnData = TRUE) gives a data frame, so we can use our own ggplot instead of its base-R plot.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="step-8-what-do-these-genes-do" class="slide level2 smaller">
+<h2>Step 8 · What do these genes do? 🧩</h2>
+<p>Nobody reads 3993 names. <strong>Enrichment</strong>: which functions (GO terms) are over-represented?</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>up_genes <span class="ot">&lt;-</span> <span class="fu">rownames</span>(de_table)[de_table<span class="sc">$</span>padj <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span></span>
+<span id="cb10-2"><a></a>                               de_table<span class="sc">$</span>log2FoldChange <span class="sc">&gt;</span> <span class="dv">1</span>]   <span class="co"># 528 genes, ≥ 2× up</span></span>
+<span id="cb10-3"><a></a>go_up <span class="ot">&lt;-</span> <span class="fu">enrichGO</span>(<span class="at">gene =</span> up_genes, <span class="at">universe =</span> <span class="fu">rownames</span>(de_table),</span>
+<span id="cb10-4"><a></a>                  <span class="at">OrgDb =</span> org.Hs.eg.db, <span class="at">keyType =</span> <span class="st">"ENSEMBL"</span>, <span class="at">ont =</span> <span class="st">"BP"</span>)</span>
+<span id="cb10-5"><a></a><span class="fu">head</span>(<span class="fu">as.data.frame</span>(go_up)[, <span class="fu">c</span>(<span class="st">"Description"</span>, <span class="st">"GeneRatio"</span>, <span class="st">"p.adjust"</span>)])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<pre><code># excerpt (rows 1, 4 and 6 of the top 6)
+                          Description GeneRatio     p.adjust
+    extracellular matrix organization    24/409 0.0002033303
+                    muscle adaptation    13/409 0.0006236660
+cellular response to hormone stimulus    35/409 0.0041755200</code></pre>
+<p>“Response to <strong>hormone</strong>”: dexamethasone <em>is</em> a hormone (a glucocorticoid) ✅ the analysis found the biology</p>
+<aside class="notes">
+<p>38–43 min. GeneRatio 24/409: 24 of our 409 annotated genes are in that term. universe = all tested genes, not the whole genome, otherwise everything looks enriched. BP = biological process (also MF, CC).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="step-9-figures-and-tables-for-the-meeting" class="slide level2 smaller">
+<h2>Step 9 · Figures and tables for the meeting 💾</h2>
+<div class="sourceCode" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a><span class="fu">dotplot</span>(go_up, <span class="at">showCategory =</span> <span class="dv">10</span>)                     <span class="co"># a ggplot2 object</span></span>
+<span id="cb12-2"><a></a><span class="fu">ggsave</span>(<span class="st">"results/go_up.png"</span>, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">6</span>)</span>
+<span id="cb12-3"><a></a></span>
+<span id="cb12-4"><a></a>go_up_symbols <span class="ot">&lt;-</span> <span class="fu">setReadable</span>(go_up, <span class="at">OrgDb =</span> org.Hs.eg.db, <span class="at">keyType =</span> <span class="st">"ENSEMBL"</span>)</span>
+<span id="cb12-5"><a></a><span class="fu">write.csv</span>(<span class="fu">as.data.frame</span>(go_up_symbols), <span class="st">"results/go_up.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb12-6"><a></a></span>
+<span id="cb12-7"><a></a>de_table <span class="sc">|&gt;</span> <span class="fu">filter</span>(padj <span class="sc">&lt;</span> <span class="fl">0.05</span>) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(padj) <span class="sc">|&gt;</span></span>
+<span id="cb12-8"><a></a>  <span class="fu">write.csv</span>(<span class="st">"results/de_genes.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<p><code>results/</code> now holds: <code>volcano.png</code> · <code>go_up.png</code> · <code>go_up.csv</code> · <code>de_genes.csv</code> 📁</p>
+<p>From raw counts to a group-meeting summary in <strong>one script</strong> you can re-run any time 🔁</p>
+<aside class="notes">
+<p>43–46 min. Dotplot: x = share of our genes in the term, size = how many, colour = p.adjust. setReadable swaps Ensembl IDs for symbols in the geneID column. Other databases: enrichKEGG(), enricher().</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
+<section id="your-turn-the-other-half" class="slide level2 smaller">
+<h2>Your turn: the other half 🔬</h2>
+<p>⏱️ 17 min · breakout rooms · pairs · same file <strong><code>scripts/rnaseq.R</code></strong></p>
+<ol type="1">
+<li><code>down_genes</code>: <code>padj &lt; 0.05</code> and <code>log2FoldChange &lt; -1</code>: how many?</li>
+<li>The top 5 <strong>down</strong> genes with symbols (dplyr)</li>
+<li>Step 7 for the top down gene: does the plot agree with its fold change?</li>
+<li><code>enrichGO()</code> on <code>down_genes</code>, a <code>dotplot()</code>, saved into <code>results/</code></li>
+<li>Write 2 sentences for the meeting: what does dexamethasone switch on, what does it switch off? 🗣️</li>
+</ol>
+<p>💡 <strong>Bonus:</strong> <code>ont = "MF"</code> instead of <code>"BP"</code>, or a volcano plot with the top 10 gene names (<code>geom_text()</code>)</p>
+<aside class="notes">
+<p>46–63 min. Answers: 483 down genes (log2FC &lt; -1); top 5 down: VCAM1 (−3.7), KCTD12, CXCL12, ADAM12, PRSS35. VCAM1 and CXCL12 are inflammation genes: dexamethasone is anti-inflammatory, that’s the point of the drug. Top GO term for down genes: G protein-coupled receptor signaling pathway, then metal ion transport, cell projection morphogenesis. If enrichGO is slow on a laptop, do it together on screen.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="wrap-up-the-rna-seq-toolbox" class="slide level2 smaller">
+<h2>Wrap-up: the RNA-seq toolbox 🧰</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>look at the data</td>
+<td><code>assay()</code> · <code>colData()</code> · <code>colSums()</code></td>
+</tr>
+<tr class="even">
+<td>check the samples</td>
+<td><code>vst()</code> + <code>plotPCA(returnData = TRUE)</code> + ggplot</td>
+</tr>
+<tr class="odd">
+<td>test</td>
+<td><code>DESeqDataSet()</code> · <code>relevel()</code> · <code>DESeq()</code> · <code>results()</code></td>
+</tr>
+<tr class="even">
+<td>name the genes</td>
+<td><code>mapIds()</code> (ENSEMBL → SYMBOL)</td>
+</tr>
+<tr class="odd">
+<td>what they do</td>
+<td><code>enrichGO()</code> · <code>dotplot()</code> · <code>setReadable()</code></td>
+</tr>
+<tr class="even">
+<td>report</td>
+<td>dplyr · ggplot2 · <code>ggsave()</code> · <code>write.csv()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Python: pydeseq2 + gseapy. Most bioinformaticians use <strong>both</strong> 🐍💛🇷</p>
+<blockquote>
+<p>You did not learn Python. You learned to program, in Python and R. 🎓</p>
+</blockquote>
+<aside class="notes">
+<p>63–66 min. The “learned to program” line is the takeaway for the whole course.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="r-quirks-values" class="slide level2 smaller">
 <h2>R quirks 🪤 values</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div class="sourceCode" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a>n_genes <span class="ot">&lt;-</span> <span class="dv">5</span>    <span class="co"># the convention ✅</span></span>
-<span id="cb14-2"><a></a>n_genes <span class="ot">=</span> <span class="dv">5</span>     <span class="co"># works too</span></span>
-<span id="cb14-3"><a></a><span class="dv">5</span> <span class="ot">-&gt;</span> n_genes    <span class="co"># works, please don't</span></span>
-<span id="cb14-4"><a></a></span>
-<span id="cb14-5"><a></a>T <span class="ot">&lt;-</span> <span class="dv">0</span>    <span class="co"># T is just a variable 😱</span></span>
-<span id="cb14-6"><a></a><span class="cn">TRUE</span>      <span class="co"># can't be overwritten ✅</span></span>
-<span id="cb14-7"><a></a></span>
-<span id="cb14-8"><a></a>sizes <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"10"</span>, <span class="st">"20"</span>))</span>
-<span id="cb14-9"><a></a><span class="fu">as.numeric</span>(sizes)   <span class="co"># 1 2 😱 levels!</span></span>
-<span id="cb14-10"><a></a><span class="fu">as.numeric</span>(<span class="fu">as.character</span>(sizes))  <span class="co"># 10 20</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a>n_genes <span class="ot">&lt;-</span> <span class="dv">5</span>    <span class="co"># the convention ✅</span></span>
+<span id="cb13-2"><a></a>n_genes <span class="ot">=</span> <span class="dv">5</span>     <span class="co"># works too</span></span>
+<span id="cb13-3"><a></a><span class="dv">5</span> <span class="ot">-&gt;</span> n_genes    <span class="co"># works, please don't</span></span>
+<span id="cb13-4"><a></a></span>
+<span id="cb13-5"><a></a>T <span class="ot">&lt;-</span> <span class="dv">0</span>    <span class="co"># T is just a variable 😱</span></span>
+<span id="cb13-6"><a></a><span class="cn">TRUE</span>      <span class="co"># can't be overwritten ✅</span></span>
+<span id="cb13-7"><a></a></span>
+<span id="cb13-8"><a></a>sizes <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"10"</span>, <span class="st">"20"</span>))</span>
+<span id="cb13-9"><a></a><span class="fu">as.numeric</span>(sizes)   <span class="co"># 1 2 😱 levels!</span></span>
+<span id="cb13-10"><a></a><span class="fu">as.numeric</span>(<span class="fu">as.character</span>(sizes))  <span class="co"># 10 20</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div><div class="column" style="width:50%;">
-<div class="sourceCode" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a><span class="cn">NA</span> <span class="sc">==</span> <span class="cn">NA</span>          <span class="co"># NA (not TRUE!)</span></span>
-<span id="cb15-2"><a></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>))    <span class="co"># NA</span></span>
-<span id="cb15-3"><a></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)  <span class="co"># 1</span></span>
-<span id="cb15-4"><a></a><span class="fu">is.na</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>))   <span class="co"># FALSE TRUE ✅</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a><span class="cn">NA</span> <span class="sc">==</span> <span class="cn">NA</span>          <span class="co"># NA (not TRUE!)</span></span>
+<span id="cb14-2"><a></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>))    <span class="co"># NA</span></span>
+<span id="cb14-3"><a></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)  <span class="co"># 1</span></span>
+<span id="cb14-4"><a></a><span class="fu">is.na</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="cn">NA</span>))   <span class="co"># FALSE TRUE ✅</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -791,7 +735,7 @@ Klaudia Brzezińska
 </table>
 </div></div>
 <aside class="notes">
-<p>69–72 min. Rule of thumb: always &lt;-, always TRUE/FALSE, always is.na(). NA == NA is NA because “unknown equals unknown?” is itself unknown. Factors: colData(airway)$dex is a factor, that’s why relevel() worked on it.</p>
+<p>66–69 min. Rule of thumb: always &lt;-, always TRUE/FALSE, always is.na(). NA == NA is NA because “unknown equals unknown?” is itself unknown. Factors: colData(airway)$dex is a factor, that’s why relevel() worked on it.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -806,21 +750,21 @@ Klaudia Brzezińska
 </section>
 <section id="r-quirks-silent-surprises" class="slide level2 smaller">
 <h2>R quirks 🪤 silent surprises</h2>
-<div class="sourceCode" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a></a>tp53 <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">gene =</span> <span class="st">"TP53"</span>, <span class="at">tpm =</span> <span class="fl">12.4</span>)</span>
-<span id="cb16-2"><a></a>tp53[<span class="dv">1</span>]       <span class="co"># a list with one element</span></span>
-<span id="cb16-3"><a></a>tp53[[<span class="dv">1</span>]]     <span class="co"># "TP53"  ← the content</span></span>
-<span id="cb16-4"><a></a>tp53<span class="sc">$</span>ge       <span class="co"># "TP53"  😱 partial name match! (tp53[["gene"]] never guesses)</span></span>
-<span id="cb16-5"><a></a>lengths_bp <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>)</span>
-<span id="cb16-6"><a></a>lengths_bp[<span class="dv">10</span>]   <span class="co"># NA   😱 no IndexError</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a>tp53 <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">gene =</span> <span class="st">"TP53"</span>, <span class="at">tpm =</span> <span class="fl">12.4</span>)</span>
+<span id="cb15-2"><a></a>tp53[<span class="dv">1</span>]       <span class="co"># a list with one element</span></span>
+<span id="cb15-3"><a></a>tp53[[<span class="dv">1</span>]]     <span class="co"># "TP53"  ← the content</span></span>
+<span id="cb15-4"><a></a>tp53<span class="sc">$</span>ge       <span class="co"># "TP53"  😱 partial name match! (tp53[["gene"]] never guesses)</span></span>
+<span id="cb15-5"><a></a>lengths_bp <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>)</span>
+<span id="cb15-6"><a></a>lengths_bp[<span class="dv">10</span>]   <span class="co"># NA   😱 no IndexError</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <ul>
-<li><strong>Package order</strong> 📦: <code>library(dplyr)</code> hides <code>stats::filter</code>, Bioconductor hides <code>dplyr::select</code>. Write <code>dplyr::select()</code> to be sure</li>
+<li><strong>Package order</strong> 📦: the last loaded wins: Bioconductor hides <code>dplyr::select</code>, <code>count</code>, <code>rename</code>. Load dplyr last or write <code>dplyr::count()</code></li>
 <li><strong>Recycling</strong> ♻️: <code>c(1, 2, 3, 4) + c(10, 20)</code> → <code>11 22 13 24</code>, no error</li>
 <li><strong><code>c()</code> converts quietly</strong> 🔀: <code>c(1, "A", TRUE)</code> → <code>"1" "A" "TRUE"</code></li>
 </ul>
 <div class="fragment">
 <p><strong>In R’s defence</strong> 💛 it grew from S (1970s) for interactive analysis, not big programs. Python has traps too: <code>def f(x=[])</code> 🐍🪤</p>
 <aside class="notes">
-<p>72–75 min. The select() clash is exactly what they hit today: org.Hs.eg.db / AnnotationDbi loaded after dplyr. The error then looks like: unable to find an inherited method for function ‘select’ for signature x = “data.frame”.</p>
+<p>69–72 min. The select() clash is exactly what they hit today: org.Hs.eg.db / AnnotationDbi loaded after dplyr. The error then looks like: unable to find an inherited method for function ‘select’ for signature x = “data.frame”.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -866,7 +810,7 @@ Klaudia Brzezińska
 <div class="fragment">
 <p>Likely: <em>What happens when I run this? Why this plot? What if the file is missing? Where did you get stuck?</em> <strong>“I don’t know, but here is how I’d find out”</strong> is a good answer 💛 · Used AI? Fine, but <strong>you</strong> explain every line 📖</p>
 <aside class="notes">
-<p>75–78 min. Calm, practical tone. Exam anxiety peaks now.</p>
+<p>72–76 min. Calm, practical tone. Exam anxiety peaks now.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -905,7 +849,7 @@ Klaudia Brzezińska
 </div></div>
 <p>Small and working &gt; big and broken 🌱</p>
 <aside class="notes">
-<p>78–80 min. Ask them to tick these live and put the count in the chat. The clean-clone test catches missing files.</p>
+<p>76–80 min. Ask them to tick these live and put the count in the chat. The clean-clone test catches missing files.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
