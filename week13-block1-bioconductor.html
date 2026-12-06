@@ -304,7 +304,7 @@ Klaudia Brzezińska
 </thead>
 <tbody>
 <tr class="odd">
-<td>work with <strong>sequences</strong> (DNA, RNA, protein)</td>
+<td><strong>sequences</strong> (DNA, protein)</td>
 <td><strong>Biostrings</strong></td>
 <td>Biopython <code>Seq</code></td>
 </tr>
@@ -314,33 +314,38 @@ Klaudia Brzezińska
 <td>Biopython <code>Entrez</code></td>
 </tr>
 <tr class="odd">
-<td>gene <strong>annotation</strong>, ID conversion</td>
+<td>gene <strong>IDs</strong>, annotation</td>
 <td><strong>org.Hs.eg.db</strong>, <strong>biomaRt</strong></td>
 <td>pybiomart, mygene</td>
 </tr>
 <tr class="even">
-<td>download <strong>expression</strong> datasets</td>
+<td><strong>expression</strong> data (GEO)</td>
 <td><strong>GEOquery</strong></td>
 <td>GEOparse</td>
 </tr>
 <tr class="odd">
-<td><strong>differential expression</strong> (RNA-seq)</td>
+<td><strong>RNA-seq</strong> statistics</td>
 <td><strong>DESeq2</strong>, edgeR, limma</td>
 <td>pydeseq2</td>
 </tr>
 <tr class="even">
 <td><strong>enrichment</strong> (GO, KEGG)</td>
-<td>clusterProfiler</td>
+<td><strong>clusterProfiler</strong></td>
 <td>gseapy</td>
 </tr>
 <tr class="odd">
+<td>genomic <strong>intervals</strong></td>
+<td><strong>GenomicRanges</strong></td>
+<td>pyranges</td>
+</tr>
+<tr class="even">
 <td><strong>single-cell</strong></td>
 <td>Seurat (CRAN), scran</td>
 <td>scanpy</td>
 </tr>
 </tbody>
 </table>
-<p>Bold = this week 🎯 · also common: GenomicRanges (genomic intervals) ≈ pyranges</p>
+<p><strong>Bold</strong> = this week, both blocks 🎯</p>
 <aside class="notes">
 <p>10–13 min. Don’t read the table: point at the rows that match their projects. Differential expression and enrichment are where R is clearly ahead of Python: most papers use DESeq2/edgeR/limma.</p>
 <style type="text/css">
@@ -599,6 +604,33 @@ Klaudia Brzezińska
       }</style></aside>
 </div>
 </section>
+<section id="proteins-too-aastring" class="slide level2 smaller">
+<h2>Proteins too: AAString 🧪</h2>
+<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>fa <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"protein"</span>, <span class="at">id =</span> <span class="st">"NP_000537"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)   <span class="co"># TP53 protein</span></span>
+<span id="cb9-2"><a></a><span class="fu">writeLines</span>(fa, <span class="st">"data/tp53_protein.fasta"</span>)</span>
+<span id="cb9-3"><a></a>p53 <span class="ot">&lt;-</span> <span class="fu">readAAStringSet</span>(<span class="st">"data/tp53_protein.fasta"</span>)    <span class="co"># AA, not DNA!</span></span>
+<span id="cb9-4"><a></a><span class="fu">width</span>(p53)                                           <span class="co"># 393 amino acids</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment">
+<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>p <span class="ot">&lt;-</span> p53[[<span class="dv">1</span>]]                                 <span class="co"># one protein out of the set</span></span>
+<span id="cb10-2"><a></a><span class="fu">alphabetFrequency</span>(p)[<span class="fu">c</span>(<span class="st">"L"</span>, <span class="st">"P"</span>, <span class="st">"S"</span>)]        <span class="co"># how many leucines, prolines, serines</span></span>
+<span id="cb10-3"><a></a><span class="fu">letterFrequency</span>(p, <span class="st">"DE"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)      <span class="co"># share of acidic amino acids (D, E)</span></span>
+<span id="cb10-4"><a></a><span class="fu">matchPattern</span>(<span class="st">"LLPE"</span>, p)                       <span class="co"># a motif: position 25–28</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Same functions as for DNA: only the alphabet changes (20 amino acids instead of 4 bases) 🔤</p>
+<aside class="notes">
+<p>50–54 min. readDNAStringSet on a protein file gives an error (letters like L, P are not DNA): good to show once. [[1]] takes one sequence out of a StringSet, like a list. 2512 bp mRNA but 393 aa × 3 = 1179 bp: the rest is UTRs.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</div>
+</section>
 <section id="exercise-2-your-gene-from-ncbi" class="slide level2 smaller">
 <h2>Exercise 2: your gene from NCBI 🌐🧬</h2>
 <p>⏱️ 20 min · breakout rooms · pairs · same file <strong><code>scripts/bioc.R</code></strong></p>
@@ -612,7 +644,7 @@ Klaudia Brzezińska
 <p>💡 <strong>Bonus:</strong> fetch the <strong>protein</strong> too (<code>db = "protein"</code>): does its length match the mRNA length / 3? 🤔</p>
 <p><strong>Commit</strong> 💾 <code>bioc.R</code> (not the downloaded files 🙈)</p>
 <aside class="notes">
-<p>50–70 min. If NCBI is slow for everyone at once: fetch NM_000546 (TP53) and share the file in the chat. Common issues: package not installed, working directory, a typo in term (count = 0), 3 requests/second limit. Bonus: the mRNA also has UTRs, so protein length &lt; (mRNA length) / 3. TP53: 393 aa, mRNA 2512 bp.</p>
+<p>54–74 min. If NCBI is slow for everyone at once: fetch NM_000546 (TP53) and share the file in the chat. Common issues: package not installed, working directory, a typo in term (count = 0), 3 requests/second limit. Bonus: the mRNA also has UTRs, so protein length &lt; (mRNA length) / 3. TP53: 393 aa, mRNA 2512 bp.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -627,16 +659,20 @@ Klaudia Brzezińska
 </section>
 <section id="wrap-up" class="slide level2 smaller">
 <h2>Wrap-up ✅</h2>
-<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a><span class="fu">library</span>(Biostrings); <span class="fu">library</span>(rentrez)</span>
-<span id="cb9-2"><a></a></span>
-<span id="cb9-3"><a></a>hits <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>,</span>
-<span id="cb9-4"><a></a>                     <span class="at">term =</span> <span class="st">"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]"</span>)  <span class="co"># search</span></span>
-<span id="cb9-5"><a></a>fa   <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)   <span class="co"># download</span></span>
-<span id="cb9-6"><a></a><span class="fu">writeLines</span>(fa, <span class="st">"data/tp53.fasta"</span>)</span>
-<span id="cb9-7"><a></a>tp53 <span class="ot">&lt;-</span> <span class="fu">readDNAStringSet</span>(<span class="st">"data/tp53.fasta"</span>)                                     <span class="co"># read</span></span>
-<span id="cb9-8"><a></a><span class="fu">letterFrequency</span>(tp53, <span class="st">"GC"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)                                     <span class="co"># analyse</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="fu">library</span>(Biostrings); <span class="fu">library</span>(rentrez)</span>
+<span id="cb11-2"><a></a></span>
+<span id="cb11-3"><a></a>hits <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>,</span>
+<span id="cb11-4"><a></a>                     <span class="at">term =</span> <span class="st">"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]"</span>)  <span class="co"># search</span></span>
+<span id="cb11-5"><a></a>fa   <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)   <span class="co"># download</span></span>
+<span id="cb11-6"><a></a><span class="fu">writeLines</span>(fa, <span class="st">"data/tp53.fasta"</span>)</span>
+<span id="cb11-7"><a></a>tp53 <span class="ot">&lt;-</span> <span class="fu">readDNAStringSet</span>(<span class="st">"data/tp53.fasta"</span>)                                     <span class="co"># read</span></span>
+<span id="cb11-8"><a></a><span class="fu">letterFrequency</span>(tp53, <span class="st">"GC"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)                                     <span class="co"># analyse</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Today</th>
@@ -646,7 +682,7 @@ Klaudia Brzezińska
 <tbody>
 <tr class="odd">
 <td>Bioconductor, <code>BiocManager</code></td>
-<td>gene IDs: <code>org.Hs.eg.db</code>, <code>biomaRt</code></td>
+<td>gene IDs: <code>org.Hs.eg.db</code>, <code>biomaRt</code>, <code>GenomicRanges</code></td>
 </tr>
 <tr class="even">
 <td>sequences: <code>Biostrings</code></td>
@@ -656,10 +692,14 @@ Klaudia Brzezińska
 <td>NCBI: <code>rentrez</code></td>
 <td>RNA-seq: <code>DESeq2</code> + ggplot2 🌋</td>
 </tr>
+<tr class="even">
+<td>proteins: <code>AAString</code></td>
+<td>what the genes do: <code>clusterProfiler</code> 🧩</td>
+</tr>
 </tbody>
 </table>
 <aside class="notes">
-<p>70–80 min. Homework notebook: Biostrings + NCBI tasks. Ask them to install org.Hs.eg.db, DESeq2 and airway before the next block (BiocManager::install(c(“org.Hs.eg.db”, “DESeq2”, “airway”))): it can take 10+ minutes.</p>
+<p>74–80 min. Homework notebook: Biostrings + NCBI tasks. Ask them to install org.Hs.eg.db, DESeq2 and airway before the next block (BiocManager::install(c(“org.Hs.eg.db”, “DESeq2”, “airway”, “clusterProfiler”))): it can take 10+ minutes.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
