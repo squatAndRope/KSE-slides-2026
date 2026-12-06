@@ -1,4 +1,4 @@
-Gene IDs with org.Hs.eg.db and a real RNA-seq experiment (airway) with DESeq2. This notebook runs **R**.
+Gene IDs with org.Hs.eg.db, a real RNA-seq experiment (airway) with DESeq2, and GO enrichment with clusterProfiler. This notebook runs **R**.
 
 ⏳ The first cell installs the packages: in Colab DESeq2 can take 10–20 minutes, start it first and read the tasks meanwhile.
 
@@ -6,7 +6,7 @@ Gene IDs with org.Hs.eg.db and a real RNA-seq experiment (airway) with DESeq2. T
 
 ```code
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-for (p in c("org.Hs.eg.db", "DESeq2", "airway")) {
+for (p in c("org.Hs.eg.db", "DESeq2", "airway", "clusterProfiler")) {
   if (!requireNamespace(p, quietly = TRUE)) BiocManager::install(p, update = FALSE, ask = FALSE)
 }
 for (p in c("dplyr", "ggplot2")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
@@ -17,6 +17,7 @@ suppressMessages({
   library(org.Hs.eg.db)
   library(DESeq2)
   library(airway)
+  library(clusterProfiler)
 })
 ```
 
@@ -124,6 +125,27 @@ p
 ```code
 # ✅ Check
 stopifnot(inherits(p, "ggplot"), file.exists("volcano.png"))
+cat("✅ correct!\n")
+```
+
+## Task 6 · What do the up genes do? 🧩
+
+1. `up`: Ensembl IDs (the row names of `res_df`) with `padj < 0.05` and `log2FoldChange > 1`
+2. `ego`: `enrichGO()` on `up`, with `universe = rownames(res_df)`, `OrgDb = org.Hs.eg.db`, `keyType = "ENSEMBL"`, `ont = "BP"`
+3. `top_terms`: the `Description` of the first 10 rows of `as.data.frame(ego)`
+4. Is there a term with **hormone** in it? Why does that make sense for dexamethasone? 💊
+
+```code
+up <- ...
+ego <- ...
+top_terms <- ...
+top_terms
+```
+
+```code
+# ✅ Check
+stopifnot(length(up) > 400, length(up) < 650, nrow(as.data.frame(ego)) > 10)
+stopifnot(any(grepl("hormone", top_terms)))
 cat("✅ correct!\n")
 ```
 

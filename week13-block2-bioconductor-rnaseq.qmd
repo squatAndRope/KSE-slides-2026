@@ -58,7 +58,7 @@ AnnotationDbi::select(org.Hs.eg.db, keys = c("TP53", "BRCA1"), keytype = "SYMBOL
 `keytypes(org.Hs.eg.db)`: SYMBOL, ENTREZID, ENSEMBL, UNIPROT, GO, REFSEQ… 🗝️
 
 ::: notes
-5–12 min. org.Hs.eg.db = a local database, fast and works offline. biomaRt = online, everything Ensembl has,
+5–10 min. org.Hs.eg.db = a local database, fast and works offline. biomaRt = online, everything Ensembl has,
 but the server is sometimes slow or down. Plan B output:
 BRCA1 chr17 43044292–43170245; TP53 chr17 7661779–7687546.
 keytypes(org.Hs.eg.db) lists what you can convert between.
@@ -87,8 +87,38 @@ getBM(attributes = c("hgnc_symbol", "chromosome_name", "start_position", "end_po
 | what | ID conversion | everything Ensembl has, any species |
 
 ::: notes
-12–16 min. Other species: dataset = "mmusculus_gene_ensembl" etc.; listDatasets(useEnsembl("genes")) lists them.
+10–13 min. Other species: dataset = "mmusculus_gene_ensembl" etc.; listDatasets(useEnsembl("genes")) lists them.
 If the server is down, the output is on the slide: that's plan B.
+:::
+
+## Genes as coordinates: GenomicRanges 📍 {.smaller}
+
+A gene = **chromosome + start + end**. `GRanges` = a vector of such intervals
+
+```r
+library(GenomicRanges)
+gr <- GRanges(seqnames = c("chr17", "chr17"),
+              ranges   = IRanges(start = c(43044292, 7661779), end = c(43170245, 7687546)),
+              symbol   = c("BRCA1", "TP53"))        # the biomaRt output, as ranges
+width(gr)                                           # 125954 25768  (bp)
+subsetByOverlaps(gr, GRanges("chr17", IRanges(7000000, 8000000)))   # → only TP53
+```
+
+. . .
+
+⚠️ **Same gene, two addresses**: in `airway`, TP53 sits at `17:7565097-7590856`
+
+| genome build | TP53 starts at | used by |
+|---|---|---|
+| GRCh37 (hg19) | 7 565 097 | airway, older papers |
+| GRCh38 (hg38) | 7 661 779 | Ensembl today, biomaRt |
+
+Always check **which build** your coordinates come from 🧭
+
+::: notes
+13–18 min. Python: pyranges. GRanges is also inside every SummarizedExperiment: rowRanges(airway).
+subsetByOverlaps(airway, GRanges("17", IRanges(7550000, 7600000))) → ATP1B2, WRAP53, TP53, RP11-199F11.2
+(airway writes "17", not "chr17": another naming trap). Mixing builds = silently wrong overlaps.
 :::
 
 ## Ready-made datasets 📚 {.smaller}
@@ -113,7 +143,7 @@ airway         # RangedSummarizedExperiment · dim: 63677 8 (genes × samples)
 **SummarizedExperiment** = counts `assay()` + samples `colData()` + genes `rowData()`, one object 📦
 
 ::: notes
-16–20 min. GSE52778 is exactly the airway study in GEO: the data package is the cleaned-up version.
+18–21 min. GSE52778 is exactly the airway study in GEO: the data package is the cleaned-up version.
 getGEO() now returns a list of SummarizedExperiment: colData(gse[[1]]) = 16 samples (title N61311_untreated, N61311_Dex…),
 0 genes, because for RNA-seq the counts sit in supplementary files (getGEOSuppFiles("GSE52778")).
 SummarizedExperiment is the standard container in Bioconductor: DESeq2, edgeR etc. all take it.
@@ -143,7 +173,7 @@ rowData(airway)[, c("gene_name", "gene_biotype")]  # one row per gene: TSPAN6 pr
 `airway$dex` = a column of `colData()`, like `df$col` 💡
 
 ::: notes
-20–25 min. Three tables that always stay in sync: subset genes or samples and all three follow.
+21–25 min. Three tables that always stay in sync: subset genes or samples and all three follow.
 sum(rowSums(assay(airway)) == 0) → 30208 genes never seen: normal for RNA-seq.
 :::
 
@@ -172,7 +202,7 @@ ggplot(as.data.frame(res), aes(log2FoldChange, -log10(padj), colour = padj < 0.0
 ```
 
 ::: notes
-25–32 min. Run it live (DESeq() takes ~10 s). design = ~ cell + dex: compare treatment while accounting for the 4 cell lines.
+25–31 min. Run it live (DESeq() takes ~10 s). design = ~ cell + dex: compare treatment while accounting for the 4 cell lines.
 log2FoldChange = how much it changed (1 = doubled); padj = p-value corrected for testing ~30 000 genes.
 Don't teach the statistics: show that the whole published analysis is 5 lines + their dplyr/ggplot2.
 :::
@@ -199,12 +229,12 @@ ggplot(pc, aes(x = dex, y = count)) +
 untrt ~60–86 → trt ~1400–2300: **~25× more** with dexamethasone 💊
 
 ::: notes
-32–37 min. log2FoldChange 4.57 → 2^4.57 ≈ 24: matches the counts. Always look at the raw data behind a p-value.
+31–35 min. log2FoldChange 4.57 → 2^4.57 ≈ 24: matches the counts. Always look at the raw data behind a p-value.
 :::
 
-## Exercise: annotate and analyse 🔬 {.smaller}
+## Exercise 1: annotate and analyse 🔬 {.smaller}
 
-⏱️ 18 min · breakout rooms · pairs · file **`scripts/rnaseq.R`**
+⏱️ 15 min · breakout rooms · pairs · file **`scripts/rnaseq.R`**
 
 1. `mapIds()`: the Ensembl IDs of 3 genes from your project (or *TP53*, *BRCA1*, *INS*)
 2. `AnnotationDbi::select()`: a table of your genes with ENTREZID + GENENAME
@@ -216,8 +246,78 @@ untrt ~60–86 → trt ~1400–2300: **~25× more** with dexamethasone 💊
 💡 **Bonus:** the counts plot for gene #2 of your top 10
 
 ::: notes
-37–55 min. Answers (Bioconductor 3.24): 63677 genes × 8 samples, 4 cell lines; 3993 padj < 0.05, 2196 up, 1797 down;
+35–50 min. Answers (Bioconductor 3.24): 63677 genes × 8 samples, 4 cell lines; 3993 padj < 0.05, 2196 up, 1797 down;
 top 5: SPARCL1, CACNB2, DUSP1, SAMHD1, MAOA. Some Ensembl IDs have no symbol: NA is fine, say why.
+:::
+
+## What do the changed genes have in common? 🧩 {.smaller}
+
+3993 genes changed: nobody reads 3993 names. **Enrichment** asks: which **functions** (GO terms)
+appear among them more often than by chance?
+
+```r
+library(clusterProfiler)
+up <- rownames(res_df)[res_df$padj < 0.05 & res_df$log2FoldChange > 1]   # 528 genes, ≥ 2× up
+ego <- enrichGO(gene     = up,
+                universe = rownames(res_df),   # compared with all tested genes
+                OrgDb    = org.Hs.eg.db, keyType = "ENSEMBL",
+                ont      = "BP")               # BP = biological process
+head(as.data.frame(ego)[, c("Description", "GeneRatio", "p.adjust")])
+```
+
+```
+                                   Description GeneRatio     p.adjust
+             extracellular matrix organization    24/409 0.0002033303
+                             muscle adaptation    13/409 0.0006236660
+           cellular response to hormone stimulus  35/409 0.0041755200
+```
+
+"Response to **hormone**": dexamethasone *is* a hormone (a glucocorticoid) 💊 the biology checks out ✅
+
+::: notes
+50–54 min. GeneRatio 24/409: 24 of our 409 annotated genes are in that GO term. Universe = all genes DESeq2 tested,
+not the whole genome: otherwise everything looks enriched. Python: gseapy / g:Profiler.
+Down genes (log2FC < -1, 483 genes): top term "G protein-coupled receptor signaling pathway".
+:::
+
+## Enrichment as a picture 🎨 {.smaller}
+
+```r
+dotplot(ego, showCategory = 10)                                  # one line, a ggplot2 object
+ggsave("results/go_up.png", width = 8, height = 6)
+
+ego_names <- setReadable(ego, OrgDb = org.Hs.eg.db, keyType = "ENSEMBL")
+as.data.frame(ego_names)$geneID[1]        # "CFLAR/GPM6B/COL11A1/NTN4/COL4A4/…" ← symbols
+```
+
+. . .
+
+| Dot | means |
+|---|---|
+| position on x (GeneRatio) | share of your genes in this term |
+| size | how many genes |
+| colour | `p.adjust`: how sure |
+
+Other databases, same idea: `enrichKEGG()` (pathways), `enricher()` (your own gene lists) 🗂️
+
+::: notes
+54–57 min. Show the dotplot live (it takes ~10 s). Since dotplot returns a ggplot, + labs(title = ...) works.
+:::
+
+## Exercise 2: what do the down genes do? ⬇️ {.smaller}
+
+⏱️ 9 min · same pairs · same file **`scripts/rnaseq.R`**
+
+1. `down`: genes with `padj < 0.05` and `log2FoldChange < -1`: how many?
+2. `enrichGO()` on them (same universe), the top 5 terms
+3. A `dotplot()` with a title, saved with `ggsave()`
+4. In one sentence: what do the up genes do, what do the down genes do? 🗣️
+
+💡 **Bonus:** `ont = "MF"` (molecular function) instead of `"BP"`: what changes?
+
+::: notes
+57–66 min. Answers: 483 down genes; top term G protein-coupled receptor signaling pathway, then metal ion transport,
+cell projection morphogenesis. If enrichGO is slow on someone's laptop, do it together on screen.
 :::
 
 ## Bioinformatics: Python 🐍 or R 🇷? {.smaller}
@@ -238,7 +338,7 @@ Most bioinformaticians use **both**: Python to prepare data, R to analyse and pl
 > You did not learn Python. You learned to program, in Python and R. 🎓
 
 ::: notes
-55–59 min. The "You learned to program" line is the takeaway for the whole course.
+66–68 min. The "You learned to program" line is the takeaway for the whole course.
 :::
 
 ## Where to go next 🌱 {.smaller}
@@ -265,7 +365,7 @@ Most bioinformaticians use **both**: Python to prepare data, R to analyse and pl
 And: The Carpentries lessons, free and biology-focused 🎓
 
 ::: notes
-59–61 min. Put the actual links in the chat.
+68–69 min. Put the actual links in the chat.
 :::
 
 ## R quirks 🪤 values {.smaller}
@@ -302,7 +402,7 @@ is.na(c(1, NA))   # FALSE TRUE ✅
 ::::
 
 ::: notes
-61–64 min. Rule of thumb: always <-, always TRUE/FALSE, always is.na().
+69–72 min. Rule of thumb: always <-, always TRUE/FALSE, always is.na().
 NA == NA is NA because "unknown equals unknown?" is itself unknown.
 Factors: colData(airway)$dex is a factor, that's why relevel() worked on it.
 :::
@@ -327,7 +427,7 @@ x[10]      # NA      😱 no IndexError
 **In R's defence** 💛 it grew from S (1970s) for interactive analysis, not big programs. Python has traps too: `def f(x=[])` 🐍🪤
 
 ::: notes
-64–67 min. The select() clash is exactly what they hit today: org.Hs.eg.db / AnnotationDbi loaded after dplyr.
+72–75 min. The select() clash is exactly what they hit today: org.Hs.eg.db / AnnotationDbi loaded after dplyr.
 The error then looks like: unable to find an inherited method for function 'select' for signature x = "data.frame".
 :::
 
@@ -348,7 +448,7 @@ Likely: *What happens when I run this? Why this plot? What if the file is missin
 **"I don't know, but here is how I'd find out"** is a good answer 💛 · Used AI? Fine, but **you** explain every line 📖
 
 ::: notes
-67–72 min. Calm, practical tone. Exam anxiety peaks now.
+75–78 min. Calm, practical tone. Exam anxiety peaks now.
 :::
 
 ## Final checklist ✅ {.smaller}
@@ -378,5 +478,5 @@ Likely: *What happens when I run this? Why this plot? What if the file is missin
 Small and working > big and broken 🌱
 
 ::: notes
-72–80 min. Ask them to tick these live and put the count in the chat. The clean-clone test catches missing files.
+78–80 min. Ask them to tick these live and put the count in the chat. The clean-clone test catches missing files.
 :::

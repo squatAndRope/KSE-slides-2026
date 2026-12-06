@@ -118,6 +118,29 @@ stopifnot(width(tp53) > 2000, tp53_gc > 0.5, tp53_gc < 0.6)
 cat("✅ correct!\n")
 ```
 
+## Task 5 · A protein 🧪
+
+1. Fetch the TP53 protein `NP_000537` as FASTA from `db = "protein"`, save it to `tp53_protein.fasta`
+2. `p53`: read it with `readAAStringSet()` (not DNA!)
+3. `n_aa`: its length
+4. `n_pro`: how many prolines (`"P"`), with `alphabetFrequency()` or `letterFrequency()`
+5. `motif_start`: where the motif `"LLPE"` starts (`matchPattern()` + `start()`)
+
+```code
+...
+p53 <- ...
+n_aa <- ...
+n_pro <- ...
+motif_start <- ...
+c(n_aa, n_pro, motif_start)
+```
+
+```code
+# ✅ Check
+stopifnot(n_aa == 393, n_pro > 30, n_pro < 60, motif_start == 25)
+cat("✅ correct!\n")
+```
+
 ## Bonus · CG pairs and codons 🔍
 
 For `tp53`: how many `"CG"` pairs (`dinucleotideFrequency()`), and how many `"ATG"` (`vcountPattern()`)?

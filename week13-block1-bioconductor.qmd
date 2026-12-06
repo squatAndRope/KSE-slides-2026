@@ -57,15 +57,16 @@ Vignettes are the best documentation in the R world: long worked examples, not j
 
 | I want to… | R package | Python 🐍 |
 |---|---|---|
-| work with **sequences** (DNA, RNA, protein) | **Biostrings** | Biopython `Seq` |
+| **sequences** (DNA, protein) | **Biostrings** | Biopython `Seq` |
 | download from **NCBI** | **rentrez** (CRAN) | Biopython `Entrez` |
-| gene **annotation**, ID conversion | **org.Hs.eg.db**, **biomaRt** | pybiomart, mygene |
-| download **expression** datasets | **GEOquery** | GEOparse |
-| **differential expression** (RNA-seq) | **DESeq2**, edgeR, limma | pydeseq2 |
-| **enrichment** (GO, KEGG) | clusterProfiler | gseapy |
+| gene **IDs**, annotation | **org.Hs.eg.db**, **biomaRt** | pybiomart, mygene |
+| **expression** data (GEO) | **GEOquery** | GEOparse |
+| **RNA-seq** statistics | **DESeq2**, edgeR, limma | pydeseq2 |
+| **enrichment** (GO, KEGG) | **clusterProfiler** | gseapy |
+| genomic **intervals** | **GenomicRanges** | pyranges |
 | **single-cell** | Seurat (CRAN), scran | scanpy |
 
-Bold = this week 🎯 · also common: GenomicRanges (genomic intervals) ≈ pyranges
+**Bold** = this week, both blocks 🎯
 
 ::: notes
 10–13 min. Don't read the table: point at the rows that match their projects.
@@ -235,6 +236,31 @@ gs$chromosome                         # "17"
 for sequences stay in "nucleotide" or "protein".
 :::
 
+## Proteins too: AAString 🧪 {.smaller}
+
+```r
+fa <- entrez_fetch(db = "protein", id = "NP_000537", rettype = "fasta")   # TP53 protein
+writeLines(fa, "data/tp53_protein.fasta")
+p53 <- readAAStringSet("data/tp53_protein.fasta")    # AA, not DNA!
+width(p53)                                           # 393 amino acids
+```
+
+. . .
+
+```r
+p <- p53[[1]]                                 # one protein out of the set
+alphabetFrequency(p)[c("L", "P", "S")]        # how many leucines, prolines, serines
+letterFrequency(p, "DE", as.prob = TRUE)      # share of acidic amino acids (D, E)
+matchPattern("LLPE", p)                       # a motif: position 25–28
+```
+
+Same functions as for DNA: only the alphabet changes (20 amino acids instead of 4 bases) 🔤
+
+::: notes
+50–54 min. readDNAStringSet on a protein file gives an error (letters like L, P are not DNA): good to show once.
+[[1]] takes one sequence out of a StringSet, like a list. 2512 bp mRNA but 393 aa × 3 = 1179 bp: the rest is UTRs.
+:::
+
 ## Exercise 2: your gene from NCBI 🌐🧬 {.smaller}
 
 ⏱️ 20 min · breakout rooms · pairs · same file **`scripts/bioc.R`**
@@ -250,7 +276,7 @@ for sequences stay in "nucleotide" or "protein".
 **Commit** 💾 `bioc.R` (not the downloaded files 🙈)
 
 ::: notes
-50–70 min. If NCBI is slow for everyone at once: fetch NM_000546 (TP53) and share the file in the chat.
+54–74 min. If NCBI is slow for everyone at once: fetch NM_000546 (TP53) and share the file in the chat.
 Common issues: package not installed, working directory, a typo in term (count = 0), 3 requests/second limit.
 Bonus: the mRNA also has UTRs, so protein length < (mRNA length) / 3. TP53: 393 aa, mRNA 2512 bp.
 :::
@@ -272,11 +298,12 @@ letterFrequency(tp53, "GC", as.prob = TRUE)                                     
 
 | Today | Next block |
 |---|---|
-| Bioconductor, `BiocManager` | gene IDs: `org.Hs.eg.db`, `biomaRt` |
+| Bioconductor, `BiocManager` | gene IDs: `org.Hs.eg.db`, `biomaRt`, `GenomicRanges` |
 | sequences: `Biostrings` | datasets: GEO, `airway` |
 | NCBI: `rentrez` | RNA-seq: `DESeq2` + ggplot2 🌋 |
+| proteins: `AAString` | what the genes do: `clusterProfiler` 🧩 |
 
 ::: notes
-70–80 min. Homework notebook: Biostrings + NCBI tasks. Ask them to install org.Hs.eg.db, DESeq2 and airway
-before the next block (BiocManager::install(c("org.Hs.eg.db", "DESeq2", "airway"))): it can take 10+ minutes.
+74–80 min. Homework notebook: Biostrings + NCBI tasks. Ask them to install org.Hs.eg.db, DESeq2 and airway
+before the next block (BiocManager::install(c("org.Hs.eg.db", "DESeq2", "airway", "clusterProfiler"))): it can take 10+ minutes.
 :::
