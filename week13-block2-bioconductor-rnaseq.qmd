@@ -1,5 +1,5 @@
 ---
-title: "Week 13 · Block 2 — Tutorial: what does a drug do to cells?"
+title: "Week 13 · Block 2 — Tutorial: your first Shiny app for biological data"
 subtitle: "Programming and Computing Basics · KSE 2026"
 author: "Klaudia Brzezińska"
 format:
@@ -14,318 +14,416 @@ format:
 
 ## The task 📨 {.smaller}
 
-> *"Airway cells were treated with **dexamethasone** (an asthma steroid) and their RNA sequenced.
-> Which genes respond, and what do they do? Figures for the group meeting, please."*
+> *"The biologists want to explore the dexamethasone RNA-seq results **themselves**: move a threshold,
+> pick a gene, download a table. They don't use R."*
 
 . . .
 
-| Step | Question | Tool |
-|--|----------|------|
-| 1 | What is in the data? | `SummarizedExperiment` |
-| 2–3 | Is the data OK? Do the samples group as expected? | `colSums()`, PCA |
-| 4–5 | Which genes changed? With names | `DESeq2`, `org.Hs.eg.db` |
-| 6–7 | Show it: volcano plot, one gene up close | `ggplot2` |
-| 8–9 | What do these genes do? Save everything | `clusterProfiler` |
+So we build them a **web app**, in R, with **Shiny** ✨
 
-Real data (Himes et al. 2014): 4 cell lines × untreated/treated = 8 samples 🧫
+- 🎚️ sliders: how strict is "significant"?
+- 🌋 a volcano plot that updates live
+- 🔍 pick a gene → see its counts in every sample
+- 📋 a searchable table + a download button
+
+We start from an **empty app** and add it **brick by brick** 🧱 After every brick: ▶️ **Run App**
 
 ::: notes
-0–4 min. Same tutorial format as last block: they type along in scripts/rnaseq.R.
+0–3 min. The data: airway (Himes et al. 2014), human airway cells ± dexamethasone, analysed with DESeq2 (Bioconductor).
+Everyone uses RStudio: Shiny runs there with one button.
 :::
 
-## Setup 📦 {.smaller}
+## Setup: project + data 📦 {.smaller}
 
 ```r
-BiocManager::install(c("DESeq2", "airway", "org.Hs.eg.db", "clusterProfiler"))   # once, 10+ min ☕
+install.packages(c("shiny", "DT"))          # once
+```
 
-library(DESeq2)            # RNA-seq statistics
-library(airway)            # the data, as an R package
-library(org.Hs.eg.db)      # gene IDs → names
-library(clusterProfiler)   # what do genes do?
-library(dplyr)             # ⚠️ last, so select() / count() are dplyr's
-library(ggplot2)
+**File → New Project → New Directory** → `airway-app`, then in the Console:
+
+```r
+dir.create("data")
+url <- "https://github.com/squatAndRope/KSE-slides-2026/raw/main/shiny-app/data/"
+for (file in c("de_table.rds", "gene_counts.rds", "samples.rds")) {
+  download.file(paste0(url, file), file.path("data", file), mode = "wb")
+}
 ```
 
 . . .
 
-RNA-seq in one sentence: count how many RNA fragments come from each gene in each sample.
-More reads = more active gene 📈
-
-Where such data lives: **GEO** (`GEOquery::getGEO("GSE52778")` = this study) · **SRA** (raw reads) · Bioconductor data packages (`airway`) 📚
-
-::: notes
-4–8 min. airway is the cleaned version of GSE52778. Counting reads (alignment, featureCounts / salmon) happens before R,
-on a server: we start from the count table, as you usually do in R.
-:::
-
-## Step 1 · What is in the data? 📦 {.smaller}
-
-```r
-data(airway)
-airway                        # class: RangedSummarizedExperiment · dim: 63677 8
-
-assay(airway)[1:3, 1:4]       # the counts: genes × samples
-#                 SRR1039508 SRR1039509 SRR1039512 SRR1039513
-# ENSG00000000003        679        448        873        408
-# ENSG00000000005          0          0          0          0
-# ENSG00000000419        467        515        621        365
-
-colData(airway)[, c("cell", "dex")]     # one row per sample: cell line, untrt / trt
-```
-
-. . .
-
-| SummarizedExperiment | What | Python 🐍 (AnnData) |
-|---|---|---|
-| `assay()` | the numbers | `.X` |
-| `colData()` | about the **samples** | `.obs` |
-| `rowData()` | about the **genes** (`gene_name`, `gene_biotype`…) | `.var` |
-
-Three tables that always stay in sync. `airway$dex` = a column of `colData()`, like `df$col` 💡
-
-::: notes
-8–13 min. Ask: why are rows Ensembl IDs, not names? (IDs are unique and stable; names change) → step 5.
-:::
-
-## Step 2 · Is the data OK? 🩺 {.smaller}
-
-Before any statistics: **how many reads did each sample get?**
-
-```r
-library_sizes <- data.frame(sample = colnames(airway),
-                            million_reads = colSums(assay(airway)) / 1e6,
-                            dex = airway$dex)
-ggplot(library_sizes, aes(x = sample, y = million_reads, fill = dex)) +
-  geom_col() + coord_flip() +
-  labs(title = "Reads per sample", y = "million reads")
-```
-
-15–31 million reads per sample: similar enough ✅ (one sample with 0.5 million = a failed sample 🚩)
-
-. . .
-
-```r
-sum(rowSums(assay(airway)) == 0)       # 30208 genes never seen in any sample
-```
-
-Almost half the genes are silent in airway cells: normal, not every gene is active in every tissue 💤
-
-::: notes
-13–17 min. DESeq2 normalises for library size itself, so the difference between 15 and 31 million is fine.
-The check is for disasters: a sample with almost no reads, a swapped label.
-:::
-
-## Step 3 · Do the samples group as expected? 🧭 {.smaller}
-
-**PCA**: squeeze 63 677 genes into 2 axes, so similar samples land close together
-
-```r
-dds <- DESeqDataSet(airway, design = ~ cell + dex)   # dds: the name every DESeq2 tutorial uses
-vsd <- vst(dds)                                       # stabilise the counts for plotting
-pca <- plotPCA(vsd, intgroup = c("dex", "cell"), returnData = TRUE)
-ggplot(pca, aes(PC1, PC2, colour = dex, shape = cell)) +
-  geom_point(size = 4) +
-  labs(x = "PC1 (41%)", y = "PC2 (26%)", title = "Samples")
-```
-
-. . .
-
-- **PC1 (41%)** splits untreated (left) from treated (right): the drug is the biggest effect 💊
-- **PC2 (26%)** splits the cell lines: donors differ too 👥
-
-That's why the design is `~ cell + dex`: compare treated vs untreated **within** each cell line 🎯
-
-::: notes
-17–22 min. If one treated sample sat among the untreated ones: label swap? Always look before testing.
-vst = variance stabilising transformation; percentVar from attr(pca, "percentVar"): 0.41 and 0.26.
-:::
-
-## Step 4 · Which genes changed? 🔬 {.smaller}
-
-```r
-dds$dex <- relevel(dds$dex, ref = "untrt")   # compare treated vs untreated
-dds <- DESeq(dds)                            # normalise + model + test, ~10 s
-de_results <- results(dds)
-summary(de_results)
-# LFC > 0 (up)       : 2604, 7.8%      (adjusted p-value < 0.1)
-# LFC < 0 (down)     : 2216, 6.6%
-```
-
-. . .
-
-| Column | Means |
+| File | What's inside |
 |---|---|
-| `baseMean` | average expression |
-| `log2FoldChange` | how much it changed: 1 = doubled, −1 = halved |
-| `padj` | p-value corrected for testing ~30 000 genes: < 0.05 = believable |
+| `de_table.rds` | 14 989 genes: `symbol`, `gene_id`, `baseMean`, `log2FoldChange`, `padj` |
+| `gene_counts.rds` | normalised counts: genes × 8 samples |
+| `samples.rds` | the 8 samples: `cell` line, `dex` (untrt / trt) |
 
-DESeq2 is the reason many people learn R: the published analysis is these 4 lines 🏆
-
-::: notes
-22–27 min. Don't teach the statistics. relevel: otherwise R takes alphabetical order and "trt" would be the reference.
-summary() uses padj < 0.1 by default; we use 0.05 on the next slide.
-:::
-
-## Step 5 · A table with gene names 📋 {.smaller}
-
-```r
-de_table <- as.data.frame(de_results) |> filter(!is.na(padj))
-de_table$symbol <- mapIds(org.Hs.eg.db, keys = rownames(de_table),
-                          keytype = "ENSEMBL", column = "SYMBOL")
-
-sum(de_table$padj < 0.05)                                   # 3993 genes changed
-de_table |> filter(padj < 0.05, log2FoldChange > 0) |> nrow()   # 2196 up ⬆️ (1797 down ⬇️)
-
-de_table |> arrange(padj) |> select(symbol, log2FoldChange, padj) |> head(5)
-#                  symbol log2FoldChange          padj
-# ENSG00000152583 SPARCL1       4.574919 4.004176e-132
-# ENSG00000165995  CACNB2       3.291062 7.062837e-131
-# ENSG00000120129   DUSP1       2.947810 2.202592e-126
-# ENSG00000101347  SAMHD1       3.766996 4.316364e-126
-# ENSG00000189221    MAOA       3.353580 3.961692e-120
-```
-
-After step 5 it's **dplyr from week 12**: `filter`, `arrange`, `select` 🤝
+Where do they come from? [`prepare_data.R`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app): DESeq2 + `mapIds()`, run **once** 🧬
 
 ::: notes
-27–31 min. Some Ensembl IDs have no symbol (NA): non-coding or new genes. NA padj = genes DESeq2 filtered out (too few reads).
-DUSP1 is a textbook glucocorticoid target: the biology checks out.
+3–8 min. .rds = one R object saved to disk: readRDS() gives it back exactly (like pickle in Python).
+mode = "wb" matters on Windows (binary file). Show prepare_data.R: the analysis is done ONCE, outside the app,
+so the app starts instantly. 3750 genes with padj < 0.05 here (vs 3993): genes without a symbol were dropped.
 :::
 
-## Step 6 · The volcano plot 🌋 {.smaller}
+## How a Shiny app works 🧠 {.smaller}
 
 ```r
-volcano <- ggplot(de_table, aes(x = log2FoldChange, y = -log10(padj),
-                                colour = padj < 0.05 & abs(log2FoldChange) > 1)) +
-  geom_point(size = 0.6) +
-  scale_colour_manual(values = c("grey60", "firebrick"), name = "changed ≥ 2×") +
-  labs(title = "Dexamethasone vs untreated", x = "log2 fold change", y = "-log10 adjusted p") +
-  theme_minimal()
-ggsave("results/volcano.png", volcano, width = 7, height = 5)
+library(shiny)
+
+ui <- fluidPage(...)                       # 1. what the user SEES (a web page)
+server <- function(input, output) {...}   # 2. what R DOES when something changes
+shinyApp(ui, server)                       # 3. glue them together, run
 ```
 
 . . .
 
-- **right** = up, **left** = down, **higher** = more certain
-- red = significant **and** at least 2× change: the genes worth talking about 🎯
+| In `ui` you place… | In `server` you fill it with… | |
+|---|---|---|
+| `sliderInput("padj_cut", …)` | read it: `input$padj_cut` | 🎚️ input |
+| `plotOutput("volcano")` | `output$volcano <- renderPlot({…})` | 📊 output |
+| `tableOutput("top_genes")` | `output$top_genes <- renderTable({…})` | 📋 output |
+| `textOutput("n_genes")` | `output$n_genes <- renderText({…})` | 💬 output |
 
-The most common figure in RNA-seq papers, in ggplot2 from week 12 📊
+The **ID in quotes** connects the two sides: `"volcano"` ↔ `output$volcano` 🔗
 
 ::: notes
-31–35 min. abs(log2FoldChange) > 1 = at least doubled or halved. Colour by a logical expression is a nice
-reminder that aes() takes any expression, not only a column name.
+8–11 min. Pairs: xxxOutput() in ui ↔ renderXxx() in server. Different from a script: the server code doesn't run
+top to bottom once, it re-runs whenever an input it uses changes. That's "reactivity".
 :::
 
-## Step 7 · One gene up close 🔍 {.smaller}
+## Brick 1 · An empty app 🧱 {.smaller}
 
-Never trust a p-value without looking at the data behind it:
+**File → New File → R Script**, save as **`app.R`** (this exact name!) in `airway-app/`
 
 ```r
-sparcl1_counts <- plotCounts(dds, gene = "ENSG00000152583", intgroup = "dex",
-                             returnData = TRUE)
-ggplot(sparcl1_counts, aes(x = dex, y = count)) +
-  geom_point(size = 3) +
-  scale_y_log10() +
-  labs(title = "SPARCL1", y = "normalised count (log scale)")
+library(shiny)
+
+ui <- fluidPage()
+
+server <- function(input, output) {}
+
+shinyApp(ui, server)
 ```
 
 . . .
 
-untreated ~60–86 → treated ~1400–2300: **~25× more** with dexamethasone 💊
+RStudio notices `app.R` and shows **▶️ Run App** instead of *Run*. Click it:
 
-log2FoldChange = 4.57 → 2^4.57 ≈ 24 ✅ the number and the picture agree
-
-::: notes
-35–38 min. plotCounts(returnData = TRUE) gives a data frame, so we can use our own ggplot instead of its base-R plot.
-:::
-
-## Step 8 · What do these genes do? 🧩 {.smaller}
-
-Nobody reads 3993 names. **Enrichment**: which functions (GO terms) are over-represented?
-
-```r
-up_genes <- rownames(de_table)[de_table$padj < 0.05 &
-                               de_table$log2FoldChange > 1]   # 528 genes, ≥ 2× up
-go_up <- enrichGO(gene = up_genes, universe = rownames(de_table),
-                  OrgDb = org.Hs.eg.db, keyType = "ENSEMBL", ont = "BP")
-head(as.data.frame(go_up)[, c("Description", "GeneRatio", "p.adjust")])
-```
-
-```
-# excerpt (rows 1, 4 and 6 of the top 6)
-                          Description GeneRatio     p.adjust
-    extracellular matrix organization    24/409 0.0002033303
-                    muscle adaptation    13/409 0.0006236660
-cellular response to hormone stimulus    35/409 0.0041755200
-```
-
-"Response to **hormone**": dexamethasone *is* a hormone (a glucocorticoid) ✅ the analysis found the biology
+- an empty page opens 🎉 (a real web page, served by R)
+- the Console says `Listening on http://127.0.0.1:…` and is **busy**
+- 🛑 the red **Stop** button (or Esc) ends the app: needed before you can type in the Console again
 
 ::: notes
-38–43 min. GeneRatio 24/409: 24 of our 409 annotated genes are in that term. universe = all tested genes,
-not the whole genome, otherwise everything looks enriched. BP = biological process (also MF, CC).
+11–14 min. Everyone must see the empty page before moving on: check in the chat ✅.
+"Run App ▾" → "Run in Viewer Pane" / "Run External" (browser): both fine.
 :::
 
-## Step 9 · Figures and tables for the meeting 💾 {.smaller}
+## Brick 2 · A title 🏷️ {.smaller}
 
-```r
-dotplot(go_up, showCategory = 10)                     # a ggplot2 object
-ggsave("results/go_up.png", width = 8, height = 6)
+```{.r code-line-numbers="4-5"}
+library(shiny)
 
-go_up_symbols <- setReadable(go_up, OrgDb = org.Hs.eg.db, keyType = "ENSEMBL")
-write.csv(as.data.frame(go_up_symbols), "results/go_up.csv", row.names = FALSE)
+ui <- fluidPage(
+  titlePanel("Airway explorer: what does dexamethasone do?"),
+  p("Human airway cells, untreated vs treated with dexamethasone (Himes et al. 2014).")
+)
 
-de_table |> filter(padj < 0.05) |> arrange(padj) |>
-  write.csv("results/de_genes.csv")
+server <- function(input, output) {}
+
+shinyApp(ui, server)
 ```
 
 . . .
 
-`results/` now holds: `volcano.png` · `go_up.png` · `go_up.csv` · `de_genes.csv` 📁
+⚠️ Inside `fluidPage( )` the pieces are **arguments**: separate them with **commas**
 
-From raw counts to a group-meeting summary in **one script** you can re-run any time 🔁
+Forgot a comma? `Error: unexpected symbol`. The #1 Shiny error, every time 😅
 
-::: notes
-43–46 min. Dotplot: x = share of our genes in the term, size = how many, colour = p.adjust.
-setReadable swaps Ensembl IDs for symbols in the geneID column. Other databases: enrichKEGG(), enricher().
-:::
-
-## Your turn: the other half 🔬 {.smaller}
-
-⏱️ 17 min · breakout rooms · pairs · same file **`scripts/rnaseq.R`**
-
-1. `down_genes`: `padj < 0.05` and `log2FoldChange < -1`: how many?
-2. The top 5 **down** genes with symbols (dplyr)
-3. Step 7 for the top down gene: does the plot agree with its fold change?
-4. `enrichGO()` on `down_genes`, a `dotplot()`, saved into `results/`
-5. Write 2 sentences for the meeting: what does dexamethasone switch on, what does it switch off? 🗣️
-
-💡 **Bonus:** `ont = "MF"` instead of `"BP"`, or a volcano plot with the top 10 gene names (`geom_text()`)
+🧰 also `h3()`, `strong()`, `br()`, `hr()`: HTML tags as R functions
 
 ::: notes
-46–63 min. Answers: 483 down genes (log2FC < -1); top 5 down: VCAM1 (−3.7), KCTD12, CXCL12, ADAM12, PRSS35.
-VCAM1 and CXCL12 are inflammation genes: dexamethasone is anti-inflammatory, that's the point of the drug.
-Top GO term for down genes: G protein-coupled receptor signaling pathway,
-then metal ion transport, cell projection morphogenesis. If enrichGO is slow on a laptop, do it together on screen.
+14–17 min. Stop → edit → Run App, or just Save: RStudio reloads the app if it's still running ("Reload app").
 :::
 
-## Wrap-up: the RNA-seq toolbox 🧰 {.smaller}
+## Brick 3 · Sidebar + main area 🗂️ {.smaller}
 
-| Step | Function |
+```{.r code-line-numbers="3-6"}
+ui <- fluidPage(
+  titlePanel("Airway explorer: what does dexamethasone do?"),
+  sidebarLayout(
+    sidebarPanel("Controls will go here"),
+    mainPanel("Plots will go here")
+  )
+)
+```
+
+. . .
+
+```
+┌──────────────────────────────────────────────────┐
+│ Airway explorer: what does dexamethasone do?     │
+├──────────────┬───────────────────────────────────┤
+│ sidebarPanel │ mainPanel                         │
+│  🎚️ inputs   │  📊 outputs                       │
+└──────────────┴───────────────────────────────────┘
+```
+
+The most common Shiny layout: controls on the left, results on the right 👈👉
+
+::: notes
+17–20 min. Brackets: sidebarLayout( sidebarPanel(), mainPanel() ) – RStudio highlights the matching bracket.
+:::
+
+## Brick 4 · Data + the first output 📋 {.smaller}
+
+```{.r code-line-numbers="2,4,10,17-19"}
+library(shiny)
+library(dplyr)
+
+de_table <- readRDS("data/de_table.rds")     # load ONCE, at the top
+
+ui <- fluidPage(
+  titlePanel("Airway explorer: what does dexamethasone do?"),
+  sidebarLayout(
+    sidebarPanel("Controls will go here"),
+    mainPanel(tableOutput("top_genes"))       # a place for a table…
+  )
+)
+
+server <- function(input, output) {
+  output$top_genes <- renderTable({          # …and what goes there
+    head(de_table, 10)
+  })
+}
+```
+
+The ten most significant genes appear: SPARCL1, CACNB2, DUSP1… ✅
+
+::: notes
+20–25 min. Code outside ui/server runs once when the app starts: the right place for library() and readRDS().
+de_table is already sorted by padj in prepare_data.R.
+:::
+
+## Brick 5 · The first input: reactivity ✨ {.smaller}
+
+```{.r code-line-numbers="2-4,11-13,15-17"}
+    sidebarPanel(
+      sliderInput("padj_cut", "Adjusted p-value below",
+                  min = 0.001, max = 0.1, value = 0.05),
+      textOutput("n_genes")
+    ),
+    mainPanel(tableOutput("top_genes"))
+  )
+)
+
+server <- function(input, output) {
+  output$n_genes <- renderText({
+    paste(sum(de_table$padj < input$padj_cut), "genes pass the filter")
+  })
+  output$top_genes <- renderTable({
+    de_table |> filter(padj < input$padj_cut) |> head(10)
+  })
+}
+```
+
+. . .
+
+Move the slider: `3750 genes pass the filter` changes **by itself** 🤯
+Shiny sees that `renderText` uses `input$padj_cut`, so it re-runs it whenever the slider moves.
+**You never call these functions.** Shiny does 🔁
+
+::: notes
+25–31 min. Key moment of the block: let them play for a minute. 0.05 → 3750, 0.001 → fewer.
+:::
+
+## Brick 6 · A live volcano plot 🌋 {.smaller}
+
+```r
+library(ggplot2)                       # at the top
+
+# ui, in mainPanel( ):
+plotOutput("volcano"),
+tableOutput("top_genes")
+
+# server:
+output$volcano <- renderPlot({
+  ggplot(de_table, aes(x = log2FoldChange, y = -log10(padj),
+                       colour = padj < input$padj_cut)) +
+    geom_point(size = 0.6) +
+    scale_colour_manual(values = c("grey70", "firebrick")) +
+    theme_minimal(base_size = 14)
+})
+```
+
+. . .
+
+Your week 12 ggplot2, inside `renderPlot({ })`. Move the slider: the red cloud grows and shrinks 🔴
+
+::: notes
+31–36 min. Two outputs in mainPanel → a comma between them. The colour is a TRUE/FALSE expression: fine in aes().
+:::
+
+## Brick 7 · `reactive()`: filter once, use everywhere 🔁 {.smaller}
+
+Two filters now (p-value **and** fold change), used by three outputs. Don't repeat yourself:
+
+```r
+# ui, in sidebarPanel( ):
+sliderInput("lfc_cut", "At least this |log2 fold change|",
+            min = 0, max = 3, value = 1, step = 0.5),
+
+# server, first thing:
+significant <- reactive({
+  de_table |>
+    filter(padj < input$padj_cut, abs(log2FoldChange) >= input$lfc_cut)
+})
+
+output$n_genes   <- renderText(paste(nrow(significant()), "genes pass the filters"))
+output$top_genes <- renderTable(head(significant(), 10))
+output$volcano   <- renderPlot({
+  ggplot(de_table, aes(x = log2FoldChange, y = -log10(padj))) +
+    geom_point(colour = "grey70", size = 0.6) +
+    geom_point(data = significant(), colour = "firebrick", size = 0.8) +
+    theme_minimal(base_size = 14)
+})
+```
+
+`reactive()` = a function that remembers its result until an input changes. Call it **with brackets**: `significant()` ⚠️
+
+::: notes
+36–42 min. Default: padj < 0.05 and |log2FC| ≥ 1 → 933 genes. Like a function from week 5, but Shiny decides when to re-run it.
+:::
+
+## Brick 8 · Pick a gene 🔍 {.smaller}
+
+```r
+gene_counts <- readRDS("data/gene_counts.rds")     # top, next to de_table
+samples     <- readRDS("data/samples.rds")
+
+# ui, sidebarPanel( ):
+selectInput("gene", "Look at one gene", choices = head(de_table$symbol, 200))
+# ui, mainPanel( ):
+plotOutput("gene_plot"),
+
+# server:
+output$gene_plot <- renderPlot({
+  gene_id  <- de_table$gene_id[de_table$symbol == input$gene]
+  one_gene <- data.frame(samples, count = gene_counts[gene_id, ])
+  ggplot(one_gene, aes(x = dex, y = count, colour = cell)) +
+    geom_point(size = 4) +
+    scale_y_log10() +
+    labs(title = input$gene, y = "normalised count (log scale)") +
+    theme_minimal(base_size = 14)
+})
+```
+
+Choose DUSP1, SPARCL1, MAOA…: every dot is one sample, colours = the 4 donors 🎨
+
+::: notes
+42–47 min. symbol → gene_id → a row of the count matrix. choices = the 200 most significant genes
+(a list of 15 000 would be slow to scroll). Ask: what does it mean when the 4 colours move together?
+:::
+
+## Brick 9 · Tabs + a real table 📑 {.smaller}
+
+```r
+# ui: replace mainPanel( ) with
+mainPanel(
+  tabsetPanel(
+    tabPanel("Volcano",  plotOutput("volcano")),
+    tabPanel("One gene", plotOutput("gene_plot")),
+    tabPanel("Table",    DT::DTOutput("table"))
+  )
+)
+
+# server: replace output$top_genes with
+output$table <- DT::renderDT({
+  DT::datatable(significant(), rownames = FALSE) |>
+    DT::formatRound(c("baseMean", "log2FoldChange"), 2) |>
+    DT::formatSignif("padj", 3)
+})
+```
+
+. . .
+
+`DT` = an interactive table: **search box**, sorting by any column, pages 🔎 Try typing `DUSP` in the search box
+
+::: notes
+47–51 min. DT::  = use a function without library(DT), so it's clear where it comes from.
+:::
+
+## Brick 10 · A download button 💾 {.smaller}
+
+```r
+# ui, sidebarPanel( ):
+downloadButton("download", "Download the table")
+
+# server:
+output$download <- downloadHandler(
+  filename = function() "significant_genes.csv",
+  content  = function(file) write.csv(significant(), file, row.names = FALSE)
+)
+```
+
+. . .
+
+The biologist sets the thresholds, clicks, and opens the CSV in Excel. **Done** 🎉
+
+Full app (≈ 70 lines): [`shiny-app/app.R`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app). Compare with yours if something doesn't work 🔍
+
+::: notes
+51–54 min. Download works best in "Run External" (browser) mode, in the Viewer pane it may only show the file.
+:::
+
+## When it breaks 🔧 {.smaller}
+
+| You see | Why | Fix |
+|----------|--------|-------|
+| `Error: unexpected symbol` | missing **comma** in `ui` | a comma between pieces |
+| `Can't access reactive value 'padj_cut' outside of reactive consumer` | `input$…` outside `render…()` / `reactive()` | move it inside |
+| a plot / table simply **doesn't appear** | the ID in `ui` ≠ the name in `output$` | same spelling: `"volcano"` ↔ `output$volcano` |
+| strange error about `reactiveExpr` | `significant` without `()` | `significant()` |
+| `cannot open file 'data/de_table.rds'` | wrong working directory / folder | open the **project**, keep `data/` next to `app.R` |
+| the Console doesn't respond | the app is still running | 🛑 Stop |
+
+::: notes
+53–54 min. These six cover ~90% of what they'll hit. The ID mismatch is the sneakiest: no error, just nothing.
+:::
+
+## Your turn: add one feature 🚀 {.smaller}
+
+⏱️ 9 min · pairs · same `app.R` · pick **one**:
+
+1. 🔀 `radioButtons("direction", …, choices = c("both", "up", "down"))` → filter `significant()` by the sign of `log2FoldChange`
+2. 📊 a new tab with a **histogram** of `log2FoldChange` for the significant genes
+3. 🎨 volcano: **up** genes red, **down** genes blue
+4. 🔢 under the gene plot: its `log2FoldChange` and `padj` (`textOutput` + `renderText`)
+
+💡 **Bonus:** share it with the world: `install.packages("rsconnect")`, a free account on **shinyapps.io**, then the blue **Publish** button in RStudio 🌍
+
+::: notes
+54–63 min. 1 is the most useful (needs if/else from week 12): inside reactive(), filter, then
+if (input$direction == "up") genes <- genes |> filter(log2FoldChange > 0) else if (… "down") … ; return genes.
+Tested: padj < 0.05, |log2FC| ≥ 1, down → 449 genes.
+2 and 3 are pure ggplot2. Publishing is optional: needs an account, do it at home.
+:::
+
+## Wrap-up: the Shiny toolbox 🧰 {.smaller}
+
+| Piece | Functions |
 |-----|------------|
-| look at the data | `assay()` · `colData()` · `colSums()` |
-| check the samples | `vst()` + `plotPCA(returnData = TRUE)` + ggplot |
-| test | `DESeqDataSet()` · `relevel()` · `DESeq()` · `results()` |
-| name the genes | `mapIds()` (ENSEMBL → SYMBOL) |
-| what they do | `enrichGO()` · `dotplot()` · `setReadable()` |
-| report | dplyr · ggplot2 · `ggsave()` · `write.csv()` |
-
-Python: pydeseq2 + gseapy. Most bioinformaticians use **both** 🐍💛🇷 
+| the app | `fluidPage()` · `shinyApp(ui, server)` · ▶️ Run App |
+| layout | `titlePanel()` · `sidebarLayout()` · `tabsetPanel()` · `tabPanel()` |
+| inputs | `sliderInput()` · `selectInput()` · `radioButtons()` · `textInput()` |
+| outputs | `plotOutput()` + `renderPlot()` · `tableOutput()` + `renderTable()` · `textOutput()` + `renderText()` |
+| shared logic | `reactive()` → call as `name()` |
+| files | `readRDS()` once at the top · `downloadHandler()` |
 
 > You did not learn Python. You learned to program, in Python and R. 🎓
 
 ::: notes
-63–66 min. The "learned to program" line is the takeaway for the whole course.
+63–65 min. The "learned to program" line is the takeaway for the whole course.
+More: mastering-shiny.org (free book by Hadley Wickham), shiny.posit.co gallery.
 :::
 
 ## R quirks 🪤 values {.smaller}
@@ -362,7 +460,7 @@ is.na(c(1, NA))   # FALSE TRUE ✅
 ::::
 
 ::: notes
-66–69 min. Rule of thumb: always <-, always TRUE/FALSE, always is.na().
+65–68 min. Rule of thumb: always <-, always TRUE/FALSE, always is.na().
 NA == NA is NA because "unknown equals unknown?" is itself unknown.
 Factors: colData(airway)$dex is a factor, that's why relevel() worked on it.
 :::
@@ -387,7 +485,7 @@ lengths_bp[10]   # NA   😱 no IndexError
 **In R's defence** 💛 it grew from S (1970s) for interactive analysis, not big programs. Python has traps too: `def f(x=[])` 🐍🪤
 
 ::: notes
-69–72 min. The select() clash is exactly what they hit today: org.Hs.eg.db / AnnotationDbi loaded after dplyr.
+68–71 min. The select() clash is exactly what they hit today: org.Hs.eg.db / AnnotationDbi loaded after dplyr.
 The error then looks like: unable to find an inherited method for function 'select' for signature x = "data.frame".
 :::
 
@@ -408,7 +506,7 @@ Likely: *What happens when I run this? Why this plot? What if the file is missin
 **"I don't know, but here is how I'd find out"** is a good answer 💛 · Used AI? Fine, but **you** explain every line 📖
 
 ::: notes
-72–76 min. Calm, practical tone. Exam anxiety peaks now.
+71–75 min. Calm, practical tone. Exam anxiety peaks now.
 :::
 
 ## Final checklist ✅ {.smaller}
@@ -438,5 +536,5 @@ Likely: *What happens when I run this? Why this plot? What if the file is missin
 Small and working > big and broken 🌱
 
 ::: notes
-76–80 min. Ask them to tick these live and put the count in the chat. The clean-clone test catches missing files.
+75–80 min. Ask them to tick these live and put the count in the chat. The clean-clone test catches missing files.
 :::

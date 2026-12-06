@@ -71,7 +71,7 @@ select() from AnnotationDbi, rename()/first() from S4Vectors → confusing error
 | genomic **intervals** | GenomicRanges | pyranges |
 | **single-cell** | Seurat, scran | scanpy |
 
-**Bold** = this week: today a gene, next block an RNA-seq experiment 🎯
+**Bold** = today's tutorial · next block: a **Shiny** app on RNA-seq results (DESeq2) 🎯
 
 Every package has a tutorial: `browseVignettes("Biostrings")` 📖
 
@@ -351,9 +351,9 @@ the 3 requests/second limit when 20 people search at once (wait and retry), load
 
 . . .
 
-Next block, tutorial 2: **what does a drug do to cells?** A real RNA-seq experiment, start to finish 💊🌋
+Next block, tutorial 2: **your first Shiny app**: an interactive explorer for real RNA-seq results, brick by brick 🧱✨
 
 ::: notes
-70–80 min. Homework notebook: the same steps for BRCA1. Ask them to install before next block (10+ min):
-BiocManager::install(c("DESeq2", "airway", "clusterProfiler"))
+70–80 min. Homework notebook: the same steps for BRCA1. Ask them to install before next block:
+install.packages(c("shiny", "DT")) (fast). Optional, to rebuild the app data: BiocManager::install(c("DESeq2", "airway"))
 :::

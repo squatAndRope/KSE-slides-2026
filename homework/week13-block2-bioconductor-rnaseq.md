@@ -1,4 +1,4 @@
-Tutorial 2 on your own: the airway RNA-seq experiment, from counts to gene names, a volcano plot and GO enrichment. This notebook runs **R**.
+The analysis **behind** the Shiny app's data, step by step: the airway RNA-seq experiment, from counts to gene names, a volcano plot and GO enrichment. This notebook runs **R**.
 
 ⏳ The first cell installs the packages: in Colab DESeq2 can take 10–20 minutes, start it first and read the tasks meanwhile.
 
