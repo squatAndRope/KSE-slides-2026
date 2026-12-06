@@ -22,23 +22,23 @@ dna <- DNAString("ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG")
 ```
 
 1. `n_bp`: its length
-2. `rc`: the reverse complement, as a character string (`as.character()`)
+2. `rev_comp`: the reverse complement, as a character string (`as.character()`)
 3. `protein`: the translated protein, as a character string
 4. `gc`: the GC fraction (`letterFrequency()` with `as.prob = TRUE`), as a plain number (`as.numeric()`)
 5. `n_ggg`: how many times `"GGG"` occurs (`countPattern()`)
 
 ```code
 n_bp <- ...
-rc <- ...
+rev_comp <- ...
 protein <- ...
 gc <- ...
 n_ggg <- ...
-c(n_bp, rc, protein, round(gc, 2), n_ggg)
+c(n_bp, rev_comp, protein, round(gc, 2), n_ggg)
 ```
 
 ```code
 # ✅ Check
-stopifnot(n_bp == 39, rc == "CTATCGGGCACCCTTTCAGCGGCCCATTACAATGGCCAT")
+stopifnot(n_bp == 39, rev_comp == "CTATCGGGCACCCTTTCAGCGGCCCATTACAATGGCCAT")
 stopifnot(protein == "MAIVMGR*KGAR*", round(gc, 2) == 0.56, n_ggg == 2)
 cat("✅ correct!\n")
 ```
@@ -98,13 +98,13 @@ cat("✅ correct!\n")
 ## Task 4 · Download from NCBI 🌐
 
 1. `hits`: search `db = "nucleotide"` for `"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]"`
-2. `fa`: fetch `NM_000546` as FASTA (`entrez_fetch()`), save it to `tp53.fasta` (`writeLines()`)
+2. `tp53_fasta`: fetch `NM_000546` as FASTA (`entrez_fetch()`), save it to `tp53.fasta` (`writeLines()`)
 3. `tp53`: read the file with `readDNAStringSet()`
 4. `tp53_gc`: its GC fraction, as a plain number
 
 ```code
 hits <- ...
-fa <- ...
+tp53_fasta <- ...
 ...
 tp53 <- ...
 tp53_gc <- ...

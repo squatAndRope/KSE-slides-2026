@@ -92,9 +92,9 @@ subseq(dna, 1, 3)                              # ATG
 
 | You wrote by hand (weeks 3–12) | Biostrings |
 |---|---|
-| `gc_content()` | `letterFrequency(x, "GC", as.prob = TRUE)` |
-| reverse complement with a dict/loop | `reverseComplement(x)` |
-| codon table + loop | `translate(x)` |
+| `gc_content()` | `letterFrequency(dna, "GC", as.prob = TRUE)` |
+| reverse complement with a dict/loop | `reverseComplement(dna)` |
+| codon table + loop | `translate(dna)` |
 
 Writing them yourself was the point: now you know **what** these functions do 💡
 
@@ -188,8 +188,8 @@ hits <- entrez_search(db = "nucleotide",
 hits$count                        # how many records? (30)
 hits$ids                          # their IDs (first 20)
 
-fa <- entrez_fetch(db = "nucleotide", id = "NM_000546", rettype = "fasta")
-writeLines(fa, "data/tp53.fasta")                # save the text as a file 💾
+tp53_fasta <- entrez_fetch(db = "nucleotide", id = "NM_000546", rettype = "fasta")
+writeLines(tp53_fasta, "data/tp53.fasta")        # save the text as a file 💾
 tp53 <- readDNAStringSet("data/tp53.fasta")      # → Biostrings
 ```
 
@@ -212,9 +212,9 @@ NCBI allows 3 requests/second without an API key: don't fetch in a fast loop. db
 A FASTA can be big: ask for a **summary** first
 
 ```r
-s <- entrez_summary(db = "nucleotide", id = "NM_000546")
-s$title      # "Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA"
-s$slen       # 2512  (length in bp)
+tp53_summary <- entrez_summary(db = "nucleotide", id = "NM_000546")
+tp53_summary$title   # "Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA"
+tp53_summary$slen    # 2512  (length in bp)
 ```
 
 . . .
@@ -222,11 +222,11 @@ s$slen       # 2512  (length in bp)
 Not only sequences: NCBI has many databases, same three functions
 
 ```r
-g <- entrez_search(db = "gene", term = "TP53[Gene Name] AND Homo sapiens[Organism]")
-g$ids                                 # "7157"  ← the NCBI Gene ID
-gs <- entrez_summary(db = "gene", id = "7157")
-gs$description                        # "tumor protein p53"
-gs$chromosome                         # "17"
+gene_hits <- entrez_search(db = "gene", term = "TP53[Gene Name] AND Homo sapiens[Organism]")
+gene_hits$ids                         # "7157"  ← the NCBI Gene ID
+gene_info <- entrez_summary(db = "gene", id = "7157")
+gene_info$description                 # "tumor protein p53"
+gene_info$chromosome                  # "17"
 ```
 
 `entrez_dbs()` lists them all: `"protein"`, `"pubmed"`, `"sra"`, … 📚
@@ -239,8 +239,8 @@ for sequences stay in "nucleotide" or "protein".
 ## Proteins too: AAString 🧪 {.smaller}
 
 ```r
-fa <- entrez_fetch(db = "protein", id = "NP_000537", rettype = "fasta")   # TP53 protein
-writeLines(fa, "data/tp53_protein.fasta")
+p53_fasta <- entrez_fetch(db = "protein", id = "NP_000537", rettype = "fasta")   # TP53 protein
+writeLines(p53_fasta, "data/tp53_protein.fasta")
 p53 <- readAAStringSet("data/tp53_protein.fasta")    # AA, not DNA!
 width(p53)                                           # 393 amino acids
 ```
@@ -248,10 +248,10 @@ width(p53)                                           # 393 amino acids
 . . .
 
 ```r
-p <- p53[[1]]                                 # one protein out of the set
-alphabetFrequency(p)[c("L", "P", "S")]        # how many leucines, prolines, serines
-letterFrequency(p, "DE", as.prob = TRUE)      # share of acidic amino acids (D, E)
-matchPattern("LLPE", p)                       # a motif: position 25–28
+p53_seq <- p53[[1]]                                 # one protein out of the set
+alphabetFrequency(p53_seq)[c("L", "P", "S")]        # how many leucines, prolines, serines
+letterFrequency(p53_seq, "DE", as.prob = TRUE)      # share of acidic amino acids (D, E)
+matchPattern("LLPE", p53_seq)                       # a motif: position 25–28
 ```
 
 Same functions as for DNA: only the alphabet changes (20 amino acids instead of 4 bases) 🔤
@@ -288,8 +288,8 @@ library(Biostrings); library(rentrez)
 
 hits <- entrez_search(db = "nucleotide",
                      term = "TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]")  # search
-fa   <- entrez_fetch(db = "nucleotide", id = "NM_000546", rettype = "fasta")   # download
-writeLines(fa, "data/tp53.fasta")
+tp53_fasta <- entrez_fetch(db = "nucleotide", id = "NM_000546", rettype = "fasta")   # download
+writeLines(tp53_fasta, "data/tp53.fasta")
 tp53 <- readDNAStringSet("data/tp53.fasta")                                     # read
 letterFrequency(tp53, "GC", as.prob = TRUE)                                     # analyse
 ```

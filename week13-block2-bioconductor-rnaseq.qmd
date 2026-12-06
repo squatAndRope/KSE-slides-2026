@@ -97,11 +97,11 @@ A gene = **chromosome + start + end**. `GRanges` = a vector of such intervals
 
 ```r
 library(GenomicRanges)
-gr <- GRanges(seqnames = c("chr17", "chr17"),
+gene_ranges <- GRanges(seqnames = c("chr17", "chr17"),
               ranges   = IRanges(start = c(43044292, 7661779), end = c(43170245, 7687546)),
               symbol   = c("BRCA1", "TP53"))        # the biomaRt output, as ranges
-width(gr)                                           # 125954 25768  (bp)
-subsetByOverlaps(gr, GRanges("chr17", IRanges(7000000, 8000000)))   # → only TP53
+width(gene_ranges)                                           # 125954 25768  (bp)
+subsetByOverlaps(gene_ranges, GRanges("chr17", IRanges(7000000, 8000000)))   # → only TP53
 ```
 
 . . .
@@ -183,12 +183,12 @@ sum(rowSums(assay(airway)) == 0) → 30208 genes never seen: normal for RNA-seq.
 
 ```r
 library(DESeq2)
-dds <- DESeqDataSet(airway, design = ~ cell + dex)   # counts + experiment design
+dds <- DESeqDataSet(airway, design = ~ cell + dex)   # dds: the name every DESeq2 tutorial uses
 dds$dex <- relevel(dds$dex, ref = "untrt")           # compare treated vs untreated
 dds <- DESeq(dds)                                    # normalise + statistics, one line
-res <- results(dds)
+de_results <- results(dds)
 
-as.data.frame(res) |>                                # → dplyr, as usual
+as.data.frame(de_results) |>                                # → dplyr, as usual
   filter(!is.na(padj)) |>
   arrange(padj) |>
   head()
@@ -197,7 +197,7 @@ as.data.frame(res) |>                                # → dplyr, as usual
 . . .
 
 ```r
-ggplot(as.data.frame(res), aes(log2FoldChange, -log10(padj), colour = padj < 0.05)) +
+ggplot(as.data.frame(de_results), aes(log2FoldChange, -log10(padj), colour = padj < 0.05)) +
   geom_point(size = 0.5)                             # a volcano plot 🌋
 ```
 
@@ -210,9 +210,9 @@ Don't teach the statistics: show that the whole published analysis is 5 lines + 
 ## Reading the results 🌋 {.smaller}
 
 ```r
-res_df <- as.data.frame(res) |> filter(!is.na(padj))
-sum(res_df$padj < 0.05)                               # 3993 genes changed
-res_df |> filter(padj < 0.05, log2FoldChange > 0) |> nrow()   # 2196 up ⬆️ (1797 down ⬇️)
+de_table <- as.data.frame(de_results) |> filter(!is.na(padj))
+sum(de_table$padj < 0.05)                               # 3993 genes changed
+de_table |> filter(padj < 0.05, log2FoldChange > 0) |> nrow()   # 2196 up ⬆️ (1797 down ⬇️)
 ```
 
 . . .
@@ -220,8 +220,8 @@ res_df |> filter(padj < 0.05, log2FoldChange > 0) |> nrow()   # 2196 up ⬆️ (
 Top gene `ENSG00000152583` = **SPARCL1** (`mapIds()`!): what do the counts look like?
 
 ```r
-pc <- plotCounts(dds, gene = "ENSG00000152583", intgroup = "dex", returnData = TRUE)
-ggplot(pc, aes(x = dex, y = count)) +
+sparcl1_counts <- plotCounts(dds, gene = "ENSG00000152583", intgroup = "dex", returnData = TRUE)
+ggplot(sparcl1_counts, aes(x = dex, y = count)) +
   geom_point(size = 3) + scale_y_log10() +
   labs(title = "SPARCL1", y = "normalised count (log scale)")
 ```
@@ -257,12 +257,13 @@ appear among them more often than by chance?
 
 ```r
 library(clusterProfiler)
-up <- rownames(res_df)[res_df$padj < 0.05 & res_df$log2FoldChange > 1]   # 528 genes, ≥ 2× up
-ego <- enrichGO(gene     = up,
-                universe = rownames(res_df),   # compared with all tested genes
+up_genes <- rownames(de_table)[de_table$padj < 0.05 &
+                               de_table$log2FoldChange > 1]   # 528 genes, ≥ 2× up
+go_up <- enrichGO(gene     = up_genes,
+                universe = rownames(de_table),   # compared with all tested genes
                 OrgDb    = org.Hs.eg.db, keyType = "ENSEMBL",
                 ont      = "BP")               # BP = biological process
-head(as.data.frame(ego)[, c("Description", "GeneRatio", "p.adjust")])
+head(as.data.frame(go_up)[, c("Description", "GeneRatio", "p.adjust")])
 ```
 
 ```
@@ -283,11 +284,11 @@ Down genes (log2FC < -1, 483 genes): top term "G protein-coupled receptor signal
 ## Enrichment as a picture 🎨 {.smaller}
 
 ```r
-dotplot(ego, showCategory = 10)                                  # one line, a ggplot2 object
+dotplot(go_up, showCategory = 10)                                  # one line, a ggplot2 object
 ggsave("results/go_up.png", width = 8, height = 6)
 
-ego_names <- setReadable(ego, OrgDb = org.Hs.eg.db, keyType = "ENSEMBL")
-as.data.frame(ego_names)$geneID[1]        # "CFLAR/GPM6B/COL11A1/NTN4/COL4A4/…" ← symbols
+go_up_symbols <- setReadable(go_up, OrgDb = org.Hs.eg.db, keyType = "ENSEMBL")
+as.data.frame(go_up_symbols)$geneID[1]        # "CFLAR/GPM6B/COL11A1/NTN4/COL4A4/…" ← symbols
 ```
 
 . . .
@@ -308,7 +309,7 @@ Other databases, same idea: `enrichKEGG()` (pathways), `enricher()` (your own ge
 
 ⏱️ 9 min · same pairs · same file **`scripts/rnaseq.R`**
 
-1. `down`: genes with `padj < 0.05` and `log2FoldChange < -1`: how many?
+1. `down_genes`: genes with `padj < 0.05` and `log2FoldChange < -1`: how many?
 2. `enrichGO()` on them (same universe), the top 5 terms
 3. A `dotplot()` with a title, saved with `ggsave()`
 4. In one sentence: what do the up genes do, what do the down genes do? 🗣️
@@ -373,16 +374,16 @@ And: The Carpentries lessons, free and biology-focused 🎓
 :::: {.columns}
 ::: {.column width="50%"}
 ```r
-x <- 5    # the convention ✅
-x = 5     # works too
-5 -> x    # works, please don't
+n_genes <- 5    # the convention ✅
+n_genes = 5     # works too
+5 -> n_genes    # works, please don't
 
 T <- 0    # T is just a variable 😱
 TRUE      # can't be overwritten ✅
 
-f <- factor(c("10", "20"))
-as.numeric(f)       # 1 2 😱 levels!
-as.numeric(as.character(f))  # 10 20
+sizes <- factor(c("10", "20"))
+as.numeric(sizes)   # 1 2 😱 levels!
+as.numeric(as.character(sizes))  # 10 20
 ```
 :::
 ::: {.column width="50%"}
@@ -410,12 +411,12 @@ Factors: colData(airway)$dex is a factor, that's why relevel() worked on it.
 ## R quirks 🪤 silent surprises {.smaller}
 
 ```r
-l <- list(gene = "TP53", tpm = 12.4)
-l[1]       # a list with one element
-l[[1]]     # "TP53"  ← the content
-l$ge       # "TP53"  😱 partial name match! (l[["gene"]] never guesses)
-x <- c(10, 20, 30)
-x[10]      # NA      😱 no IndexError
+tp53 <- list(gene = "TP53", tpm = 12.4)
+tp53[1]       # a list with one element
+tp53[[1]]     # "TP53"  ← the content
+tp53$ge       # "TP53"  😱 partial name match! (tp53[["gene"]] never guesses)
+lengths_bp <- c(10, 20, 30)
+lengths_bp[10]   # NA   😱 no IndexError
 ```
 
 - **Package order** 📦: `library(dplyr)` hides `stats::filter`, Bioconductor hides `dplyr::select`. Write `dplyr::select()` to be sure

@@ -6,10 +6,10 @@ Gene IDs with org.Hs.eg.db, a real RNA-seq experiment (airway) with DESeq2, and 
 
 ```code
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-for (p in c("org.Hs.eg.db", "DESeq2", "airway", "clusterProfiler")) {
-  if (!requireNamespace(p, quietly = TRUE)) BiocManager::install(p, update = FALSE, ask = FALSE)
+for (pkg in c("org.Hs.eg.db", "DESeq2", "airway", "clusterProfiler")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) BiocManager::install(pkg, update = FALSE, ask = FALSE)
 }
-for (p in c("dplyr", "ggplot2")) if (!requireNamespace(p, quietly = TRUE)) install.packages(p)
+for (pkg in c("dplyr", "ggplot2")) if (!requireNamespace(pkg, quietly = TRUE)) install.packages(pkg)
 
 suppressMessages({
   library(dplyr)
@@ -25,21 +25,21 @@ suppressMessages({
 
 With `mapIds()` and `org.Hs.eg.db`:
 
-1. `ens`: the Ensembl IDs of `c("TP53", "BRCA1", "INS")`
-2. `full`: their full names (`column = "GENENAME"`)
-3. `sym`: the symbol of `"ENSG00000152583"` (the other way round: `keytype = "ENSEMBL"`)
+1. `ensembl_ids`: the Ensembl IDs of `c("TP53", "BRCA1", "INS")`
+2. `full_names`: their full names (`column = "GENENAME"`)
+3. `symbol`: the symbol of `"ENSG00000152583"` (the other way round: `keytype = "ENSEMBL"`)
 
 ```code
-ens <- ...
-full <- ...
-sym <- ...
-full
+ensembl_ids <- ...
+full_names <- ...
+symbol <- ...
+full_names
 ```
 
 ```code
 # ✅ Check
-stopifnot(ens[["TP53"]] == "ENSG00000141510", ens[["BRCA1"]] == "ENSG00000012048")
-stopifnot(full[["INS"]] == "insulin", sym == "SPARCL1")
+stopifnot(ensembl_ids[["TP53"]] == "ENSG00000141510", ensembl_ids[["BRCA1"]] == "ENSG00000012048")
+stopifnot(full_names[["INS"]] == "insulin", symbol == "SPARCL1")
 cat("✅ correct!\n")
 ```
 
@@ -90,14 +90,14 @@ cat("✅ correct!\n")
 ## Task 4 · DESeq2 🔬
 
 1. Build `dds` with `design = ~ cell + dex`, make `"untrt"` the reference level, run `DESeq()`
-2. `res_df`: the `results()` as a data frame, without `NA` in `padj`
+2. `de_table`: the `results()` as a data frame, without `NA` in `padj`
 3. `n_sig`: genes with `padj < 0.05`; `n_up`: of those, how many with `log2FoldChange > 0`
 4. `top10`: the 10 genes with the smallest `padj`, plus a column `symbol` (`mapIds()` on `rownames()`)
 
 ```code
 dds <- ...
 ...
-res_df <- ...
+de_table <- ...
 n_sig <- ...
 n_up <- ...
 top10 <- ...
@@ -113,38 +113,38 @@ cat("✅ correct!\n")
 
 ## Task 5 · Volcano plot 🌋
 
-`p`: a volcano plot of `res_df` (x = `log2FoldChange`, y = `-log10(padj)`, colour = `padj < 0.05`),
+`volcano`: a volcano plot of `de_table` (x = `log2FoldChange`, y = `-log10(padj)`, colour = `padj < 0.05`),
 with a title and axis labels. Save it as `volcano.png` with `ggsave()`.
 
 ```code
-p <- ...
+volcano <- ...
 ggsave(...)
-p
+volcano
 ```
 
 ```code
 # ✅ Check
-stopifnot(inherits(p, "ggplot"), file.exists("volcano.png"))
+stopifnot(inherits(volcano, "ggplot"), file.exists("volcano.png"))
 cat("✅ correct!\n")
 ```
 
 ## Task 6 · What do the up genes do? 🧩
 
-1. `up`: Ensembl IDs (the row names of `res_df`) with `padj < 0.05` and `log2FoldChange > 1`
-2. `ego`: `enrichGO()` on `up`, with `universe = rownames(res_df)`, `OrgDb = org.Hs.eg.db`, `keyType = "ENSEMBL"`, `ont = "BP"`
-3. `top_terms`: the `Description` of the first 10 rows of `as.data.frame(ego)`
+1. `up_genes`: Ensembl IDs (the row names of `de_table`) with `padj < 0.05` and `log2FoldChange > 1`
+2. `go_up`: `enrichGO()` on `up_genes`, with `universe = rownames(de_table)`, `OrgDb = org.Hs.eg.db`, `keyType = "ENSEMBL"`, `ont = "BP"`
+3. `top_terms`: the `Description` of the first 10 rows of `as.data.frame(go_up)`
 4. Is there a term with **hormone** in it? Why does that make sense for dexamethasone? 💊
 
 ```code
-up <- ...
-ego <- ...
+up_genes <- ...
+go_up <- ...
 top_terms <- ...
 top_terms
 ```
 
 ```code
 # ✅ Check
-stopifnot(length(up) > 400, length(up) < 650, nrow(as.data.frame(ego)) > 10)
+stopifnot(length(up_genes) > 400, length(up_genes) < 650, nrow(as.data.frame(go_up)) > 10)
 stopifnot(any(grepl("hormone", top_terms)))
 cat("✅ correct!\n")
 ```
