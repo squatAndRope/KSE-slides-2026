@@ -383,15 +383,15 @@ Klaudia Brzezińska
 <tbody>
 <tr class="odd">
 <td><code>gc_content()</code></td>
-<td><code>letterFrequency(x, "GC", as.prob = TRUE)</code></td>
+<td><code>letterFrequency(dna, "GC", as.prob = TRUE)</code></td>
 </tr>
 <tr class="even">
 <td>reverse complement with a dict/loop</td>
-<td><code>reverseComplement(x)</code></td>
+<td><code>reverseComplement(dna)</code></td>
 </tr>
 <tr class="odd">
 <td>codon table + loop</td>
-<td><code>translate(x)</code></td>
+<td><code>translate(dna)</code></td>
 </tr>
 </tbody>
 </table>
@@ -533,8 +533,8 @@ Klaudia Brzezińska
 <span id="cb6-6"><a></a>hits<span class="sc">$</span>count                        <span class="co"># how many records? (30)</span></span>
 <span id="cb6-7"><a></a>hits<span class="sc">$</span>ids                          <span class="co"># their IDs (first 20)</span></span>
 <span id="cb6-8"><a></a></span>
-<span id="cb6-9"><a></a>fa <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)</span>
-<span id="cb6-10"><a></a><span class="fu">writeLines</span>(fa, <span class="st">"data/tp53.fasta"</span>)                <span class="co"># save the text as a file 💾</span></span>
+<span id="cb6-9"><a></a>tp53_fasta <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)</span>
+<span id="cb6-10"><a></a><span class="fu">writeLines</span>(tp53_fasta, <span class="st">"data/tp53.fasta"</span>)        <span class="co"># save the text as a file 💾</span></span>
 <span id="cb6-11"><a></a>tp53 <span class="ot">&lt;-</span> <span class="fu">readDNAStringSet</span>(<span class="st">"data/tp53.fasta"</span>)      <span class="co"># → Biostrings</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <table class="caption-top">
@@ -578,16 +578,16 @@ Klaudia Brzezińska
 <section id="look-before-you-download" class="slide level2 smaller">
 <h2>Look before you download 👀</h2>
 <p>A FASTA can be big: ask for a <strong>summary</strong> first</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>s <span class="ot">&lt;-</span> <span class="fu">entrez_summary</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>)</span>
-<span id="cb7-2"><a></a>s<span class="sc">$</span>title      <span class="co"># "Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA"</span></span>
-<span id="cb7-3"><a></a>s<span class="sc">$</span>slen       <span class="co"># 2512  (length in bp)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>tp53_summary <span class="ot">&lt;-</span> <span class="fu">entrez_summary</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>)</span>
+<span id="cb7-2"><a></a>tp53_summary<span class="sc">$</span>title   <span class="co"># "Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA"</span></span>
+<span id="cb7-3"><a></a>tp53_summary<span class="sc">$</span>slen    <span class="co"># 2512  (length in bp)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
 <p>Not only sequences: NCBI has many databases, same three functions</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a>g <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"gene"</span>, <span class="at">term =</span> <span class="st">"TP53[Gene Name] AND Homo sapiens[Organism]"</span>)</span>
-<span id="cb8-2"><a></a>g<span class="sc">$</span>ids                                 <span class="co"># "7157"  ← the NCBI Gene ID</span></span>
-<span id="cb8-3"><a></a>gs <span class="ot">&lt;-</span> <span class="fu">entrez_summary</span>(<span class="at">db =</span> <span class="st">"gene"</span>, <span class="at">id =</span> <span class="st">"7157"</span>)</span>
-<span id="cb8-4"><a></a>gs<span class="sc">$</span>description                        <span class="co"># "tumor protein p53"</span></span>
-<span id="cb8-5"><a></a>gs<span class="sc">$</span>chromosome                         <span class="co"># "17"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a>gene_hits <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"gene"</span>, <span class="at">term =</span> <span class="st">"TP53[Gene Name] AND Homo sapiens[Organism]"</span>)</span>
+<span id="cb8-2"><a></a>gene_hits<span class="sc">$</span>ids                         <span class="co"># "7157"  ← the NCBI Gene ID</span></span>
+<span id="cb8-3"><a></a>gene_info <span class="ot">&lt;-</span> <span class="fu">entrez_summary</span>(<span class="at">db =</span> <span class="st">"gene"</span>, <span class="at">id =</span> <span class="st">"7157"</span>)</span>
+<span id="cb8-4"><a></a>gene_info<span class="sc">$</span>description                 <span class="co"># "tumor protein p53"</span></span>
+<span id="cb8-5"><a></a>gene_info<span class="sc">$</span>chromosome                  <span class="co"># "17"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p><code>entrez_dbs()</code> lists them all: <code>"protein"</code>, <code>"pubmed"</code>, <code>"sra"</code>, … 📚</p>
 <aside class="notes">
 <p>46–50 min. search → summary → fetch is the usual order. entrez_fetch on db = “gene” gives text, not FASTA: for sequences stay in “nucleotide” or “protein”.</p>
@@ -606,15 +606,15 @@ Klaudia Brzezińska
 </section>
 <section id="proteins-too-aastring" class="slide level2 smaller">
 <h2>Proteins too: AAString 🧪</h2>
-<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>fa <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"protein"</span>, <span class="at">id =</span> <span class="st">"NP_000537"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)   <span class="co"># TP53 protein</span></span>
-<span id="cb9-2"><a></a><span class="fu">writeLines</span>(fa, <span class="st">"data/tp53_protein.fasta"</span>)</span>
+<div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>p53_fasta <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"protein"</span>, <span class="at">id =</span> <span class="st">"NP_000537"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)   <span class="co"># TP53 protein</span></span>
+<span id="cb9-2"><a></a><span class="fu">writeLines</span>(p53_fasta, <span class="st">"data/tp53_protein.fasta"</span>)</span>
 <span id="cb9-3"><a></a>p53 <span class="ot">&lt;-</span> <span class="fu">readAAStringSet</span>(<span class="st">"data/tp53_protein.fasta"</span>)    <span class="co"># AA, not DNA!</span></span>
 <span id="cb9-4"><a></a><span class="fu">width</span>(p53)                                           <span class="co"># 393 amino acids</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
-<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>p <span class="ot">&lt;-</span> p53[[<span class="dv">1</span>]]                                 <span class="co"># one protein out of the set</span></span>
-<span id="cb10-2"><a></a><span class="fu">alphabetFrequency</span>(p)[<span class="fu">c</span>(<span class="st">"L"</span>, <span class="st">"P"</span>, <span class="st">"S"</span>)]        <span class="co"># how many leucines, prolines, serines</span></span>
-<span id="cb10-3"><a></a><span class="fu">letterFrequency</span>(p, <span class="st">"DE"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)      <span class="co"># share of acidic amino acids (D, E)</span></span>
-<span id="cb10-4"><a></a><span class="fu">matchPattern</span>(<span class="st">"LLPE"</span>, p)                       <span class="co"># a motif: position 25–28</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>p53_seq <span class="ot">&lt;-</span> p53[[<span class="dv">1</span>]]                                 <span class="co"># one protein out of the set</span></span>
+<span id="cb10-2"><a></a><span class="fu">alphabetFrequency</span>(p53_seq)[<span class="fu">c</span>(<span class="st">"L"</span>, <span class="st">"P"</span>, <span class="st">"S"</span>)]        <span class="co"># how many leucines, prolines, serines</span></span>
+<span id="cb10-3"><a></a><span class="fu">letterFrequency</span>(p53_seq, <span class="st">"DE"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)      <span class="co"># share of acidic amino acids (D, E)</span></span>
+<span id="cb10-4"><a></a><span class="fu">matchPattern</span>(<span class="st">"LLPE"</span>, p53_seq)                       <span class="co"># a motif: position 25–28</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Same functions as for DNA: only the alphabet changes (20 amino acids instead of 4 bases) 🔤</p>
 <aside class="notes">
 <p>50–54 min. readDNAStringSet on a protein file gives an error (letters like L, P are not DNA): good to show once. [[1]] takes one sequence out of a StringSet, like a list. 2512 bp mRNA but 393 aa × 3 = 1179 bp: the rest is UTRs.</p>
@@ -663,8 +663,8 @@ Klaudia Brzezińska
 <span id="cb11-2"><a></a></span>
 <span id="cb11-3"><a></a>hits <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>,</span>
 <span id="cb11-4"><a></a>                     <span class="at">term =</span> <span class="st">"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]"</span>)  <span class="co"># search</span></span>
-<span id="cb11-5"><a></a>fa   <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)   <span class="co"># download</span></span>
-<span id="cb11-6"><a></a><span class="fu">writeLines</span>(fa, <span class="st">"data/tp53.fasta"</span>)</span>
+<span id="cb11-5"><a></a>tp53_fasta <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"nucleotide"</span>, <span class="at">id =</span> <span class="st">"NM_000546"</span>, <span class="at">rettype =</span> <span class="st">"fasta"</span>)   <span class="co"># download</span></span>
+<span id="cb11-6"><a></a><span class="fu">writeLines</span>(tp53_fasta, <span class="st">"data/tp53.fasta"</span>)</span>
 <span id="cb11-7"><a></a>tp53 <span class="ot">&lt;-</span> <span class="fu">readDNAStringSet</span>(<span class="st">"data/tp53.fasta"</span>)                                     <span class="co"># read</span></span>
 <span id="cb11-8"><a></a><span class="fu">letterFrequency</span>(tp53, <span class="st">"GC"</span>, <span class="at">as.prob =</span> <span class="cn">TRUE</span>)                                     <span class="co"># analyse</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment">
