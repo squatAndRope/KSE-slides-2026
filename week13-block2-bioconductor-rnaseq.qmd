@@ -1,5 +1,5 @@
 ---
-title: "Week 13 · Block 2 — Bioinformatics in R: annotation and RNA-seq"
+title: "Week 13 · Block 2 — Tutorial: what does a drug do to cells?"
 subtitle: "Programming and Computing Basics · KSE 2026"
 author: "Klaudia Brzezińska"
 format:
@@ -12,361 +12,320 @@ format:
     transition: fade
 ---
 
-## Warm-up 🔥 {.smaller}
+## The task 📨 {.smaller}
 
-⏱️ 5 min · RStudio
+> *"Airway cells were treated with **dexamethasone** (an asthma steroid) and their RNA sequenced.
+> Which genes respond, and what do they do? Figures for the group meeting, please."*
 
-From memory, without your notes:
+. . .
 
-1. Install a Bioconductor package: which function? 📦
-2. Download the FASTA of `NM_000546` and read it into Biostrings 🌐
-3. Its GC content 🧬
+| Step | Question | Tool |
+|--|----------|------|
+| 1 | What is in the data? | `SummarizedExperiment` |
+| 2–3 | Is the data OK? Do the samples group as expected? | `colSums()`, PCA |
+| 4–5 | Which genes changed? With names | `DESeq2`, `org.Hs.eg.db` |
+| 6–7 | Show it: volcano plot, one gene up close | `ggplot2` |
+| 8–9 | What do these genes do? Save everything | `clusterProfiler` |
 
-Then: is `ENSG00000141510` the same gene as `TP53`? How would you check? 🤔
+Real data (Himes et al. 2014): 4 cell lines × untreated/treated = 8 samples 🧫
 
 ::: notes
-0–5 min. 1: BiocManager::install(). 2: entrez_fetch + writeLines + readDNAStringSet. 3: letterFrequency(..., as.prob = TRUE).
-The last question leads into the annotation slides: yes, it is TP53's Ensembl ID.
+0–4 min. Same tutorial format as last block: they type along in scripts/rnaseq.R.
 :::
 
-## One gene, many names 🏷️ {.smaller}
-
-Converting IDs is half of bioinformatics 😅 Symbol ↔ Ensembl ↔ Entrez:
+## Setup 📦 {.smaller}
 
 ```r
-BiocManager::install("org.Hs.eg.db")     # human annotation, offline (Mm = mouse, Dm = fly…)
-library(org.Hs.eg.db)
+BiocManager::install(c("DESeq2", "airway", "org.Hs.eg.db", "clusterProfiler"))   # once, 10+ min ☕
 
-mapIds(org.Hs.eg.db, keys = c("TP53", "BRCA1", "ALB"),
-       keytype = "SYMBOL", column = "ENSEMBL")
-#              TP53             BRCA1               ALB
-# "ENSG00000141510" "ENSG00000012048" "ENSG00000163631"
+library(DESeq2)            # RNA-seq statistics
+library(airway)            # the data, as an R package
+library(org.Hs.eg.db)      # gene IDs → names
+library(clusterProfiler)   # what do genes do?
+library(dplyr)             # ⚠️ last, so select() / count() are dplyr's
+library(ggplot2)
 ```
 
 . . .
 
-Several columns at once = a table:
+RNA-seq in one sentence: count how many RNA fragments come from each gene in each sample.
+More reads = more active gene 📈
 
-```r
-AnnotationDbi::select(org.Hs.eg.db, keys = c("TP53", "BRCA1"), keytype = "SYMBOL",
-                      columns = c("ENTREZID", "ENSEMBL", "GENENAME"))
-#   SYMBOL ENTREZID         ENSEMBL                    GENENAME
-# 1   TP53     7157 ENSG00000141510           tumor protein p53
-# 2  BRCA1      672 ENSG00000012048 BRCA1 DNA repair associated
-```
-
-`keytypes(org.Hs.eg.db)`: SYMBOL, ENTREZID, ENSEMBL, UNIPROT, GO, REFSEQ… 🗝️
+Where such data lives: **GEO** (`GEOquery::getGEO("GSE52778")` = this study) · **SRA** (raw reads) · Bioconductor data packages (`airway`) 📚
 
 ::: notes
-5–10 min. org.Hs.eg.db = a local database, fast and works offline. biomaRt = online, everything Ensembl has,
-but the server is sometimes slow or down. Plan B output:
-BRCA1 chr17 43044292–43170245; TP53 chr17 7661779–7687546.
-keytypes(org.Hs.eg.db) lists what you can convert between.
+4–8 min. airway is the cleaned version of GSE52778. Counting reads (alignment, featureCounts / salmon) happens before R,
+on a server: we start from the count table, as you usually do in R.
 :::
 
-## Ensembl online: biomaRt 🌍 {.smaller}
-
-More details (positions, transcripts, other species) live in **Ensembl**: `biomaRt` asks it online
+## Step 1 · What is in the data? 📦 {.smaller}
 
 ```r
-library(biomaRt)
-mart <- useEnsembl(biomart = "genes", dataset = "hsapiens_gene_ensembl")
-getBM(attributes = c("hgnc_symbol", "chromosome_name", "start_position", "end_position"),
-      filters = "hgnc_symbol", values = c("TP53", "BRCA1"), mart = mart)
-#   hgnc_symbol chromosome_name start_position end_position
-# 1       BRCA1              17       43044292     43170245
-# 2        TP53              17        7661779      7687546
-```
-
-. . .
-
-| | **org.Hs.eg.db** | **biomaRt** |
-|---|---|---|
-| where | on your disk 💾 | Ensembl server 🌍 |
-| speed | instant | seconds, sometimes down |
-| what | ID conversion | everything Ensembl has, any species |
-
-::: notes
-10–13 min. Other species: dataset = "mmusculus_gene_ensembl" etc.; listDatasets(useEnsembl("genes")) lists them.
-If the server is down, the output is on the slide: that's plan B.
-:::
-
-## Genes as coordinates: GenomicRanges 📍 {.smaller}
-
-A gene = **chromosome + start + end**. `GRanges` = a vector of such intervals
-
-```r
-library(GenomicRanges)
-gene_ranges <- GRanges(seqnames = c("chr17", "chr17"),
-              ranges   = IRanges(start = c(43044292, 7661779), end = c(43170245, 7687546)),
-              symbol   = c("BRCA1", "TP53"))        # the biomaRt output, as ranges
-width(gene_ranges)                                           # 125954 25768  (bp)
-subsetByOverlaps(gene_ranges, GRanges("chr17", IRanges(7000000, 8000000)))   # → only TP53
-```
-
-. . .
-
-⚠️ **Same gene, two addresses**: in `airway`, TP53 sits at `17:7565097-7590856`
-
-| genome build | TP53 starts at | used by |
-|---|---|---|
-| GRCh37 (hg19) | 7 565 097 | airway, older papers |
-| GRCh38 (hg38) | 7 661 779 | Ensembl today, biomaRt |
-
-Always check **which build** your coordinates come from 🧭
-
-::: notes
-13–18 min. Python: pyranges. GRanges is also inside every SummarizedExperiment: rowRanges(airway).
-subsetByOverlaps(airway, GRanges("17", IRanges(7550000, 7600000))) → ATP1B2, WRAP53, TP53, RP11-199F11.2
-(airway writes "17", not "chr17": another naming trap). Mixing builds = silently wrong overlaps.
-:::
-
-## Ready-made datasets 📚 {.smaller}
-
-| Where | How in R | You get |
-|---|---|---|
-| **GEO** | `GEOquery::getGEO("GSE52778")` | samples + files |
-| **data packages** | `library(airway)` | a whole experiment |
-| any **URL** | `download.file(url, "data/file.csv")` | a file on disk |
-
-. . .
-
-`airway`: real RNA-seq, human airway cells **± dexamethasone** (Himes et al. 2014)
-
-```r
-BiocManager::install("airway")
-library(airway)
 data(airway)
-airway         # RangedSummarizedExperiment · dim: 63677 8 (genes × samples)
-```
+airway                        # class: RangedSummarizedExperiment · dim: 63677 8
 
-**SummarizedExperiment** = counts `assay()` + samples `colData()` + genes `rowData()`, one object 📦
-
-::: notes
-18–21 min. GSE52778 is exactly the airway study in GEO: the data package is the cleaned-up version.
-getGEO() now returns a list of SummarizedExperiment: colData(gse[[1]]) = 16 samples (title N61311_untreated, N61311_Dex…),
-0 genes, because for RNA-seq the counts sit in supplementary files (getGEOSuppFiles("GSE52778")).
-SummarizedExperiment is the standard container in Bioconductor: DESeq2, edgeR etc. all take it.
-:::
-
-## Inside a SummarizedExperiment 📦 {.smaller}
-
-```r
-assay(airway)[1:3, 1:4]          # counts: genes × samples
+assay(airway)[1:3, 1:4]       # the counts: genes × samples
 #                 SRR1039508 SRR1039509 SRR1039512 SRR1039513
 # ENSG00000000003        679        448        873        408
 # ENSG00000000005          0          0          0          0
 # ENSG00000000419        467        515        621        365
 
-colData(airway)[, c("cell", "dex")]          # one row per sample: cell line, untrt / trt
-rowData(airway)[, c("gene_name", "gene_biotype")]  # one row per gene: TSPAN6 protein_coding …
+colData(airway)[, c("cell", "dex")]     # one row per sample: cell line, untrt / trt
 ```
 
 . . .
 
-| SummarizedExperiment | Python 🐍 (scanpy AnnData) | What |
+| SummarizedExperiment | What | Python 🐍 (AnnData) |
 |---|---|---|
-| `assay()` | `.X` | the numbers |
-| `colData()` | `.obs` | about the samples |
-| `rowData()` | `.var` | about the genes |
+| `assay()` | the numbers | `.X` |
+| `colData()` | about the **samples** | `.obs` |
+| `rowData()` | about the **genes** (`gene_name`, `gene_biotype`…) | `.var` |
 
-`airway$dex` = a column of `colData()`, like `df$col` 💡
+Three tables that always stay in sync. `airway$dex` = a column of `colData()`, like `df$col` 💡
 
 ::: notes
-21–25 min. Three tables that always stay in sync: subset genes or samples and all three follow.
-sum(rowSums(assay(airway)) == 0) → 30208 genes never seen: normal for RNA-seq.
+8–13 min. Ask: why are rows Ensembl IDs, not names? (IDs are unique and stable; names change) → step 5.
 :::
 
-## RNA-seq in a few lines: DESeq2 🔬 {.smaller}
+## Step 2 · Is the data OK? 🩺 {.smaller}
 
-"Which genes change when the cells get dexamethasone?"
+Before any statistics: **how many reads did each sample get?**
 
 ```r
-library(DESeq2)
-dds <- DESeqDataSet(airway, design = ~ cell + dex)   # dds: the name every DESeq2 tutorial uses
-dds$dex <- relevel(dds$dex, ref = "untrt")           # compare treated vs untreated
-dds <- DESeq(dds)                                    # normalise + statistics, one line
-de_results <- results(dds)
-
-as.data.frame(de_results) |>                                # → dplyr, as usual
-  filter(!is.na(padj)) |>
-  arrange(padj) |>
-  head()
+library_sizes <- data.frame(sample = colnames(airway),
+                            million_reads = colSums(assay(airway)) / 1e6,
+                            dex = airway$dex)
+ggplot(library_sizes, aes(x = sample, y = million_reads, fill = dex)) +
+  geom_col() + coord_flip() +
+  labs(title = "Reads per sample", y = "million reads")
 ```
+
+15–31 million reads per sample: similar enough ✅ (one sample with 0.5 million = a failed sample 🚩)
 
 . . .
 
 ```r
-ggplot(as.data.frame(de_results), aes(log2FoldChange, -log10(padj), colour = padj < 0.05)) +
-  geom_point(size = 0.5)                             # a volcano plot 🌋
+sum(rowSums(assay(airway)) == 0)       # 30208 genes never seen in any sample
 ```
 
+Almost half the genes are silent in airway cells: normal, not every gene is active in every tissue 💤
+
 ::: notes
-25–31 min. Run it live (DESeq() takes ~10 s). design = ~ cell + dex: compare treatment while accounting for the 4 cell lines.
-log2FoldChange = how much it changed (1 = doubled); padj = p-value corrected for testing ~30 000 genes.
-Don't teach the statistics: show that the whole published analysis is 5 lines + their dplyr/ggplot2.
+13–17 min. DESeq2 normalises for library size itself, so the difference between 15 and 31 million is fine.
+The check is for disasters: a sample with almost no reads, a swapped label.
 :::
 
-## Reading the results 🌋 {.smaller}
+## Step 3 · Do the samples group as expected? 🧭 {.smaller}
+
+**PCA**: squeeze 63 677 genes into 2 axes, so similar samples land close together
+
+```r
+dds <- DESeqDataSet(airway, design = ~ cell + dex)   # dds: the name every DESeq2 tutorial uses
+vsd <- vst(dds)                                       # stabilise the counts for plotting
+pca <- plotPCA(vsd, intgroup = c("dex", "cell"), returnData = TRUE)
+ggplot(pca, aes(PC1, PC2, colour = dex, shape = cell)) +
+  geom_point(size = 4) +
+  labs(x = "PC1 (41%)", y = "PC2 (26%)", title = "Samples")
+```
+
+. . .
+
+- **PC1 (41%)** splits untreated (left) from treated (right): the drug is the biggest effect 💊
+- **PC2 (26%)** splits the cell lines: donors differ too 👥
+
+That's why the design is `~ cell + dex`: compare treated vs untreated **within** each cell line 🎯
+
+::: notes
+17–22 min. If one treated sample sat among the untreated ones: label swap? Always look before testing.
+vst = variance stabilising transformation; percentVar from attr(pca, "percentVar"): 0.41 and 0.26.
+:::
+
+## Step 4 · Which genes changed? 🔬 {.smaller}
+
+```r
+dds$dex <- relevel(dds$dex, ref = "untrt")   # compare treated vs untreated
+dds <- DESeq(dds)                            # normalise + model + test, ~10 s
+de_results <- results(dds)
+summary(de_results)
+# LFC > 0 (up)       : 2604, 7.8%      (adjusted p-value < 0.1)
+# LFC < 0 (down)     : 2216, 6.6%
+```
+
+. . .
+
+| Column | Means |
+|---|---|
+| `baseMean` | average expression |
+| `log2FoldChange` | how much it changed: 1 = doubled, −1 = halved |
+| `padj` | p-value corrected for testing ~30 000 genes: < 0.05 = believable |
+
+DESeq2 is the reason many people learn R: the published analysis is these 4 lines 🏆
+
+::: notes
+22–27 min. Don't teach the statistics. relevel: otherwise R takes alphabetical order and "trt" would be the reference.
+summary() uses padj < 0.1 by default; we use 0.05 on the next slide.
+:::
+
+## Step 5 · A table with gene names 📋 {.smaller}
 
 ```r
 de_table <- as.data.frame(de_results) |> filter(!is.na(padj))
-sum(de_table$padj < 0.05)                               # 3993 genes changed
+de_table$symbol <- mapIds(org.Hs.eg.db, keys = rownames(de_table),
+                          keytype = "ENSEMBL", column = "SYMBOL")
+
+sum(de_table$padj < 0.05)                                   # 3993 genes changed
 de_table |> filter(padj < 0.05, log2FoldChange > 0) |> nrow()   # 2196 up ⬆️ (1797 down ⬇️)
+
+de_table |> arrange(padj) |> select(symbol, log2FoldChange, padj) |> head(5)
+#                  symbol log2FoldChange          padj
+# ENSG00000152583 SPARCL1       4.574919 4.004176e-132
+# ENSG00000165995  CACNB2       3.291062 7.062837e-131
+# ENSG00000120129   DUSP1       2.947810 2.202592e-126
+# ENSG00000101347  SAMHD1       3.766996 4.316364e-126
+# ENSG00000189221    MAOA       3.353580 3.961692e-120
+```
+
+After step 5 it's **dplyr from week 12**: `filter`, `arrange`, `select` 🤝
+
+::: notes
+27–31 min. Some Ensembl IDs have no symbol (NA): non-coding or new genes. NA padj = genes DESeq2 filtered out (too few reads).
+DUSP1 is a textbook glucocorticoid target: the biology checks out.
+:::
+
+## Step 6 · The volcano plot 🌋 {.smaller}
+
+```r
+volcano <- ggplot(de_table, aes(x = log2FoldChange, y = -log10(padj),
+                                colour = padj < 0.05 & abs(log2FoldChange) > 1)) +
+  geom_point(size = 0.6) +
+  scale_colour_manual(values = c("grey60", "firebrick"), name = "changed ≥ 2×") +
+  labs(title = "Dexamethasone vs untreated", x = "log2 fold change", y = "-log10 adjusted p") +
+  theme_minimal()
+ggsave("results/volcano.png", volcano, width = 7, height = 5)
 ```
 
 . . .
 
-Top gene `ENSG00000152583` = **SPARCL1** (`mapIds()`!): what do the counts look like?
+- **right** = up, **left** = down, **higher** = more certain
+- red = significant **and** at least 2× change: the genes worth talking about 🎯
+
+The most common figure in RNA-seq papers, in ggplot2 from week 12 📊
+
+::: notes
+31–35 min. abs(log2FoldChange) > 1 = at least doubled or halved. Colour by a logical expression is a nice
+reminder that aes() takes any expression, not only a column name.
+:::
+
+## Step 7 · One gene up close 🔍 {.smaller}
+
+Never trust a p-value without looking at the data behind it:
 
 ```r
-sparcl1_counts <- plotCounts(dds, gene = "ENSG00000152583", intgroup = "dex", returnData = TRUE)
+sparcl1_counts <- plotCounts(dds, gene = "ENSG00000152583", intgroup = "dex",
+                             returnData = TRUE)
 ggplot(sparcl1_counts, aes(x = dex, y = count)) +
-  geom_point(size = 3) + scale_y_log10() +
+  geom_point(size = 3) +
+  scale_y_log10() +
   labs(title = "SPARCL1", y = "normalised count (log scale)")
 ```
 
-untrt ~60–86 → trt ~1400–2300: **~25× more** with dexamethasone 💊
+. . .
+
+untreated ~60–86 → treated ~1400–2300: **~25× more** with dexamethasone 💊
+
+log2FoldChange = 4.57 → 2^4.57 ≈ 24 ✅ the number and the picture agree
 
 ::: notes
-31–35 min. log2FoldChange 4.57 → 2^4.57 ≈ 24: matches the counts. Always look at the raw data behind a p-value.
+35–38 min. plotCounts(returnData = TRUE) gives a data frame, so we can use our own ggplot instead of its base-R plot.
 :::
 
-## Exercise 1: annotate and analyse 🔬 {.smaller}
+## Step 8 · What do these genes do? 🧩 {.smaller}
 
-⏱️ 15 min · breakout rooms · pairs · file **`scripts/rnaseq.R`**
-
-1. `mapIds()`: the Ensembl IDs of 3 genes from your project (or *TP53*, *BRCA1*, *INS*)
-2. `AnnotationDbi::select()`: a table of your genes with ENTREZID + GENENAME
-3. `airway`: how many genes, how many samples, which cell lines?
-4. Run DESeq2 (the slide): how many genes have `padj < 0.05`? How many up, how many down?
-5. The **top 10** genes as a table with **symbols** (`mapIds()` from Ensembl IDs)
-6. A volcano plot with `labs()` + `ggsave()` into `results/`
-
-💡 **Bonus:** the counts plot for gene #2 of your top 10
-
-::: notes
-35–50 min. Answers (Bioconductor 3.24): 63677 genes × 8 samples, 4 cell lines; 3993 padj < 0.05, 2196 up, 1797 down;
-top 5: SPARCL1, CACNB2, DUSP1, SAMHD1, MAOA. Some Ensembl IDs have no symbol: NA is fine, say why.
-:::
-
-## What do the changed genes have in common? 🧩 {.smaller}
-
-3993 genes changed: nobody reads 3993 names. **Enrichment** asks: which **functions** (GO terms)
-appear among them more often than by chance?
+Nobody reads 3993 names. **Enrichment**: which functions (GO terms) are over-represented?
 
 ```r
-library(clusterProfiler)
 up_genes <- rownames(de_table)[de_table$padj < 0.05 &
                                de_table$log2FoldChange > 1]   # 528 genes, ≥ 2× up
-go_up <- enrichGO(gene     = up_genes,
-                universe = rownames(de_table),   # compared with all tested genes
-                OrgDb    = org.Hs.eg.db, keyType = "ENSEMBL",
-                ont      = "BP")               # BP = biological process
+go_up <- enrichGO(gene = up_genes, universe = rownames(de_table),
+                  OrgDb = org.Hs.eg.db, keyType = "ENSEMBL", ont = "BP")
 head(as.data.frame(go_up)[, c("Description", "GeneRatio", "p.adjust")])
 ```
 
 ```
-                                   Description GeneRatio     p.adjust
-             extracellular matrix organization    24/409 0.0002033303
-                             muscle adaptation    13/409 0.0006236660
-           cellular response to hormone stimulus  35/409 0.0041755200
+# excerpt (rows 1, 4 and 6 of the top 6)
+                          Description GeneRatio     p.adjust
+    extracellular matrix organization    24/409 0.0002033303
+                    muscle adaptation    13/409 0.0006236660
+cellular response to hormone stimulus    35/409 0.0041755200
 ```
 
-"Response to **hormone**": dexamethasone *is* a hormone (a glucocorticoid) 💊 the biology checks out ✅
+"Response to **hormone**": dexamethasone *is* a hormone (a glucocorticoid) ✅ the analysis found the biology
 
 ::: notes
-50–54 min. GeneRatio 24/409: 24 of our 409 annotated genes are in that GO term. Universe = all genes DESeq2 tested,
-not the whole genome: otherwise everything looks enriched. Python: gseapy / g:Profiler.
-Down genes (log2FC < -1, 483 genes): top term "G protein-coupled receptor signaling pathway".
+38–43 min. GeneRatio 24/409: 24 of our 409 annotated genes are in that term. universe = all tested genes,
+not the whole genome, otherwise everything looks enriched. BP = biological process (also MF, CC).
 :::
 
-## Enrichment as a picture 🎨 {.smaller}
+## Step 9 · Figures and tables for the meeting 💾 {.smaller}
 
 ```r
-dotplot(go_up, showCategory = 10)                                  # one line, a ggplot2 object
+dotplot(go_up, showCategory = 10)                     # a ggplot2 object
 ggsave("results/go_up.png", width = 8, height = 6)
 
 go_up_symbols <- setReadable(go_up, OrgDb = org.Hs.eg.db, keyType = "ENSEMBL")
-as.data.frame(go_up_symbols)$geneID[1]        # "CFLAR/GPM6B/COL11A1/NTN4/COL4A4/…" ← symbols
+write.csv(as.data.frame(go_up_symbols), "results/go_up.csv", row.names = FALSE)
+
+de_table |> filter(padj < 0.05) |> arrange(padj) |>
+  write.csv("results/de_genes.csv")
 ```
 
 . . .
 
-| Dot | means |
-|---|---|
-| position on x (GeneRatio) | share of your genes in this term |
-| size | how many genes |
-| colour | `p.adjust`: how sure |
+`results/` now holds: `volcano.png` · `go_up.png` · `go_up.csv` · `de_genes.csv` 📁
 
-Other databases, same idea: `enrichKEGG()` (pathways), `enricher()` (your own gene lists) 🗂️
+From raw counts to a group-meeting summary in **one script** you can re-run any time 🔁
 
 ::: notes
-54–57 min. Show the dotplot live (it takes ~10 s). Since dotplot returns a ggplot, + labs(title = ...) works.
+43–46 min. Dotplot: x = share of our genes in the term, size = how many, colour = p.adjust.
+setReadable swaps Ensembl IDs for symbols in the geneID column. Other databases: enrichKEGG(), enricher().
 :::
 
-## Exercise 2: what do the down genes do? ⬇️ {.smaller}
+## Your turn: the other half 🔬 {.smaller}
 
-⏱️ 9 min · same pairs · same file **`scripts/rnaseq.R`**
+⏱️ 17 min · breakout rooms · pairs · same file **`scripts/rnaseq.R`**
 
-1. `down_genes`: genes with `padj < 0.05` and `log2FoldChange < -1`: how many?
-2. `enrichGO()` on them (same universe), the top 5 terms
-3. A `dotplot()` with a title, saved with `ggsave()`
-4. In one sentence: what do the up genes do, what do the down genes do? 🗣️
+1. `down_genes`: `padj < 0.05` and `log2FoldChange < -1`: how many?
+2. The top 5 **down** genes with symbols (dplyr)
+3. Step 7 for the top down gene: does the plot agree with its fold change?
+4. `enrichGO()` on `down_genes`, a `dotplot()`, saved into `results/`
+5. Write 2 sentences for the meeting: what does dexamethasone switch on, what does it switch off? 🗣️
 
-💡 **Bonus:** `ont = "MF"` (molecular function) instead of `"BP"`: what changes?
+💡 **Bonus:** `ont = "MF"` instead of `"BP"`, or a volcano plot with the top 10 gene names (`geom_text()`)
 
 ::: notes
-57–66 min. Answers: 483 down genes; top term G protein-coupled receptor signaling pathway, then metal ion transport,
-cell projection morphogenesis. If enrichGO is slow on someone's laptop, do it together on screen.
+46–63 min. Answers: 483 down genes (log2FC < -1); top 5 down: VCAM1 (−3.7), KCTD12, CXCL12, ADAM12, PRSS35.
+VCAM1 and CXCL12 are inflammation genes: dexamethasone is anti-inflammatory, that's the point of the drug.
+Top GO term for down genes: G protein-coupled receptor signaling pathway,
+then metal ion transport, cell projection morphogenesis. If enrichGO is slow on a laptop, do it together on screen.
 :::
 
-## Bioinformatics: Python 🐍 or R 🇷? {.smaller}
+## Wrap-up: the RNA-seq toolbox 🧰 {.smaller}
 
-| Task | Usual choice |
-|---|---|
-| Parsing files, automating pipelines, servers | Python 🐍 (Biopython, Snakemake) |
-| Sequences | both: Biopython ≈ Biostrings |
-| Differential expression, statistics | **R** (DESeq2, edgeR, limma) 🇷 |
-| Enrichment, publication figures | **R** (clusterProfiler, ggplot2) 📊 |
-| Single-cell | both: scanpy ≈ Seurat |
-| Machine learning | Python 🤖 |
+| Step | Function |
+|-----|------------|
+| look at the data | `assay()` · `colData()` · `colSums()` |
+| check the samples | `vst()` + `plotPCA(returnData = TRUE)` + ggplot |
+| test | `DESeqDataSet()` · `relevel()` · `DESeq()` · `results()` |
+| name the genes | `mapIds()` (ENSEMBL → SYMBOL) |
+| what they do | `enrichGO()` · `dotplot()` · `setReadable()` |
+| report | dplyr · ggplot2 · `ggsave()` · `write.csv()` |
 
-. . .
-
-Most bioinformaticians use **both**: Python to prepare data, R to analyse and plot it 💛
+Python: pydeseq2 + gseapy. Most bioinformaticians use **both** 🐍💛🇷 
 
 > You did not learn Python. You learned to program, in Python and R. 🎓
 
 ::: notes
-66–68 min. The "You learned to program" line is the takeaway for the whole course.
-:::
-
-## Where to go next 🌱 {.smaller}
-
-:::: {.columns}
-::: {.column width="50%"}
-**R / Bioconductor** 🇷
-
-- bioconductor.org → Workflows 🧪
-- *Orchestrating Single-Cell Analysis* (free book)
-- DESeq2 vignette: `browseVignettes("DESeq2")`
-:::
-::: {.column width="50%"}
-**Python** 🐍
-
-- Biopython Tutorial & Cookbook 📖
-- Rosalind.info (puzzles) 🧩
-- scanpy tutorials
-:::
-::::
-
-. . .
-
-And: The Carpentries lessons, free and biology-focused 🎓
-
-::: notes
-68–69 min. Put the actual links in the chat.
+63–66 min. The "learned to program" line is the takeaway for the whole course.
 :::
 
 ## R quirks 🪤 values {.smaller}
@@ -403,7 +362,7 @@ is.na(c(1, NA))   # FALSE TRUE ✅
 ::::
 
 ::: notes
-69–72 min. Rule of thumb: always <-, always TRUE/FALSE, always is.na().
+66–69 min. Rule of thumb: always <-, always TRUE/FALSE, always is.na().
 NA == NA is NA because "unknown equals unknown?" is itself unknown.
 Factors: colData(airway)$dex is a factor, that's why relevel() worked on it.
 :::
@@ -419,7 +378,7 @@ lengths_bp <- c(10, 20, 30)
 lengths_bp[10]   # NA   😱 no IndexError
 ```
 
-- **Package order** 📦: `library(dplyr)` hides `stats::filter`, Bioconductor hides `dplyr::select`. Write `dplyr::select()` to be sure
+- **Package order** 📦: the last loaded wins: Bioconductor hides `dplyr::select`, `count`, `rename`. Load dplyr last or write `dplyr::count()`
 - **Recycling** ♻️: `c(1, 2, 3, 4) + c(10, 20)` → `11 22 13 24`, no error
 - **`c()` converts quietly** 🔀: `c(1, "A", TRUE)` → `"1" "A" "TRUE"`
 
@@ -428,7 +387,7 @@ lengths_bp[10]   # NA   😱 no IndexError
 **In R's defence** 💛 it grew from S (1970s) for interactive analysis, not big programs. Python has traps too: `def f(x=[])` 🐍🪤
 
 ::: notes
-72–75 min. The select() clash is exactly what they hit today: org.Hs.eg.db / AnnotationDbi loaded after dplyr.
+69–72 min. The select() clash is exactly what they hit today: org.Hs.eg.db / AnnotationDbi loaded after dplyr.
 The error then looks like: unable to find an inherited method for function 'select' for signature x = "data.frame".
 :::
 
@@ -449,7 +408,7 @@ Likely: *What happens when I run this? Why this plot? What if the file is missin
 **"I don't know, but here is how I'd find out"** is a good answer 💛 · Used AI? Fine, but **you** explain every line 📖
 
 ::: notes
-75–78 min. Calm, practical tone. Exam anxiety peaks now.
+72–76 min. Calm, practical tone. Exam anxiety peaks now.
 :::
 
 ## Final checklist ✅ {.smaller}
@@ -479,5 +438,5 @@ Likely: *What happens when I run this? Why this plot? What if the file is missin
 Small and working > big and broken 🌱
 
 ::: notes
-78–80 min. Ask them to tick these live and put the count in the chat. The clean-clone test catches missing files.
+76–80 min. Ask them to tick these live and put the count in the chat. The clean-clone test catches missing files.
 :::

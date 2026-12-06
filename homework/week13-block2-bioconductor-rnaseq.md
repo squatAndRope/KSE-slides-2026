@@ -1,4 +1,4 @@
-Gene IDs with org.Hs.eg.db, a real RNA-seq experiment (airway) with DESeq2, and GO enrichment with clusterProfiler. This notebook runs **R**.
+Tutorial 2 on your own: the airway RNA-seq experiment, from counts to gene names, a volcano plot and GO enrichment. This notebook runs **R**.
 
 ⏳ The first cell installs the packages: in Colab DESeq2 can take 10–20 minutes, start it first and read the tasks meanwhile.
 
@@ -12,13 +12,14 @@ for (pkg in c("org.Hs.eg.db", "DESeq2", "airway", "clusterProfiler")) {
 for (pkg in c("dplyr", "ggplot2")) if (!requireNamespace(pkg, quietly = TRUE)) install.packages(pkg)
 
 suppressMessages({
-  library(dplyr)
-  library(ggplot2)
   library(org.Hs.eg.db)
   library(DESeq2)
   library(airway)
   library(clusterProfiler)
+  library(dplyr)          # last!
+  library(ggplot2)
 })
+dir.create("results", showWarnings = FALSE)
 ```
 
 ## Task 1 · Gene IDs 🏷️
@@ -114,17 +115,17 @@ cat("✅ correct!\n")
 ## Task 5 · Volcano plot 🌋
 
 `volcano`: a volcano plot of `de_table` (x = `log2FoldChange`, y = `-log10(padj)`, colour = `padj < 0.05`),
-with a title and axis labels. Save it as `volcano.png` with `ggsave()`.
+with a title and axis labels. Save it as `results/volcano.png` with `ggsave()`.
 
 ```code
 volcano <- ...
-ggsave(...)
+ggsave(...)   # results/volcano.png
 volcano
 ```
 
 ```code
 # ✅ Check
-stopifnot(inherits(volcano, "ggplot"), file.exists("volcano.png"))
+stopifnot(inherits(volcano, "ggplot"), file.exists("results/volcano.png"))
 cat("✅ correct!\n")
 ```
 

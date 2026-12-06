@@ -1,5 +1,5 @@
 ---
-title: "Week 13 · Block 1 — Bioinformatics in R: sequences and NCBI"
+title: "Week 13 · Block 1 — Tutorial: get to know a gene in R"
 subtitle: "Programming and Computing Basics · KSE 2026"
 author: "Klaudia Brzezińska"
 format:
@@ -12,298 +12,348 @@ format:
     transition: fade
 ---
 
-## Warm-up 🔥 {.smaller}
+## The task 📨 {.smaller}
 
-⏱️ 5 min · chat
-
-1. Where did the data for **your project** come from? A website, a paper, a lab, NCBI…? 🌐
-2. Which of your Python functions would you **not** want to write again from scratch? 🧬
-
-::: notes
-0–5 min. Collect answers: we'll see that most of their hand-written functions (GC, reverse complement, translate)
-already exist in Bioconductor, and that NCBI / Ensembl / GEO can be queried straight from R.
-:::
-
-## Two app stores for R 📦 {.smaller}
-
-| | **CRAN** | **Bioconductor** |
-|---|---|---|
-| what | general packages | **biology** packages (~2 300) |
-| examples | dplyr, ggplot2, rentrez | Biostrings, DESeq2, biomaRt |
-| install | `install.packages("dplyr")` | `BiocManager::install("DESeq2")` |
-| releases | any time | twice a year, tied to your R version |
+> *"We keep finding **TP53** in our results. By tomorrow: what is this gene, where is it,
+> what do its sequence and protein look like? Put it in a short report."*
+> — your supervisor
 
 . . .
 
+Today: **step by step, together**, the way a bioinformatician would. Then the same for **your own gene** 🧬
+
+| Step | Question | Tool |
+|--|----------|------|
+| 1 | What is this gene? | `rentrez` (NCBI Gene) |
+| 2–3 | Which sequence record do I need? Download it | `rentrez` (NCBI Nucleotide) |
+| 4–6 | What do the mRNA and the protein look like? | `Biostrings` |
+| 7 | What is it called in other databases? | `org.Hs.eg.db` |
+| 8 | One-table report | `data.frame` + `write.csv` |
+
+::: notes
+0–4 min. Tutorial format: they type along in scripts/gene_report.R. Each step = one question, a few functions, real output.
+:::
+
+## Setup 📦 {.smaller}
+
 ```r
-install.packages("BiocManager")          # once: the installer itself (from CRAN)
-BiocManager::install("Biostrings")       # then any Bioconductor package
-library(Biostrings)                      # load it, as usual
-BiocManager::version()                   # which Bioconductor matches my R? (R 4.6 → 3.24)
+install.packages(c("BiocManager", "rentrez", "dplyr"))   # CRAN
+BiocManager::install(c("Biostrings", "org.Hs.eg.db"))     # Bioconductor (once, a few minutes ☕)
 ```
 
 . . .
 
-Every package comes with a tutorial: `browseVignettes("Biostrings")` 📖
+```r
+library(rentrez)          # NCBI from R
+library(Biostrings)       # DNA, RNA, protein sequences
+library(org.Hs.eg.db)     # human gene IDs, offline
+library(dplyr)            # ⚠️ load dplyr LAST
+```
+
+⚠️ Bioconductor packages bring their own `select()`, `count()`, `rename()`… The package loaded **last** wins.
+Load dplyr last (or write `dplyr::count()`) and your week 12 code keeps working ✅
 
 ::: notes
-5–10 min. Python parallel: pip / PyPI vs bioconda. BiocManager picks the right Bioconductor release for their R
-(R 4.5 → Bioconductor 3.22, R 4.6 → 3.24), that's why they must never mix install.packages() for Bioc packages.
-If it asks "Update all/some/none?": answer n (none) during class, it saves 10 minutes.
-Vignettes are the best documentation in the R world: long worked examples, not just function lists.
+4–8 min. CRAN = general packages, Bioconductor = biology packages, versions tied to R (R 4.6 → Bioconductor 3.24).
+If BiocManager asks "Update all/some/none?" → n. Checked: with dplyr loaded first, count() comes from matrixStats,
+select() from AnnotationDbi, rename()/first() from S4Vectors → confusing errors.
 :::
 
-## The Bioconductor map 🗺️ {.smaller}
+## The bioinformatician's toolbox 🗺️ {.smaller}
 
 | I want to… | R package | Python 🐍 |
 |---|---|---|
-| **sequences** (DNA, protein) | **Biostrings** | Biopython `Seq` |
 | download from **NCBI** | **rentrez** (CRAN) | Biopython `Entrez` |
-| gene **IDs**, annotation | **org.Hs.eg.db**, **biomaRt** | pybiomart, mygene |
-| **expression** data (GEO) | **GEOquery** | GEOparse |
+| work with **sequences** | **Biostrings** | Biopython `Seq` |
+| convert gene **IDs** | **org.Hs.eg.db**, biomaRt | mygene, pybiomart |
 | **RNA-seq** statistics | **DESeq2**, edgeR, limma | pydeseq2 |
-| **enrichment** (GO, KEGG) | **clusterProfiler** | gseapy |
-| genomic **intervals** | **GenomicRanges** | pyranges |
-| **single-cell** | Seurat (CRAN), scran | scanpy |
+| what genes **do** (GO, KEGG) | **clusterProfiler** | gseapy |
+| genomic **intervals** | GenomicRanges | pyranges |
+| **single-cell** | Seurat, scran | scanpy |
 
-**Bold** = this week, both blocks 🎯
+**Bold** = this week: today a gene, next block an RNA-seq experiment 🎯
+
+Every package has a tutorial: `browseVignettes("Biostrings")` 📖
 
 ::: notes
-10–13 min. Don't read the table: point at the rows that match their projects.
-Differential expression and enrichment are where R is clearly ahead of Python: most papers use DESeq2/edgeR/limma.
+8–10 min. Don't read the table: point at the rows. Vignettes = long worked examples, the best docs in the R world.
 :::
 
-## Biostrings: sequences done right 🧬 {.smaller}
+## Step 1 · What is this gene? 🔎 {.smaller}
+
+NCBI has many databases: `"gene"`, `"nucleotide"`, `"protein"`, `"pubmed"`… (`entrez_dbs()`)
 
 ```r
-library(Biostrings)
-dna <- DNAString("ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG")
+gene_hits <- entrez_search(db = "gene", term = "TP53[Gene Name] AND Homo sapiens[Organism]")
+gene_hits$ids                    # "7157"  ← the NCBI Gene ID
 
-length(dna)                                    # 39       (not 1, like a plain string!)
-reverseComplement(dna)                         # CTATCGGGCACCCTTTCAGCGGCCCATTACAATGGCCAT
-translate(dna)                                 # MAIVMGR*KGAR*
-letterFrequency(dna, "GC", as.prob = TRUE)     # 0.564
-alphabetFrequency(dna, baseOnly = TRUE)        # A C G T other
-matchPattern("GGG", dna)                       # where is GGG?
-subseq(dna, 1, 3)                              # ATG
+gene_info <- entrez_summary(db = "gene", id = "7157")
+gene_info$description            # "tumor protein p53"
+gene_info$maplocation            # "17p13.1"  → chromosome 17, short arm
+gene_info$otheraliases           # "BCC7, BMFS5, LFS1, P53, TRP53"
+gene_info$summary                # "This gene encodes a tumor suppressor protein containing…"
+```
+
+. . .
+
+🧰 **search** → IDs · **summary** → facts about a record · `names(gene_info)` → what else is there
+
+The search term = exactly what you'd type on ncbi.nlm.nih.gov: test it there first 🌐
+
+::: notes
+10–15 min. Read the summary out loud: tumour suppressor, cell cycle arrest, apoptosis: that's why it's everywhere.
+Aliases matter: papers call it P53, LFS1 (Li-Fraumeni syndrome)… searching only "TP53" can miss things.
+NCBI: max 3 requests/second without an API key.
+:::
+
+## Step 2 · Which record do I need? 🗂️ {.smaller}
+
+```r
+hits <- entrez_search(db = "nucleotide", retmax = 50,
+                      term = "TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]")
+hits$count                                          # 30 records for ONE gene 😮
+
+records <- entrez_summary(db = "nucleotide", id = hits$ids)
+info    <- extract_from_esummary(records, c("caption", "slen", "title"))
+record_table <- data.frame(accession = unlist(info["caption", ]),
+                           length    = unlist(info["slen", ]),
+                           title     = unlist(info["title", ]), row.names = NULL)
+table(substr(record_table$accession, 1, 3))         # NC_ 2 · NG_ 2 · NM_ 25 · NR_ 1
+```
+
+. . .
+
+| Prefix | What it is |
+|---|---|
+| `NC_` | a whole chromosome (83 million bp!) |
+| `NG_` | the gene region in the genome |
+| `NM_` | an **mRNA** (one per transcript variant) ← we want this |
+| `NR_` | a non-coding RNA |
+
+::: notes
+15–20 min. Without retmax = 50 you only get the first 20 IDs, and our record is NOT among them: a real trap.
+Downloading "the first hit" would give chromosome 17 (NC_060941, 84 million bp). That's why we look first.
+:::
+
+## Step 2 · Which record do I need? (2) 🎯 {.smaller}
+
+```r
+record_table |> filter(grepl("variant 1,", title))
+#      accession length                                                             title
+# 1 NM_001276760   2512 Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA
+# 2    NM_000546   2512 Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA
+```
+
+Two candidates. Which one? 🤔
+
+. . .
+
+The **reference transcript** (MANE Select): the one everyone agrees to use.
+It's marked on the NCBI Gene page and in Ensembl → for TP53: **`NM_000546`** ✅
+
+💡 In real work most of the time goes into steps like this one: **choosing the right input**. The analysis is often the easy part.
+
+::: notes
+20–23 min. MANE = Matched Annotation from NCBI and EMBL-EBI: one agreed transcript per gene.
+Show the TP53 page on NCBI Gene in the browser: "MANE Select" next to NM_000546.6.
+:::
+
+## Step 3 · Download it once 💾 {.smaller}
+
+```r
+if (!file.exists("data/tp53_mrna.fasta")) {               # download only once
+  tp53_fasta <- entrez_fetch(db = "nucleotide", id = "NM_000546", rettype = "fasta")
+  writeLines(tp53_fasta, "data/tp53_mrna.fasta")
+}
+tp53_mrna <- readDNAStringSet("data/tp53_mrna.fasta")
+tp53_mrna
+# DNAStringSet object of length 1:
+#     width sequence                                          names
+# [1]  2512 CTCAAAAGTCTAGAGCCACCGTC...TTTACAATAAAACTTTGCTGCCA NM_000546.6 Homo ...
+```
+
+. . .
+
+🧰 `rettype` decides **what** you get: `"fasta"` (sequence), `"gb"` (full GenBank record), `"fasta_cds_na"` (only the coding part)
+
+Why `if (!file.exists(...))`? Re-running the script shouldn't ask NCBI again: faster, polite, and it works offline 🔌
+
+::: notes
+23–27 min. Same idea as the friendly "file missing" check in their projects. A FASTA from NCBI is just text:
+writeLines saves it, readDNAStringSet reads it into a proper sequence object.
+:::
+
+## Step 4 · Look at the mRNA 🧬 {.smaller}
+
+```r
+tp53_seq <- tp53_mrna[[1]]                          # one sequence out of the set
+
+length(tp53_seq)                                    # 2512 bp
+letterFrequency(tp53_seq, "GC", as.prob = TRUE)     # 0.534
+alphabetFrequency(tp53_seq, baseOnly = TRUE)        # A 532 · C 720 · G 621 · T 639
+dinucleotideFrequency(tp53_seq)["CG"]               # 63 CG pairs
+subseq(tp53_seq, 1, 30)                             # CTCAAAAGTCTAGAGCCACCGTCCAGGGAG
+countPattern("ATG", tp53_seq)                       # 38 ATGs: which one is the real start? 🤔
 ```
 
 . . .
 
 | You wrote by hand (weeks 3–12) | Biostrings |
 |---|---|
-| `gc_content()` | `letterFrequency(dna, "GC", as.prob = TRUE)` |
-| reverse complement with a dict/loop | `reverseComplement(dna)` |
-| codon table + loop | `translate(dna)` |
-
-Writing them yourself was the point: now you know **what** these functions do 💡
+| `gc_content()` | `letterFrequency(x, "GC", as.prob = TRUE)` |
+| counting letters with a dict | `alphabetFrequency()` |
+| reverse complement with a loop | `reverseComplement()` |
+| codon table + loop | `translate()` |
 
 ::: notes
-13–19 min. DNAString checks the alphabet: DNAString("ATGX") is an error, a plain string wouldn't care.
-translate() uses the standard genetic code; * = stop codon. Python parallel: Bio.Seq.Seq(...).reverse_complement().
+27–32 min. [[1]] = take the sequence out of the set (like a list). 38 ATGs, but only one starts the protein (position 143). Writing them yourself was the point:
+now you know what these functions do. ATG appears many times: which one is the real start? → next step.
 :::
 
-## One sequence, more questions 🔍 {.smaller}
+## Step 5 · Where is the protein-coding part? ✂️ {.smaller}
+
+An mRNA = 5' UTR + **coding sequence (CDS)** + 3' UTR. NCBI can give the CDS alone:
 
 ```r
-codons(dna)                              # the sequence cut into codons: ATG GCC ATT GTA …
-dinucleotideFrequency(dna)[c("CG", "GC")]  # CG 2, GC 4
-oligonucleotideFrequency(dna, width = 3) # every 3-letter word, counted
-countPattern("ATG", dna)                 # 2 start codons
-matchPattern("ATG", dna)                 # …and where they are
+cds_fasta <- entrez_fetch(db = "nucleotide", id = "NM_000546", rettype = "fasta_cds_na")
+writeLines(cds_fasta, "data/tp53_cds.fasta")
+tp53_cds <- readDNAStringSet("data/tp53_cds.fasta")[[1]]
+
+length(tp53_cds)                          # 1182 bp = 394 codons
+start(matchPattern(tp53_cds, tp53_seq))   # 143 → the CDS starts at base 143 of the mRNA
+translate(tp53_cds)                       # MEEPQSDPSVEPPLSQETFSDLWKLL…KTEGPDSD*  (394 letters)
 ```
 
 . . .
 
-| Question | Python 🐍 (by hand) | Biostrings 🇷 |
-|---|---|---|
-| how many CG pairs? | loop over `seq[i:i+2]` | `dinucleotideFrequency()` |
-| split into codons | `[seq[i:i+3] for i in range(0, len(seq), 3)]` | `codons()` |
-| where is a motif? | `seq.find()` in a loop | `matchPattern()` |
+The header says it too: `[location=143..1324]` · 2512 bp mRNA, only **1182 bp** code for protein 🤯
+
+🧰 `matchPattern()` also takes a whole sequence as the pattern · in `translate()`, `*` = stop codon
 
 ::: notes
-19–23 min. CG dinucleotides matter in biology (CpG islands, methylation): a real reason to count pairs.
-oligonucleotideFrequency(width = 3) gives all 64 codons with counts: show length() of it = 64.
+32–37 min. 1182 / 3 = 394 codons = 393 amino acids + stop. Ask: why is translate() of the whole mRNA nonsense?
+(starts in the UTR, wrong reading frame). matchPattern uses Boyer-Moore for exact matches.
 :::
 
-## Many sequences: FASTA files 📄 {.smaller}
+## Step 6 · The protein, and a check ✅ {.smaller}
 
 ```r
-seqs <- readDNAStringSet("data/sequences.fasta")   # the whole file, one line
+p53_fasta <- entrez_fetch(db = "protein", id = "NP_000537", rettype = "fasta")
+writeLines(p53_fasta, "data/p53_protein.fasta")
+p53 <- readAAStringSet("data/p53_protein.fasta")[[1]]      # AA, not DNA!
 
-names(seqs)                                    # headers
-width(seqs)                                    # lengths
-letterFrequency(seqs, "GC", as.prob = TRUE)    # GC of every sequence, no loop
-vcountPattern("ATG", seqs)                     # a pattern in every sequence
-seqs[width(seqs) > 20]                         # filter, like a vector
-writeXStringSet(seqs[width(seqs) > 20], "results/long.fasta")   # save
-```
-
-. . .
-
-Into a normal table, then dplyr and ggplot2 as usual 🤝
-
-```r
-genes <- data.frame(name   = names(seqs),
-                    length = width(seqs),
-                    gc     = as.vector(letterFrequency(seqs, "GC", as.prob = TRUE)))
-genes |> arrange(desc(gc))
-```
-
-::: notes
-23–28 min. vcountPattern("ATG", seqs) = countPattern on every sequence at once (v = vector).
-readDNAStringSet replaces their whole read_fasta() from week 7 (multi-line sequences included).
-as.vector() turns the one-column matrix from letterFrequency into a normal vector for the data frame.
-:::
-
-## Exercise 1: your FASTA, the Bioconductor way 🧪 {.smaller}
-
-⏱️ 12 min · your own screen · file: **`scripts/bioc.R`** · react ✅
-
-Use `data/sequences.fasta` from your project (or any FASTA you have):
-
-1. Install and load **Biostrings**
-2. Read the file: how many sequences? Their names and lengths?
-3. GC content of every sequence
-4. The reverse complement and the protein (`translate()`) of the **first** sequence
-5. A data frame `name` · `length` · `gc`, sorted by GC
-6. Save the sequences longer than the median length into `results/long.fasta`
-
-💡 **Bonus:** compare with your Python results from week 7: same numbers? 🐍
-
-::: notes
-28–40 min. Install takes 1–3 min: start it during the previous slide.
-translate() warns "last 2 bases were ignored" if a length isn't a multiple of 3: fine, read the warning out loud.
-Point 6: median(width(seqs)).
-:::
-
-## Getting data from NCBI: rentrez 🌐 {.smaller}
-
-```r
-install.packages("rentrez")      # from CRAN
-library(rentrez)
-
-hits <- entrez_search(db = "nucleotide",
-                      term = "TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]")
-hits$count                        # how many records? (30)
-hits$ids                          # their IDs (first 20)
-
-tp53_fasta <- entrez_fetch(db = "nucleotide", id = "NM_000546", rettype = "fasta")
-writeLines(tp53_fasta, "data/tp53.fasta")        # save the text as a file 💾
-tp53 <- readDNAStringSet("data/tp53.fasta")      # → Biostrings
-```
-
-. . .
-
-| Python 🐍 (Biopython) | R 🇷 (rentrez) |
-|---|---|
-| `Entrez.esearch(db=..., term=...)` | `entrez_search(db = ..., term = ...)` |
-| `Entrez.efetch(db=..., id=..., rettype="fasta")` | `entrez_fetch(db = ..., id = ..., rettype = "fasta")` |
-
-Same NCBI API (E-utilities), same search syntax as the NCBI website 🔍
-
-::: notes
-40–46 min. Search terms are exactly what they'd type on ncbi.nlm.nih.gov: test the query there first.
-NCBI allows 3 requests/second without an API key: don't fetch in a fast loop. db = "protein", "gene", "pubmed" work too.
-:::
-
-## Look before you download 👀 {.smaller}
-
-A FASTA can be big: ask for a **summary** first
-
-```r
-tp53_summary <- entrez_summary(db = "nucleotide", id = "NM_000546")
-tp53_summary$title   # "Homo sapiens tumor protein p53 (TP53), transcript variant 1, mRNA"
-tp53_summary$slen    # 2512  (length in bp)
-```
-
-. . .
-
-Not only sequences: NCBI has many databases, same three functions
-
-```r
-gene_hits <- entrez_search(db = "gene", term = "TP53[Gene Name] AND Homo sapiens[Organism]")
-gene_hits$ids                         # "7157"  ← the NCBI Gene ID
-gene_info <- entrez_summary(db = "gene", id = "7157")
-gene_info$description                 # "tumor protein p53"
-gene_info$chromosome                  # "17"
-```
-
-`entrez_dbs()` lists them all: `"protein"`, `"pubmed"`, `"sra"`, … 📚
-
-::: notes
-46–50 min. search → summary → fetch is the usual order. entrez_fetch on db = "gene" gives text, not FASTA:
-for sequences stay in "nucleotide" or "protein".
-:::
-
-## Proteins too: AAString 🧪 {.smaller}
-
-```r
-p53_fasta <- entrez_fetch(db = "protein", id = "NP_000537", rettype = "fasta")   # TP53 protein
-writeLines(p53_fasta, "data/tp53_protein.fasta")
-p53 <- readAAStringSet("data/tp53_protein.fasta")    # AA, not DNA!
-width(p53)                                           # 393 amino acids
+length(p53)                                                # 393 amino acids
+as.character(translate(tp53_cds)) == paste0(as.character(p53), "*")   # TRUE 🎉
 ```
 
 . . .
 
 ```r
-p53_seq <- p53[[1]]                                 # one protein out of the set
-alphabetFrequency(p53_seq)[c("L", "P", "S")]        # how many leucines, prolines, serines
-letterFrequency(p53_seq, "DE", as.prob = TRUE)      # share of acidic amino acids (D, E)
-matchPattern("LLPE", p53_seq)                       # a motif: position 25–28
+alphabetFrequency(p53)[c("P", "S", "L")]   # prolines, serines, leucines
+letterFrequency(p53, "DE", as.prob = TRUE) # share of acidic amino acids
+matchPattern("LLPE", p53)                  # a motif: positions 25–28
 ```
 
-Same functions as for DNA: only the alphabet changes (20 amino acids instead of 4 bases) 🔤
+💡 Our translation = NCBI's protein: two independent routes, same answer. **Always check your work like this** 🔁
 
 ::: notes
-50–54 min. readDNAStringSet on a protein file gives an error (letters like L, P are not DNA): good to show once.
-[[1]] takes one sequence out of a StringSet, like a list. 2512 bp mRNA but 393 aa × 3 = 1179 bp: the rest is UTRs.
+37–42 min. Same functions as for DNA, only the alphabet changes (20 amino acids instead of 4 bases).
+readDNAStringSet on a protein file is an error (L, P are not DNA): show once.
 :::
 
-## Exercise 2: your gene from NCBI 🌐🧬 {.smaller}
+## Step 7 · Its names in other databases 🏷️ {.smaller}
 
-⏱️ 20 min · breakout rooms · pairs · same file **`scripts/bioc.R`**
-
-1. Pick a gene from **your project** (or *TP53*, *BRCA1*, *INS*…)
-2. `db = "gene"`: find its Gene ID, chromosome and description (`entrez_search()` + `entrez_summary()`)
-3. `db = "nucleotide"`: find its RefSeq mRNA (`RefSeq[Filter]`), check the title with `entrez_summary()`
-4. Download it with `entrez_fetch()`, save to `data/`, read it with `readDNAStringSet()`
-5. Length, GC content, CG count (`dinucleotideFrequency()`), how many `"ATG"`
-
-💡 **Bonus:** fetch the **protein** too (`db = "protein"`): does its length match the mRNA length / 3? 🤔
-
-**Commit** 💾 `bioc.R` (not the downloaded files 🙈)
-
-::: notes
-54–74 min. If NCBI is slow for everyone at once: fetch NM_000546 (TP53) and share the file in the chat.
-Common issues: package not installed, working directory, a typo in term (count = 0), 3 requests/second limit.
-Bonus: the mRNA also has UTRs, so protein length < (mRNA length) / 3. TP53: 393 aa, mRNA 2512 bp.
-:::
-
-## Wrap-up ✅ {.smaller}
+Every database has its own ID. Converting = half of bioinformatics 😅
 
 ```r
-library(Biostrings); library(rentrez)
+AnnotationDbi::select(org.Hs.eg.db, keys = "TP53", keytype = "SYMBOL",
+                      columns = c("ENTREZID", "ENSEMBL", "UNIPROT", "MAP"))
+#   SYMBOL ENTREZID         ENSEMBL    UNIPROT     MAP
+# 1   TP53     7157 ENSG00000141510     P04637 17p13.1
+# 2   TP53     7157 ENSG00000141510     K7PPA8 17p13.1     … 7 rows: 7 UniProt entries!
 
-hits <- entrez_search(db = "nucleotide",
-                     term = "TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]")  # search
-tp53_fasta <- entrez_fetch(db = "nucleotide", id = "NM_000546", rettype = "fasta")   # download
-writeLines(tp53_fasta, "data/tp53.fasta")
-tp53 <- readDNAStringSet("data/tp53.fasta")                                     # read
-letterFrequency(tp53, "GC", as.prob = TRUE)                                     # analyse
+mapIds(org.Hs.eg.db, keys = c("TP53", "BRCA1", "ALB"), keytype = "SYMBOL", column = "ENSEMBL")
+#              TP53             BRCA1               ALB
+# "ENSG00000141510" "ENSG00000012048" "ENSG00000163631"
 ```
 
 . . .
 
-| Today | Next block |
-|---|---|
-| Bioconductor, `BiocManager` | gene IDs: `org.Hs.eg.db`, `biomaRt`, `GenomicRanges` |
-| sequences: `Biostrings` | datasets: GEO, `airway` |
-| NCBI: `rentrez` | RNA-seq: `DESeq2` + ggplot2 🌋 |
-| proteins: `AAString` | what the genes do: `clusterProfiler` 🧩 |
+🧰 `select()` = **all** matches (one gene → 7 rows) · `mapIds()` = **one** answer per gene · `keytypes()` = what you can convert
+
+Also inside: GO terms. TP53 has 207 annotations (116 biological process, 53 molecular function, 38 cellular component) 🧩
 
 ::: notes
-74–80 min. Homework notebook: Biostrings + NCBI tasks. Ask them to install org.Hs.eg.db, DESeq2 and airway
-before the next block (BiocManager::install(c("org.Hs.eg.db", "DESeq2", "airway", "clusterProfiler"))): it can take 10+ minutes.
+42–46 min. org.Hs.eg.db is offline (a local database). Mouse: org.Mm.eg.db, fly: org.Dm.eg.db.
+Write AnnotationDbi::select() in full: see the setup slide. P04637 is the main (reviewed) UniProt entry; the other 6 are
+unreviewed fragments/isoforms. P04637 → uniprot.org for protein structure.
+:::
+
+## Step 8 · A one-table report 📋 {.smaller}
+
+```r
+report <- data.frame(
+  symbol      = "TP53",
+  name        = gene_info$description,
+  location    = gene_info$maplocation,
+  ensembl     = mapIds(org.Hs.eg.db, "TP53", keytype = "SYMBOL", column = "ENSEMBL"),
+  mrna        = names(tp53_mrna),
+  mrna_bp     = length(tp53_seq),
+  cds_bp      = length(tp53_cds),
+  protein_aa  = length(p53),
+  gc          = round(letterFrequency(tp53_seq, "GC", as.prob = TRUE)[[1]], 3)
+)
+write.csv(report, "results/tp53_report.csv", row.names = FALSE)
+```
+
+. . .
+
+Every number came from code, so for another gene you only change a few IDs 🔁
+
+That's the point of scripts: tomorrow your supervisor asks for **BRCA1**, and it takes 2 minutes ⏱️
+
+::: notes
+46–48 min. Show the CSV opened in RStudio's viewer. Next slide: they do exactly this for their own gene.
+:::
+
+## Your turn: your own gene 🧬 {.smaller}
+
+⏱️ 22 min · breakout rooms · pairs · file **`scripts/gene_report.R`**
+
+A gene from **your project** (or *BRCA1*, *INS*, *CFTR*, *HBB*…), steps 1–8:
+
+1. Gene ID, location, aliases, summary (`db = "gene"`)
+2. The record table: how many records? Which `NM_` is the reference? (NCBI Gene page → MANE Select)
+3. Download the mRNA **once** (`if (!file.exists(...))`)
+4. Length, GC, CG pairs
+5. The CDS: length, where it starts in the mRNA, `translate()`
+6. The protein: does it match your translation?
+7–8. Ensembl + UniProt IDs → `results/<gene>_report.csv`
+
+💡 **Bonus:** put steps 1–8 into a function `gene_report(symbol, mrna_id, protein_id)` 🧩
+
+::: notes
+48–70 min. Check-ins at 10 and 18 min. Common issues: wrong record (NC_ chromosome!), forgetting [[1]],
+the 3 requests/second limit when 20 people search at once (wait and retry), loading dplyr before Bioconductor.
+:::
+
+## Wrap-up: your new toolbox 🧰 {.smaller}
+
+| Task | Function |
+|-----|------------|
+| search NCBI | `entrez_search(db, term, retmax)` |
+| look before downloading | `entrez_summary()` · `extract_from_esummary()` |
+| download | `entrez_fetch(db, id, rettype)` |
+| read sequences | `readDNAStringSet()` · `readAAStringSet()` |
+| look inside | `letterFrequency()` · `alphabetFrequency()` · `dinucleotideFrequency()` |
+| find, cut, translate | `matchPattern()` · `subseq()` · `translate()` |
+| convert IDs | `mapIds()` · `AnnotationDbi::select()` |
+
+. . .
+
+Next block, tutorial 2: **what does a drug do to cells?** A real RNA-seq experiment, start to finish 💊🌋
+
+::: notes
+70–80 min. Homework notebook: the same steps for BRCA1. Ask them to install before next block (10+ min):
+BiocManager::install(c("DESeq2", "airway", "clusterProfiler"))
 :::

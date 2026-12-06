@@ -1,4 +1,4 @@
-Bioconductor in practice: Biostrings for sequences, rentrez for NCBI. This notebook runs **R**.
+Tutorial 1 again, on your own: get to know **BRCA1** (a breast cancer gene). This notebook runs **R**.
 
 ⏳ The first cell installs the packages: in Colab it can take 5–10 minutes, start it first and read the tasks meanwhile.
 
@@ -6,142 +6,142 @@ Bioconductor in practice: Biostrings for sequences, rentrez for NCBI. This noteb
 
 ```code
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-if (!requireNamespace("Biostrings", quietly = TRUE)) BiocManager::install("Biostrings", update = FALSE, ask = FALSE)
-if (!requireNamespace("rentrez", quietly = TRUE)) install.packages("rentrez")
+for (pkg in c("Biostrings", "org.Hs.eg.db")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) BiocManager::install(pkg, update = FALSE, ask = FALSE)
+}
+for (pkg in c("rentrez", "dplyr")) if (!requireNamespace(pkg, quietly = TRUE)) install.packages(pkg)
 
 suppressMessages({
-  library(Biostrings)
   library(rentrez)
+  library(Biostrings)
+  library(org.Hs.eg.db)
+  library(dplyr)          # last!
 })
+dir.create("data", showWarnings = FALSE)
+dir.create("results", showWarnings = FALSE)
 ```
 
-## Task 1 · One sequence 🧬
+## Task 1 · What is this gene? 🔎
+
+1. `gene_hits`: search `db = "gene"` for `"BRCA1[Gene Name] AND Homo sapiens[Organism]"`
+2. `gene_id`: the first ID
+3. `gene_info`: its `entrez_summary()`
+4. `location`: its map location; read `gene_info$summary` too
 
 ```code
-dna <- DNAString("ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG")
-```
-
-1. `n_bp`: its length
-2. `rev_comp`: the reverse complement, as a character string (`as.character()`)
-3. `protein`: the translated protein, as a character string
-4. `gc`: the GC fraction (`letterFrequency()` with `as.prob = TRUE`), as a plain number (`as.numeric()`)
-5. `n_ggg`: how many times `"GGG"` occurs (`countPattern()`)
-
-```code
-n_bp <- ...
-rev_comp <- ...
-protein <- ...
-gc <- ...
-n_ggg <- ...
-c(n_bp, rev_comp, protein, round(gc, 2), n_ggg)
+gene_hits <- ...
+gene_id <- ...
+gene_info <- ...
+location <- ...
+c(gene_id, gene_info$description, location)
 ```
 
 ```code
 # ✅ Check
-stopifnot(n_bp == 39, rev_comp == "CTATCGGGCACCCTTTCAGCGGCCCATTACAATGGCCAT")
-stopifnot(protein == "MAIVMGR*KGAR*", round(gc, 2) == 0.56, n_ggg == 2)
+stopifnot(gene_id == "672", gene_info$description == "BRCA1 DNA repair associated")
+stopifnot(location == "17q21.31")
 cat("✅ correct!\n")
 ```
 
-## Task 2 · A FASTA file 📄
+## Task 2 · Which record do I need? 🗂️
 
-This cell writes a small FASTA file for you:
-
-```code
-writeLines(c(">gene1 kinase", "ATGGCGCCGAAAGGCTTTACGGCATTAGCGGATAA",
-             ">gene2 transporter", "ATGAAATTTAAACCCTAA",
-             ">gene3 hypothetical", "ATGGGGCCCCGGGGCCCGCGCGCGGCCTAG"), "genes.fasta")
-```
-
-1. `seqs`: read it with `readDNAStringSet()`
-2. `n_seqs`: how many sequences?
-3. `genes`: a data frame with columns `name`, `length`, `gc` (hint: `as.vector()` around `letterFrequency()`)
-4. `richest`: the `name` of the sequence with the highest GC
-
-```code
-seqs <- ...
-n_seqs <- ...
-genes <- ...
-richest <- ...
-genes
-```
-
-```code
-# ✅ Check
-stopifnot(n_seqs == 3, identical(genes$length, c(35L, 18L, 30L)))
-stopifnot(isTRUE(all.equal(round(genes$gc, 2), c(0.51, 0.22, 0.87))))
-stopifnot(richest == "gene3 hypothetical")
-cat("✅ correct!\n")
-```
-
-## Task 3 · Filter and save 💾
-
-1. `long`: only the sequences longer than 20 bp
-2. Save them to `long_genes.fasta` with `writeXStringSet()`
-3. `proteins`: `translate()` all of `seqs` (expect a warning ⚠️: why?)
-
-```code
-long <- ...
-...
-proteins <- ...
-proteins
-```
-
-```code
-# ✅ Check
-stopifnot(length(long) == 2, file.exists("long_genes.fasta"))
-stopifnot(length(readDNAStringSet("long_genes.fasta")) == 2)
-stopifnot(as.character(proteins[[2]]) == "MKFKP*")
-cat("✅ correct!\n")
-```
-
-## Task 4 · Download from NCBI 🌐
-
-1. `hits`: search `db = "nucleotide"` for `"TP53[Gene] AND Homo sapiens[Organism] AND RefSeq[Filter]"`
-2. `tp53_fasta`: fetch `NM_000546` as FASTA (`entrez_fetch()`), save it to `tp53.fasta` (`writeLines()`)
-3. `tp53`: read the file with `readDNAStringSet()`
-4. `tp53_gc`: its GC fraction, as a plain number
+1. `n_records`: how many RefSeq nucleotide records exist for BRCA1 in humans? (`hits$count`)
+2. The reference transcript (MANE Select) of BRCA1 is `NM_007294`: check it on the NCBI Gene page.
+   `mrna_summary`: its `entrez_summary()` from `db = "nucleotide"`, then look at `$title` and `$slen`
 
 ```code
 hits <- ...
-tp53_fasta <- ...
-...
-tp53 <- ...
-tp53_gc <- ...
-c(hits$count, names(tp53), width(tp53), round(tp53_gc, 2))
+n_records <- ...
+mrna_summary <- ...
+c(n_records, mrna_summary$title, mrna_summary$slen)
 ```
 
 ```code
 # ✅ Check
-stopifnot(hits$count > 0, grepl("NM_000546", names(tp53)), grepl("TP53", names(tp53)))
-stopifnot(width(tp53) > 2000, tp53_gc > 0.5, tp53_gc < 0.6)
+stopifnot(n_records > 100, grepl("BRCA1", mrna_summary$title), grepl("variant 1", mrna_summary$title))
+stopifnot(mrna_summary$slen == 7088)
 cat("✅ correct!\n")
 ```
 
-## Task 5 · A protein 🧪
+## Task 3 · Download once, look inside 💾
 
-1. Fetch the TP53 protein `NP_000537` as FASTA from `db = "protein"`, save it to `tp53_protein.fasta`
-2. `p53`: read it with `readAAStringSet()` (not DNA!)
-3. `n_aa`: its length
-4. `n_pro`: how many prolines (`"P"`), with `alphabetFrequency()` or `letterFrequency()`
-5. `motif_start`: where the motif `"LLPE"` starts (`matchPattern()` + `start()`)
+1. Download the FASTA of `NM_007294` into `data/brca1_mrna.fasta`, **only if the file doesn't exist yet**
+2. `brca1_seq`: the sequence (read the file, then `[[1]]`)
+3. `gc`: its GC fraction as a plain number; `n_cg`: its number of `"CG"` pairs
 
 ```code
 ...
-p53 <- ...
-n_aa <- ...
-n_pro <- ...
-motif_start <- ...
-c(n_aa, n_pro, motif_start)
+brca1_seq <- ...
+gc <- ...
+n_cg <- ...
+c(length(brca1_seq), round(gc, 3), n_cg)
 ```
 
 ```code
 # ✅ Check
-stopifnot(n_aa == 393, n_pro > 30, n_pro < 60, motif_start == 25)
+stopifnot(file.exists("data/brca1_mrna.fasta"), length(brca1_seq) == 7088)
+stopifnot(round(gc, 3) == 0.418, n_cg > 50)
 cat("✅ correct!\n")
 ```
 
-## Bonus · CG pairs and codons 🔍
+## Task 4 · The coding part ✂️
 
-For `tp53`: how many `"CG"` pairs (`dinucleotideFrequency()`), and how many `"ATG"` (`vcountPattern()`)?
-Then search `db = "gene"` for TP53 and read its chromosome with `entrez_summary()`.
+1. `brca1_cds`: the CDS of `NM_007294` (`rettype = "fasta_cds_na"`), saved to `data/brca1_cds.fasta`, then `[[1]]`
+2. `cds_start`: where the CDS starts inside the mRNA (`matchPattern()` + `start()`)
+3. How much of the mRNA codes for protein? `coding_share` = CDS length / mRNA length
+
+```code
+brca1_cds <- ...
+cds_start <- ...
+coding_share <- ...
+c(length(brca1_cds), cds_start, round(coding_share, 2))
+```
+
+```code
+# ✅ Check
+stopifnot(length(brca1_cds) == 5592, cds_start == 114, round(coding_share, 2) == 0.79)
+cat("✅ correct!\n")
+```
+
+## Task 5 · The protein, and a check ✅
+
+1. `brca1_protein`: the protein `NP_009225` from `db = "protein"`, saved to `data/brca1_protein.fasta`, then `[[1]]` (AA, not DNA!)
+2. `same`: is `translate(brca1_cds)` the same protein? (careful: the translation ends with `*`)
+
+```code
+brca1_protein <- ...
+same <- ...
+c(length(brca1_protein), same)
+```
+
+```code
+# ✅ Check
+stopifnot(length(brca1_protein) == 1863, isTRUE(same))
+cat("✅ correct!\n")
+```
+
+## Task 6 · Other names and a report 📋
+
+1. `ensembl` and `uniprot`: BRCA1's Ensembl and UniProt IDs (`mapIds()`)
+2. `report`: a one-row data frame with `symbol`, `location`, `ensembl`, `uniprot`, `mrna_bp`, `cds_bp`, `protein_aa`, `gc`
+3. Save it as `results/brca1_report.csv`
+
+```code
+ensembl <- ...
+uniprot <- ...
+report <- ...
+...
+report
+```
+
+```code
+# ✅ Check
+stopifnot(ensembl == "ENSG00000012048", uniprot == "P38398")
+stopifnot(nrow(report) == 1, report$protein_aa == 1863, file.exists("results/brca1_report.csv"))
+cat("✅ correct!\n")
+```
+
+## Bonus · One function for any gene 🧩
+
+Write `gene_report(symbol, mrna_id, protein_id)` that does tasks 3–6 and returns the one-row report.
+Test it on TP53 (`NM_000546`, `NP_000537`), then `rbind()` both reports into one table.
