@@ -195,34 +195,64 @@ The box keeps counts and sample info together: subset the columns and colData fo
 ENSG… = Ensembl gene IDs. We get names (symbols) next class with mapIds().
 :::
 
-## Step 2 · Samples tab 📋 {.smaller}
+## Step 2 · Samples: save them for the app 💾 {.smaller}
 
-📄 `analysis.R`:
+📄 `analysis.R`, under `airway$dex`, run with Ctrl/Cmd + Enter:
 
 ```r
 samples <- data.frame(sample = colnames(airway),
                       cell   = airway$cell,
                       dex    = airway$dex)
+samples                                   # 8 rows: look before you save 👀
 saveRDS(samples, "data/samples.rds")
 ```
 
-📄 `app.R`:
+. . .
 
-```r
-samples <- readRDS("data/samples.rds")         # top, after library(shiny)
+✅ Check: **Environment** shows `samples` · **Files → data/** shows `samples.rds`
 
-tabPanel("Samples", tableOutput("samples_table"))   # ui: after "About" ( + a comma!)
-
-output$samples_table <- renderTable(samples)     # server: inside { }
-```
-
-▶️ Run App → a new tab with 8 samples: 4 donors (`cell`) × untreated / treated (`dex`) ✅
+That file is the bridge 🌉 `analysis.R` writes it, `app.R` reads it
 
 💡 Plan B, if Bioconductor didn't install: [download the ready `data/`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app#plan-b) and keep building the app
 
 ::: notes
-28–34 min. The comma after the About tabPanel's closing bracket is THE classic error: "unexpected symbol".
-Full app after each step: shiny-app/steps/ in the course repo, if someone gets lost.
+28–31 min. data.frame(): a plain table from columns of the airway box (week 12).
+If saveRDS says "cannot open the connection": the data/ folder doesn't exist → run dir.create() line.
+:::
+
+## Step 2 · Samples tab in `app.R` 📋 {.smaller}
+
+📄 `app.R`: three new pieces (highlighted), **in these places**:
+
+```{.r code-line-numbers="3,11,12,17"}
+library(shiny)
+
+samples <- readRDS("data/samples.rds")
+
+ui <- fluidPage(
+  titlePanel("Airway dashboard: what does dexamethasone do to cells?"),
+  tabsetPanel(
+    tabPanel("About",
+      p("Airway smooth muscle cells from 4 donors, untreated or treated with dexamethasone."),
+      p("RNA-seq data: Himes et al. 2014, Bioconductor package airway.")
+    ),
+    tabPanel("Samples", tableOutput("samples_table"))
+  )
+)
+
+server <- function(input, output) {
+  output$samples_table <- renderTable(samples)
+}
+
+shinyApp(ui, server)
+```
+
+⚠️ The **comma** after the About tab's `)` (line 11) · `app.R` lines don't go to the Console: **save** → ▶️ **Run App**
+
+::: notes
+31–34 min. "object 'output' not found" = someone ran a server line in the Console: output only exists inside server.
+"unexpected symbol" = the missing comma on line 11.
+Expected: a Samples tab with 8 rows, 4 donors (cell) × untrt/trt (dex).
 :::
 
 ## Step 3 · Quality: how many reads per sample? 📊 {.smaller}

@@ -1,6 +1,6 @@
 library(shiny)
 
-samples       <- readRDS("data/samples.rds")
+samples <- readRDS("data/samples.rds")
 
 ui <- fluidPage(
   titlePanel("Airway dashboard: what does dexamethasone do to cells?"),
