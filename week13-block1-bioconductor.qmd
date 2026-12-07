@@ -342,6 +342,8 @@ attr(pca, "percentVar")                              # 0.41 0.26
 saveRDS(pca, "data/pca.rds")
 ```
 
+✅ Check: `pca.rds` in **data/**
+
 . . .
 
 - `design = ~ cell + dex`: compare treated vs untreated **within each donor** 🧑‍🤝‍🧑
@@ -433,13 +435,17 @@ Without .data[[ ]], colour = input$colour_by would colour everything by the cons
 
 ## When it breaks 🔧 {.smaller}
 
+::: {style="font-size: 0.85em"}
 | You see | Why | Fix |
-|----------|--------|-------|
-| `Error: unexpected symbol` | missing **comma** between pieces of `ui` | a comma after `)` of the previous tabPanel |
-| the tab is there but **empty** | ID in `ui` ≠ name in `output$` | same spelling: `"pca_plot"` ↔ `output$pca_plot` |
-| `cannot open file 'data/pca.rds'` | the analysis step wasn't run, or wrong folder | run it in `analysis.R`; open the **project** |
-| `could not find function "ggplot"` | `library(ggplot2)` missing in `app.R` | the app only knows what **`app.R`** loads |
+|-----------|--------|---------|
+| `Error: unexpected symbol` | missing **comma** in `ui` | a comma after the previous tab's `)` |
+| `object 'output' not found` | `app.R` code run in the Console | save → ▶️ Run App |
+| the tab is there but **empty** | ID in `ui` ≠ `output$` name | `"pca_plot"` ↔ `output$pca_plot` |
+| `cannot open file 'data/pca.rds'` | analysis step not run / wrong folder | run it; open the **project** |
+| `there is no package called 'GO.db'` | install stopped halfway | `BiocManager::install("GO.db")` |
+| `could not find function "ggplot"` | not loaded in `app.R` | the app only knows what **`app.R`** loads |
 | the Console doesn't respond | the app is still running | 🛑 Stop |
+:::
 
 Full `app.R` after every step: [`shiny-app/steps/`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app/steps) 🔍
 

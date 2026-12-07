@@ -16,22 +16,25 @@ format:
 
 ## Where we are 📍 {.smaller}
 
-Open the **`airway-dashboard`** project → `app.R` → ▶️ **Run App**: About · Samples · Quality · PCA ✅
-PCA said: the drug changes the cells a lot (PC1, 41%). **Today: which genes, and what do they do?**
+1. Open the **`airway-dashboard`** project → `app.R` → ▶️ **Run App**: About · Samples · Quality · PCA ✅ → 🛑 Stop
+2. 📄 `analysis.R`: new session = empty Environment → **select all → Ctrl/Cmd + Enter** (~10 s) → `dds` is back
+3. Lost last time? Copy [`steps/step04.R`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app/steps) into `app.R` + the [ready `data/`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app#plan-b) 🛟
 
+::: {style="font-size: 0.85em"}
 | Step | Analysis (`analysis.R`) | New in the dashboard | |
 |--|----------|------|---|
 | 5 | DESeq2: every gene, treated vs untreated | Volcano | 🌋 |
 | 6–8 | | sliders · Table · a download button | 🎚️📋💾 |
 | 9 | | One gene: pick one, see its counts | 🔍 |
 | 10 | GO enrichment: what do the genes do? | Functions | 🧠 |
+:::
 
-Lost last time? Copy [`steps/step04.R`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app/steps) into `app.R` and the [ready `data/`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app#plan-b) 🛟
+PCA said: the drug changes the cells a lot. **Today: which genes, and what do they do?** 🧬
 
 ::: notes
 0–4 min. Everyone has the 4-tab app running before we start: ✅ in the chat.
-In analysis.R: new R session → run it from the top down to the PCA step again (select + Ctrl/Cmd + Enter),
-so that dds exists. Takes ~5 s.
+Re-running analysis.R is needed because objects (dds, de_table…) live only in the R session; the .rds files survive.
+It also re-saves the old .rds files: harmless.
 :::
 
 ## Step 5 · Which genes changed? 🧬 {.smaller}
@@ -55,6 +58,9 @@ saveRDS(de_table, "data/de_table.rds")
 gene_counts <- counts(dds, normalized = TRUE)[de_table$gene_id, ]   # for step 9
 saveRDS(gene_counts, "data/gene_counts.rds")
 ```
+
+Red messages (`estimating size factors`, `'select()' returned 1:many`) are **info, not errors** 👌
+✅ Check: **data/** has `de_table.rds` and `gene_counts.rds`
 
 ::: notes
 4–11 min. DESeq() = normalisation (size factors: the library sizes from step 3!) + a model per gene + a test.
@@ -155,6 +161,8 @@ shinyApp(ui, server)
 
 . . .
 
+▶️ Run App → **Volcano** tab: a grey cloud of ~15 000 dots
+
 Every dot = one gene 🔵 **right** = up after the drug · **left** = down · **higher** = more certain
 
 The top of the volcano: genes both **strongly changed** and **very significant** 🎯
@@ -238,6 +246,8 @@ server <- function(input, output) {
 shinyApp(ui, server)
 ```
 :::
+
+▶️ Run App → **Volcano**: two sliders, *933 genes pass the filters*, those genes in red. Move a slider 🎚️
 
 `reactive()` = a function that remembers its result until an input changes. Call it **with brackets**: `significant()` ⚠️
 
@@ -333,11 +343,11 @@ shinyApp(ui, server)
 
 . . .
 
+▶️ Run App → **Table** tab: the 933 genes, 10 per page
+
 `DT` = an interactive table: **search box**, sorting by any column, pages 🔎
 
-Move the sliders on the Volcano tab, come back: the table follows, it uses the same `significant()` 🔁
-
-Try typing `DUSP` in the search box
+Move the sliders on the Volcano tab, come back: the table follows (same `significant()`) 🔁 Try `DUSP` in the search box
 
 ::: notes
 26–31 min. DT:: = use a function without library(DT), so it's clear where it comes from.
@@ -436,6 +446,8 @@ shinyApp(ui, server)
 :::
 
 . . .
+
+▶️ Run App → **Table**: a *Download these genes* button → `significant_genes.csv` (works best: Run App ▾ → **Run External**)
 
 The biologist sets the thresholds, clicks, opens the CSV in Excel. **Done** 🎉
 
@@ -551,7 +563,7 @@ shinyApp(ui, server)
 ```
 :::
 
-Pick SPARCL1, DUSP1, VCAM1…: every dot is one sample, colours = the 4 donors 🎨
+▶️ Run App → **One gene**: SPARCL1 first. Pick DUSP1, VCAM1…: every dot is one sample, colours = the 4 donors 🎨
 
 ::: notes
 35–41 min. symbol → gene_id → one row of the count matrix, glued to the samples table from step 2.
@@ -577,6 +589,8 @@ go_terms <- bind_rows(up   = as.data.frame(go_up),
                       down = as.data.frame(go_down), .id = "direction")
 saveRDS(go_terms, "data/go_terms.rds")
 ```
+
+✅ Check: `go_terms.rds` in **data/** · `head(go_terms$Description)` reads like biology 🧬
 
 - `universe` = all genes we **could** have found: the fair comparison ⚖️
 - `ont = "BP"` = Biological Process (also `"MF"` molecular function, `"CC"` cell compartment)
@@ -711,6 +725,8 @@ shinyApp(ui, server)
 
 . . .
 
+▶️ Run App → **Functions**: 10 bars. *up*: response to hormone (a steroid!), muscle, extracellular matrix · *down*: metal ion transport, G protein-coupled receptor signaling
+
 8 tabs, from an empty page to a real dashboard 🎉 Full app (≈ 110 lines): [`shiny-app/app.R`](https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app)
 
 ::: notes
@@ -721,13 +737,16 @@ a fair question from students. Making them follow = running enrichGO inside the 
 
 ## When it breaks: reactive edition 🔧 {.smaller}
 
+::: {style="font-size: 0.85em"}
 | You see | Why | Fix |
-|----------|--------|-------|
-| `Can't access reactive value 'padj_cut' outside of reactive consumer` | `input$…` outside `render…()` / `reactive()` | move it inside |
-| strange error about `reactiveExpr` / `closure` | `significant` without `()` | `significant()` |
-| `object 'dds' not found` in `analysis.R` | new R session | run `analysis.R` from the top again |
+|-----------|--------|---------|
+| `Can't access reactive value 'padj_cut'…` | `input$…` outside `render…()` / `reactive()` | move it inside |
+| an error about `reactiveExpr` / `closure` | `significant` without `()` | `significant()` |
+| `object 'dds' not found` | new R session | run `analysis.R` from the top |
+| `there is no package called 'GO.db'` | install stopped halfway | `BiocManager::install("GO.db")` |
 | `unable to find an inherited method for function 'select'` | Bioconductor's `select()` hides dplyr's | `library(dplyr)` **last** |
-| `Error: unexpected symbol` · an empty tab | still: a comma · ID ≠ `output$` name | 😅 |
+| `unexpected symbol` · an empty tab | a comma · ID ≠ `output$` name | 😅 as in block 1 |
+:::
 
 ::: notes
 52–54 min.
@@ -747,6 +766,14 @@ a fair question from students. Making them follow = running enrichGO inside the 
 ::: notes
 54–63 min. 1 tested: genes <- de_table |> filter(...); if (input$updown == "up") genes <- genes |> filter(log2FoldChange > 0);
 if (input$updown == "down") genes <- genes |> filter(log2FoldChange < 0); genes. Default + down → 449 genes.
+2 tested: replace the red layer with
+geom_point(data = filter(significant(), log2FoldChange > 0), colour = "firebrick", size = 0.8) +
+geom_point(data = filter(significant(), log2FoldChange < 0), colour = "steelblue", size = 0.8) +
+3 tested: ui textOutput("gene_stats") under plotOutput("gene_plot"); server:
+output$gene_stats <- renderText({ gene <- de_table[de_table$symbol == input$gene, ]
+paste0("log2 fold change: ", round(gene$log2FoldChange, 2), " · adjusted p-value: ", signif(gene$padj, 3)) })
+→ DUSP1: 2.95 · 2.2e-126.
+4 tested: sliderInput("n_terms", "How many terms", min = 5, max = 20, value = 10) + head(input$n_terms).
 Publishing: the app needs only data/ + app.R (no DESeq2): that's why we split analysis and app.
 :::
 
