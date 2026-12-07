@@ -36,7 +36,8 @@ After EVERY step the app runs. No homework this week: everything happens in clas
 
 ## Setup 📦 {.smaller}
 
-**File → New Project → New Directory** → `airway-dashboard`. Then in the Console:
+**File → New Project → New Directory → New Project** (the first one, *not* Shiny Application) →
+Directory name `airway-dashboard` → **Create Project**. Then in the Console:
 
 ```r
 install.packages(c("shiny", "DT", "ggplot2", "dplyr", "BiocManager"))
@@ -56,7 +57,8 @@ BiocManager::install(c("airway", "DESeq2", "org.Hs.eg.db", "clusterProfiler"))
 | `clusterProfiler` | what do the genes do? (next class) |
 
 ::: notes
-3–10 min. Send the two install lines in the chat before class, ideally people install at home.
+3–10 min. "Shiny Application" would create an app.R with the Old Faithful demo: we want an empty folder.
+RStudio reopens in the new project (top right: airway-dashboard). Send the two install lines in the chat before class, ideally people install at home.
 Update all/some/none? → "n". Asked to compile from source? → "no".
 If it fails for someone: Plan B on the step 2 slide (download the ready results), they still build the app.
 :::
