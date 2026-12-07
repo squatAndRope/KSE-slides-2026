@@ -429,16 +429,18 @@ Klaudia Brzezińska
 └── app.R        ⚡ the dashboard: only reads data/ and shows it</code></pre>
 <div class="fragment">
 <p><strong>File → New File → R Script</strong>, save as <code>analysis.R</code>, start it with:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="fu">library</span>(airway)</span>
-<span id="cb5-2"><a></a><span class="fu">library</span>(DESeq2)</span>
-<span id="cb5-3"><a></a><span class="fu">library</span>(org.Hs.eg.db)</span>
-<span id="cb5-4"><a></a><span class="fu">library</span>(clusterProfiler)</span>
-<span id="cb5-5"><a></a><span class="fu">library</span>(dplyr)          <span class="co"># last! (Bioconductor has its own select(), count()...)</span></span>
-<span id="cb5-6"><a></a></span>
-<span id="cb5-7"><a></a><span class="fu">dir.create</span>(<span class="st">"data"</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="co"># from Bioconductor (BiocManager::install):</span></span>
+<span id="cb5-2"><a></a><span class="fu">library</span>(airway)           <span class="co"># the DATA: 8 RNA-seq samples, ready in R</span></span>
+<span id="cb5-3"><a></a><span class="fu">library</span>(DESeq2)           <span class="co"># the STATISTICS: normalising, PCA, changed genes</span></span>
+<span id="cb5-4"><a></a><span class="fu">library</span>(org.Hs.eg.db)     <span class="co"># a DATABASE of human genes: ID &lt;-&gt; name</span></span>
+<span id="cb5-5"><a></a><span class="fu">library</span>(clusterProfiler)  <span class="co"># what do the genes DO? (next class)</span></span>
+<span id="cb5-6"><a></a><span class="co"># from CRAN (install.packages):</span></span>
+<span id="cb5-7"><a></a><span class="fu">library</span>(dplyr)            <span class="co"># tables: filter(), arrange()... load it LAST!</span></span>
+<span id="cb5-8"><a></a></span>
+<span id="cb5-9"><a></a><span class="fu">dir.create</span>(<span class="st">"data"</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)   <span class="co"># a folder for the results</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p><code>saveRDS(object, "file.rds")</code> saves one R object · <code>readRDS("file.rds")</code> gives it back, exactly 💾</p>
 <aside class="notes">
-<p>18–22 min. Why two files: the statistics take seconds to minutes, the app must start instantly (and the biologists’ computer doesn’t need DESeq2). Like pickle in Python. Run analysis.R line by line with Ctrl/Cmd + Enter, NOT Run App.</p>
+<p>18–22 min. Why two files: the statistics take seconds to minutes, the app must start instantly (and the biologists’ computer doesn’t need DESeq2). Like pickle in Python. Run analysis.R line by line with Ctrl/Cmd + Enter, NOT Run App. Bioconductor = R packages for biology, own installer (BiocManager), released twice a year. dplyr last: Bioconductor packages have their own select()/count(), the last loaded wins (R quirks slide, next class).</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
