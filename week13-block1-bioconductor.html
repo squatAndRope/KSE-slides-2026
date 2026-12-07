@@ -187,6 +187,7 @@
       margin-right: 0; 
     }
   </style>
+  <style>.reveal .fullapp pre code { max-height: 360px; }</style>
 </head>
 <body class="quarto-dark">
   <div class="reveal">
@@ -516,8 +517,9 @@ ENSG00000000005          0          0          0          0</code></pre>
 </section>
 <section id="step-2-samples-tab-in-app.r" class="slide level2 smaller">
 <h2>Step 2 · Samples tab in <code>app.R</code> 📋</h2>
-<p>📄 <code>app.R</code>: three new pieces (highlighted), <strong>in these places</strong>:</p>
-<div class="sourceCode" id="cb11" data-code-line-numbers="3,11,12,17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="fu">library</span>(shiny)</span>
+<p>📄 <code>app.R</code> after step 2: new lines highlighted, ▶️ arrows walk through them (3 places)</p>
+<div class="fullapp">
+<div class="sourceCode" id="cb11" data-code-line-numbers="3,11-12,17|3|11-12|17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a><span class="fu">library</span>(shiny)</span>
 <span id="cb11-2"><a></a></span>
 <span id="cb11-3"><a></a>samples <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/samples.rds"</span>)</span>
 <span id="cb11-4"><a></a></span>
@@ -537,6 +539,7 @@ ENSG00000000005          0          0          0          0</code></pre>
 <span id="cb11-18"><a></a>}</span>
 <span id="cb11-19"><a></a></span>
 <span id="cb11-20"><a></a><span class="fu">shinyApp</span>(ui, server)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
 <p>⚠️ The <strong>comma</strong> after the About tab’s <code>)</code> (line 11) · <code>app.R</code> lines don’t go to the Console: <strong>save</strong> → ▶️ <strong>Run App</strong></p>
 <aside class="notes">
 <p>31–34 min. “object ‘output’ not found” = someone ran a server line in the Console: output only exists inside server. “unexpected symbol” = the missing comma on line 11. Expected: a Samples tab with 8 rows, 4 donors (cell) × untrt/trt (dex).</p>
@@ -563,21 +566,9 @@ ENSG00000000005          0          0          0          0</code></pre>
 <span id="cb12-6"><a></a>                            <span class="at">cell          =</span> airway<span class="sc">$</span>cell,</span>
 <span id="cb12-7"><a></a>                            <span class="at">dex           =</span> airway<span class="sc">$</span>dex)</span>
 <span id="cb12-8"><a></a><span class="fu">saveRDS</span>(library_sizes, <span class="st">"data/library_sizes.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="fragment">
-<p>📄 <code>app.R</code>:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="fu">library</span>(ggplot2)                                         <span class="co"># top</span></span>
-<span id="cb13-2"><a></a>library_sizes <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/library_sizes.rds"</span>)</span>
-<span id="cb13-3"><a></a></span>
-<span id="cb13-4"><a></a><span class="fu">tabPanel</span>(<span class="st">"Quality"</span>, <span class="fu">plotOutput</span>(<span class="st">"library_plot"</span>))          <span class="co"># ui</span></span>
-<span id="cb13-5"><a></a></span>
-<span id="cb13-6"><a></a>output<span class="sc">$</span>library_plot <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({                      <span class="co"># server</span></span>
-<span id="cb13-7"><a></a>  <span class="fu">ggplot</span>(library_sizes, <span class="fu">aes</span>(<span class="at">x =</span> sample, <span class="at">y =</span> million_reads, <span class="at">fill =</span> dex)) <span class="sc">+</span></span>
-<span id="cb13-8"><a></a>    <span class="fu">geom_col</span>() <span class="sc">+</span></span>
-<span id="cb13-9"><a></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"million reads"</span>) <span class="sc">+</span></span>
-<span id="cb13-10"><a></a>    <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
-<span id="cb13-11"><a></a>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>✅ Check: <code>library_sizes.rds</code> in <strong>data/</strong></p>
 <aside class="notes">
-<p>34–42 min. 15.2 to 30.8 million reads: different depths, that’s why DESeq2 normalises (size factors) next class. Nearly half the genes have zero reads everywhere: not expressed in airway muscle cells. renderPlot({ }) = your week 12 ggplot2, wrapped.</p>
+<p>34–42 min. 15.2 to 30.8 million reads: different depths, that’s why DESeq2 normalises (size factors) next class. Nearly half the genes have zero reads everywhere: not expressed in airway muscle cells.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -589,7 +580,56 @@ ENSG00000000005          0          0          0          0</code></pre>
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+</section>
+<section id="step-3-quality-tab-in-app.r" class="slide level2 smaller">
+<h2>Step 3 · Quality tab in <code>app.R</code> 📊</h2>
+<p>📄 <code>app.R</code> after step 3: new lines highlighted, ▶️ arrows walk through them (4 places)</p>
+<div class="fullapp">
+<div class="sourceCode" id="cb13" data-code-line-numbers="2,5,14-15,22-27|2|5|14-15|22-27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="fu">library</span>(shiny)</span>
+<span id="cb13-2"><a></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb13-3"><a></a></span>
+<span id="cb13-4"><a></a>samples <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/samples.rds"</span>)</span>
+<span id="cb13-5"><a></a>library_sizes <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/library_sizes.rds"</span>)</span>
+<span id="cb13-6"><a></a></span>
+<span id="cb13-7"><a></a>ui <span class="ot">&lt;-</span> <span class="fu">fluidPage</span>(</span>
+<span id="cb13-8"><a></a>  <span class="fu">titlePanel</span>(<span class="st">"Airway dashboard: what does dexamethasone do to cells?"</span>),</span>
+<span id="cb13-9"><a></a>  <span class="fu">tabsetPanel</span>(</span>
+<span id="cb13-10"><a></a>    <span class="fu">tabPanel</span>(<span class="st">"About"</span>,</span>
+<span id="cb13-11"><a></a>      <span class="fu">p</span>(<span class="st">"Airway smooth muscle cells from 4 donors, untreated or treated with dexamethasone."</span>),</span>
+<span id="cb13-12"><a></a>      <span class="fu">p</span>(<span class="st">"RNA-seq data: Himes et al. 2014, Bioconductor package airway."</span>)</span>
+<span id="cb13-13"><a></a>    ),</span>
+<span id="cb13-14"><a></a>    <span class="fu">tabPanel</span>(<span class="st">"Samples"</span>, <span class="fu">tableOutput</span>(<span class="st">"samples_table"</span>)),</span>
+<span id="cb13-15"><a></a>    <span class="fu">tabPanel</span>(<span class="st">"Quality"</span>, <span class="fu">plotOutput</span>(<span class="st">"library_plot"</span>))</span>
+<span id="cb13-16"><a></a>  )</span>
+<span id="cb13-17"><a></a>)</span>
+<span id="cb13-18"><a></a></span>
+<span id="cb13-19"><a></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output) {</span>
+<span id="cb13-20"><a></a>  output<span class="sc">$</span>samples_table <span class="ot">&lt;-</span> <span class="fu">renderTable</span>(samples)</span>
+<span id="cb13-21"><a></a></span>
+<span id="cb13-22"><a></a>  output<span class="sc">$</span>library_plot <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({</span>
+<span id="cb13-23"><a></a>    <span class="fu">ggplot</span>(library_sizes, <span class="fu">aes</span>(<span class="at">x =</span> sample, <span class="at">y =</span> million_reads, <span class="at">fill =</span> dex)) <span class="sc">+</span></span>
+<span id="cb13-24"><a></a>      <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb13-25"><a></a>      <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"million reads"</span>) <span class="sc">+</span></span>
+<span id="cb13-26"><a></a>      <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
+<span id="cb13-27"><a></a>  })</span>
+<span id="cb13-28"><a></a>}</span>
+<span id="cb13-29"><a></a></span>
+<span id="cb13-30"><a></a><span class="fu">shinyApp</span>(ui, server)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+<p><code>renderPlot({ })</code> = your week 12 ggplot2, wrapped 🎁 · bars coloured by <code>dex</code></p>
+<aside class="notes">
+<p>42–45 min. Three places: library(ggplot2) + readRDS at the top, a tabPanel (comma after Samples!), a renderPlot in server. renderPlot({ }) = your week 12 ggplot2, wrapped. Lost? Copy shiny-app/steps/step03.R.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="step-4-pca-do-the-samples-group" class="slide level2 smaller">
 <h2>Step 4 · PCA: do the samples group? 🎯</h2>
@@ -624,28 +664,77 @@ ENSG00000000005          0          0          0          0</code></pre>
 </section>
 <section id="step-4-pca-tab-with-the-first-input" class="slide level2 smaller">
 <h2>Step 4 · PCA tab with the first input 🎚️</h2>
-<p>📄 <code>app.R</code>:</p>
-<div class="sourceCode" id="cb15" data-code-line-numbers="1,4,6,10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a>pca <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/pca.rds"</span>)                            <span class="co"># top</span></span>
-<span id="cb15-2"><a></a></span>
-<span id="cb15-3"><a></a><span class="fu">tabPanel</span>(<span class="st">"PCA"</span>,                                           <span class="co"># ui</span></span>
-<span id="cb15-4"><a></a>  <span class="fu">radioButtons</span>(<span class="st">"colour_by"</span>, <span class="st">"Colour by"</span>, <span class="at">choices =</span> <span class="fu">c</span>(<span class="st">"dex"</span>, <span class="st">"cell"</span>), <span class="at">inline =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb15-5"><a></a>  <span class="fu">plotOutput</span>(<span class="st">"pca_plot"</span>)</span>
-<span id="cb15-6"><a></a>)</span>
+<p>📄 <code>app.R</code> after step 4: new lines highlighted, ▶️ arrows walk through them (3 places)</p>
+<div class="fullapp">
+<div class="sourceCode" id="cb15" data-code-line-numbers="6,16-20,34-38|6|16-20|34-38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a><span class="fu">library</span>(shiny)</span>
+<span id="cb15-2"><a></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb15-3"><a></a></span>
+<span id="cb15-4"><a></a>samples <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/samples.rds"</span>)</span>
+<span id="cb15-5"><a></a>library_sizes <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/library_sizes.rds"</span>)</span>
+<span id="cb15-6"><a></a>pca <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/pca.rds"</span>)</span>
 <span id="cb15-7"><a></a></span>
-<span id="cb15-8"><a></a>output<span class="sc">$</span>pca_plot <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({                           <span class="co"># server</span></span>
-<span id="cb15-9"><a></a>  <span class="fu">ggplot</span>(pca, <span class="fu">aes</span>(<span class="at">x =</span> PC1, <span class="at">y =</span> PC2, <span class="at">colour =</span> .data[[input<span class="sc">$</span>colour_by]])) <span class="sc">+</span></span>
-<span id="cb15-10"><a></a>    <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
-<span id="cb15-11"><a></a>    <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
-<span id="cb15-12"><a></a>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb15-8"><a></a>ui <span class="ot">&lt;-</span> <span class="fu">fluidPage</span>(</span>
+<span id="cb15-9"><a></a>  <span class="fu">titlePanel</span>(<span class="st">"Airway dashboard: what does dexamethasone do to cells?"</span>),</span>
+<span id="cb15-10"><a></a>  <span class="fu">tabsetPanel</span>(</span>
+<span id="cb15-11"><a></a>    <span class="fu">tabPanel</span>(<span class="st">"About"</span>,</span>
+<span id="cb15-12"><a></a>      <span class="fu">p</span>(<span class="st">"Airway smooth muscle cells from 4 donors, untreated or treated with dexamethasone."</span>),</span>
+<span id="cb15-13"><a></a>      <span class="fu">p</span>(<span class="st">"RNA-seq data: Himes et al. 2014, Bioconductor package airway."</span>)</span>
+<span id="cb15-14"><a></a>    ),</span>
+<span id="cb15-15"><a></a>    <span class="fu">tabPanel</span>(<span class="st">"Samples"</span>, <span class="fu">tableOutput</span>(<span class="st">"samples_table"</span>)),</span>
+<span id="cb15-16"><a></a>    <span class="fu">tabPanel</span>(<span class="st">"Quality"</span>, <span class="fu">plotOutput</span>(<span class="st">"library_plot"</span>)),</span>
+<span id="cb15-17"><a></a>    <span class="fu">tabPanel</span>(<span class="st">"PCA"</span>,</span>
+<span id="cb15-18"><a></a>      <span class="fu">radioButtons</span>(<span class="st">"colour_by"</span>, <span class="st">"Colour by"</span>, <span class="at">choices =</span> <span class="fu">c</span>(<span class="st">"dex"</span>, <span class="st">"cell"</span>), <span class="at">inline =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb15-19"><a></a>      <span class="fu">plotOutput</span>(<span class="st">"pca_plot"</span>)</span>
+<span id="cb15-20"><a></a>    )</span>
+<span id="cb15-21"><a></a>  )</span>
+<span id="cb15-22"><a></a>)</span>
+<span id="cb15-23"><a></a></span>
+<span id="cb15-24"><a></a>server <span class="ot">&lt;-</span> <span class="cf">function</span>(input, output) {</span>
+<span id="cb15-25"><a></a>  output<span class="sc">$</span>samples_table <span class="ot">&lt;-</span> <span class="fu">renderTable</span>(samples)</span>
+<span id="cb15-26"><a></a></span>
+<span id="cb15-27"><a></a>  output<span class="sc">$</span>library_plot <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({</span>
+<span id="cb15-28"><a></a>    <span class="fu">ggplot</span>(library_sizes, <span class="fu">aes</span>(<span class="at">x =</span> sample, <span class="at">y =</span> million_reads, <span class="at">fill =</span> dex)) <span class="sc">+</span></span>
+<span id="cb15-29"><a></a>      <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb15-30"><a></a>      <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"million reads"</span>) <span class="sc">+</span></span>
+<span id="cb15-31"><a></a>      <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
+<span id="cb15-32"><a></a>  })</span>
+<span id="cb15-33"><a></a></span>
+<span id="cb15-34"><a></a>  output<span class="sc">$</span>pca_plot <span class="ot">&lt;-</span> <span class="fu">renderPlot</span>({</span>
+<span id="cb15-35"><a></a>    <span class="fu">ggplot</span>(pca, <span class="fu">aes</span>(<span class="at">x =</span> PC1, <span class="at">y =</span> PC2, <span class="at">colour =</span> .data[[input<span class="sc">$</span>colour_by]])) <span class="sc">+</span></span>
+<span id="cb15-36"><a></a>      <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb15-37"><a></a>      <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
+<span id="cb15-38"><a></a>  })</span>
+<span id="cb15-39"><a></a>}</span>
+<span id="cb15-40"><a></a></span>
+<span id="cb15-41"><a></a><span class="fu">shinyApp</span>(ui, server)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<aside class="notes">
+<p>50–54 min. Three places: readRDS at the top, the PCA tabPanel (comma after Quality!), renderPlot in server. Lost? Copy shiny-app/steps/step04.R.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="step-4-click-it-reactivity" class="slide level2 smaller">
+<h2>Step 4 · Click it: reactivity 🤯</h2>
+<p>Click <em>dex</em> / <em>cell</em>: the plot redraws <strong>by itself</strong>. Shiny sees <code>input$colour_by</code> inside <code>renderPlot</code>, so it re-runs it on every click 🔁</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a></a><span class="fu">ggplot</span>(pca, <span class="fu">aes</span>(<span class="at">x =</span> PC1, <span class="at">y =</span> PC2, <span class="at">colour =</span> .data[[input<span class="sc">$</span>colour_by]]))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>.data[["dex"]]</code> = “the column whose name is in this string” (<code>input$</code> always gives a string)</p>
 <div class="fragment">
-<p>Click <em>dex</em> / <em>cell</em>: the plot redraws <strong>by itself</strong> 🤯 Shiny sees <code>input$colour_by</code> inside <code>renderPlot</code>.</p>
 <ul>
 <li>colour by <strong>dex</strong> → PC1 (41%) splits untreated | treated: the drug matters most 💊</li>
 <li>colour by <strong>cell</strong> → PC2 (26%) separates the donors 🧑‍🤝‍🧑</li>
 </ul>
-<p><code>.data[["dex"]]</code> = “the column whose name is in this string” (<code>input$</code> always gives a string)</p>
+<p>The drug changes the cells <strong>more</strong> than the differences between people 💡 Next class: <strong>which genes?</strong></p>
 <aside class="notes">
-<p>50–58 min. First reactivity moment: let them click for a minute. Without .data[[ ]], colour = input$colour_by would colour everything by the constant text “dex”.</p>
+<p>54–58 min. First reactivity moment: let them click for a minute. Without .data[[ ]], colour = input$colour_by would colour everything by the constant text “dex”.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
