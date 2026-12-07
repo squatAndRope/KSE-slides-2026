@@ -158,6 +158,8 @@ dplyr last: Bioconductor packages have their own select()/count(), the last load
 
 ## Step 2 · The data 🧬 {.smaller}
 
+📄 still in `analysis.R`, under `dir.create()` (Ctrl/Cmd + Enter, line by line):
+
 ```r
 data(airway)
 airway
@@ -195,7 +197,7 @@ ENSG… = Ensembl gene IDs. We get names (symbols) next class with mapIds().
 
 ## Step 2 · Samples tab 📋 {.smaller}
 
-`analysis.R`:
+📄 `analysis.R`:
 
 ```r
 samples <- data.frame(sample = colnames(airway),
@@ -204,7 +206,7 @@ samples <- data.frame(sample = colnames(airway),
 saveRDS(samples, "data/samples.rds")
 ```
 
-`app.R`:
+📄 `app.R`:
 
 ```r
 samples <- readRDS("data/samples.rds")         # top, after library(shiny)
@@ -225,7 +227,7 @@ Full app after each step: shiny-app/steps/ in the course repo, if someone gets l
 
 ## Step 3 · Quality: how many reads per sample? 📊 {.smaller}
 
-`analysis.R`:
+📄 `analysis.R`:
 
 ```r
 colSums(assay(airway)) / 1e6                  # million reads per sample
@@ -240,7 +242,7 @@ saveRDS(library_sizes, "data/library_sizes.rds")
 
 . . .
 
-`app.R`:
+📄 `app.R`:
 
 ```r
 library(ggplot2)                                         # top
@@ -266,6 +268,8 @@ renderPlot({ }) = your week 12 ggplot2, wrapped.
 
 8 samples × 63 677 genes → **2 numbers per sample** (PC1, PC2) that keep most of the differences
 
+📄 `analysis.R`:
+
 ```r
 dds <- DESeqDataSet(airway, design = ~ cell + dex)   # dds = DESeq data set
 dds$dex <- relevel(dds$dex, ref = "untrt")           # untreated = the baseline
@@ -288,6 +292,8 @@ that's why we keep it. relevel: otherwise "trt" vs "untrt" goes alphabetically.
 :::
 
 ## Step 4 · PCA tab with the first input 🎚️ {.smaller}
+
+📄 `app.R`:
 
 ```{.r code-line-numbers="1,4,6,10"}
 pca <- readRDS("data/pca.rds")                            # top

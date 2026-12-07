@@ -34,7 +34,7 @@ so that dds exists. Takes ~5 s.
 
 ## Step 5 · Which genes changed? 🧬 {.smaller}
 
-`analysis.R`, after the PCA step (we already have `dds`):
+📄 `analysis.R`, after the PCA step (we already have `dds`):
 
 ```r
 dds <- DESeq(dds)                       # the statistics, ~10 s
@@ -61,6 +61,8 @@ If select() complains "unable to find an inherited method": dplyr was not loaded
 :::
 
 ## Step 5 · Reading the results 📖 {.smaller}
+
+📄 `analysis.R` (or straight in the Console):
 
 ```r
 head(de_table, 3)
@@ -90,6 +92,8 @@ SPARCL1 goes up ~24×; DUSP1 is a classic glucocorticoid target gene.
 
 ## Step 5 · Volcano tab 🌋 {.smaller}
 
+📄 `app.R`:
+
 ```r
 library(dplyr)                                      # top, under ggplot2
 de_table <- readRDS("data/de_table.rds")
@@ -116,6 +120,8 @@ The top of the volcano: genes both **strongly changed** and **very significant**
 :::
 
 ## Step 6 · Sliders: `reactive()` ✨ {.smaller}
+
+📄 `app.R`:
 
 ```{.r code-line-numbers="2-6,10-13,15-17,22"}
 tabPanel("Volcano",                                                  # ui
@@ -152,6 +158,8 @@ significant() is used by 2 outputs now, 4 by the end of the class: filter once, 
 
 ## Step 7 · Table tab 📋 {.smaller}
 
+📄 `app.R`:
+
 ```r
 tabPanel("Table",                                     # ui
   DT::DTOutput("table")
@@ -179,6 +187,8 @@ formatRound/formatSignif: otherwise the browser shows 4.574919238811 etc.
 
 ## Step 8 · A download button 💾 {.smaller}
 
+📄 `app.R`:
+
 ```{.r code-line-numbers="2"}
 tabPanel("Table",                                     # ui
   downloadButton("download", "Download these genes"),
@@ -204,6 +214,8 @@ The biologist sets the thresholds, clicks, opens the CSV in Excel. **Done** 🎉
 :::
 
 ## Step 9 · One gene 🔍 {.smaller}
+
+📄 `app.R`:
 
 ```r
 gene_counts <- readRDS("data/gene_counts.rds")          # top
@@ -236,7 +248,7 @@ VCAM1 goes DOWN. Ask: what does it mean when the 4 colours move together? (the e
 
 3750 genes is a list, not an answer. **GO enrichment**: which biological processes show up more often than by chance?
 
-`analysis.R`:
+📄 `analysis.R`:
 
 ```r
 up_genes   <- de_table$gene_id[de_table$padj < 0.05 & de_table$log2FoldChange > 1]
@@ -262,6 +274,8 @@ down → G protein-coupled receptor signaling. Steroid + muscle cells: makes sen
 :::
 
 ## Step 10 · Functions tab 🧩 {.smaller}
+
+📄 `app.R`:
 
 ```r
 go_terms <- readRDS("data/go_terms.rds")                  # top
