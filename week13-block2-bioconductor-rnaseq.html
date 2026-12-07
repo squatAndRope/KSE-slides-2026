@@ -261,7 +261,7 @@ Klaudia Brzezińska
 </section>
 <section id="step-5-which-genes-changed" class="slide level2 smaller">
 <h2>Step 5 · Which genes changed? 🧬</h2>
-<p><code>analysis.R</code>, after the PCA step (we already have <code>dds</code>):</p>
+<p>📄 <code>analysis.R</code>, after the PCA step (we already have <code>dds</code>):</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a>dds <span class="ot">&lt;-</span> <span class="fu">DESeq</span>(dds)                       <span class="co"># the statistics, ~10 s</span></span>
 <span id="cb1-2"><a></a>de_table <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">results</span>(dds)) <span class="co"># one row per gene</span></span>
 <span id="cb1-3"><a></a>de_table<span class="sc">$</span>gene_id <span class="ot">&lt;-</span> <span class="fu">rownames</span>(de_table)</span>
@@ -293,6 +293,7 @@ Klaudia Brzezińska
 </section>
 <section id="step-5-reading-the-results" class="slide level2 smaller">
 <h2>Step 5 · Reading the results 📖</h2>
+<p>📄 <code>analysis.R</code> (or straight in the Console):</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">head</span>(de_table, <span class="dv">3</span>)</span>
 <span id="cb2-2"><a></a><span class="fu">nrow</span>(de_table)              <span class="co"># 14989 genes</span></span>
 <span id="cb2-3"><a></a><span class="fu">sum</span>(de_table<span class="sc">$</span>padj <span class="sc">&lt;</span> <span class="fl">0.05</span>)   <span class="co"># 3750 significant</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -349,6 +350,7 @@ Klaudia Brzezińska
 </section>
 <section id="step-5-volcano-tab" class="slide level2 smaller">
 <h2>Step 5 · Volcano tab 🌋</h2>
+<p>📄 <code>app.R</code>:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">library</span>(dplyr)                                      <span class="co"># top, under ggplot2</span></span>
 <span id="cb4-2"><a></a>de_table <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/de_table.rds"</span>)</span>
 <span id="cb4-3"><a></a></span>
@@ -381,6 +383,7 @@ Klaudia Brzezińska
 </section>
 <section id="step-6-sliders-reactive" class="slide level2 smaller">
 <h2>Step 6 · Sliders: <code>reactive()</code> ✨</h2>
+<p>📄 <code>app.R</code>:</p>
 <div class="sourceCode" id="cb5" data-code-line-numbers="2-6,10-13,15-17,22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="fu">tabPanel</span>(<span class="st">"Volcano"</span>,                                                  <span class="co"># ui</span></span>
 <span id="cb5-2"><a></a>  <span class="fu">sliderInput</span>(<span class="st">"padj_cut"</span>, <span class="st">"Adjusted p-value below"</span>,</span>
 <span id="cb5-3"><a></a>              <span class="at">min =</span> <span class="fl">0.001</span>, <span class="at">max =</span> <span class="fl">0.1</span>, <span class="at">value =</span> <span class="fl">0.05</span>),</span>
@@ -421,6 +424,7 @@ Klaudia Brzezińska
 </section>
 <section id="step-7-table-tab" class="slide level2 smaller">
 <h2>Step 7 · Table tab 📋</h2>
+<p>📄 <code>app.R</code>:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="fu">tabPanel</span>(<span class="st">"Table"</span>,                                     <span class="co"># ui</span></span>
 <span id="cb6-2"><a></a>  DT<span class="sc">::</span><span class="fu">DTOutput</span>(<span class="st">"table"</span>)</span>
 <span id="cb6-3"><a></a>)</span>
@@ -451,6 +455,7 @@ Klaudia Brzezińska
 </section>
 <section id="step-8-a-download-button" class="slide level2 smaller">
 <h2>Step 8 · A download button 💾</h2>
+<p>📄 <code>app.R</code>:</p>
 <div class="sourceCode" id="cb7" data-code-line-numbers="2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a><span class="fu">tabPanel</span>(<span class="st">"Table"</span>,                                     <span class="co"># ui</span></span>
 <span id="cb7-2"><a></a>  <span class="fu">downloadButton</span>(<span class="st">"download"</span>, <span class="st">"Download these genes"</span>),</span>
 <span id="cb7-3"><a></a>  DT<span class="sc">::</span><span class="fu">DTOutput</span>(<span class="st">"table"</span>)</span>
@@ -479,6 +484,7 @@ Klaudia Brzezińska
 </section>
 <section id="step-9-one-gene" class="slide level2 smaller">
 <h2>Step 9 · One gene 🔍</h2>
+<p>📄 <code>app.R</code>:</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>gene_counts <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/gene_counts.rds"</span>)          <span class="co"># top</span></span>
 <span id="cb9-2"><a></a></span>
 <span id="cb9-3"><a></a><span class="fu">tabPanel</span>(<span class="st">"One gene"</span>,                                    <span class="co"># ui</span></span>
@@ -513,7 +519,7 @@ Klaudia Brzezińska
 <section id="step-10-what-do-the-genes-do" class="slide level2 smaller">
 <h2>Step 10 · What do the genes do? 🧠</h2>
 <p>3750 genes is a list, not an answer. <strong>GO enrichment</strong>: which biological processes show up more often than by chance?</p>
-<p><code>analysis.R</code>:</p>
+<p>📄 <code>analysis.R</code>:</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>up_genes   <span class="ot">&lt;-</span> de_table<span class="sc">$</span>gene_id[de_table<span class="sc">$</span>padj <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span> de_table<span class="sc">$</span>log2FoldChange <span class="sc">&gt;</span> <span class="dv">1</span>]</span>
 <span id="cb10-2"><a></a>down_genes <span class="ot">&lt;-</span> de_table<span class="sc">$</span>gene_id[de_table<span class="sc">$</span>padj <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span> de_table<span class="sc">$</span>log2FoldChange <span class="sc">&lt;</span> <span class="sc">-</span><span class="dv">1</span>]</span>
 <span id="cb10-3"><a></a></span>
@@ -544,6 +550,7 @@ Klaudia Brzezińska
 </section>
 <section id="step-10-functions-tab" class="slide level2 smaller">
 <h2>Step 10 · Functions tab 🧩</h2>
+<p>📄 <code>app.R</code>:</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a>go_terms <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/go_terms.rds"</span>)                  <span class="co"># top</span></span>
 <span id="cb11-2"><a></a></span>
 <span id="cb11-3"><a></a><span class="fu">tabPanel</span>(<span class="st">"Functions"</span>,                                     <span class="co"># ui</span></span>
