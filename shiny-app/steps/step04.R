@@ -1,9 +1,9 @@
 library(shiny)
 library(ggplot2)
 
-samples       <- readRDS("data/samples.rds")
+samples <- readRDS("data/samples.rds")
 library_sizes <- readRDS("data/library_sizes.rds")
-pca           <- readRDS("data/pca.rds")
+pca <- readRDS("data/pca.rds")
 
 ui <- fluidPage(
   titlePanel("Airway dashboard: what does dexamethasone do to cells?"),

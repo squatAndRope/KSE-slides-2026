@@ -1,7 +1,7 @@
 library(shiny)
 library(ggplot2)
 
-samples       <- readRDS("data/samples.rds")
+samples <- readRDS("data/samples.rds")
 library_sizes <- readRDS("data/library_sizes.rds")
 
 ui <- fluidPage(

@@ -2,12 +2,12 @@ library(shiny)
 library(ggplot2)
 library(dplyr)
 
-samples       <- readRDS("data/samples.rds")
+samples <- readRDS("data/samples.rds")
 library_sizes <- readRDS("data/library_sizes.rds")
-pca           <- readRDS("data/pca.rds")
-de_table      <- readRDS("data/de_table.rds")
-gene_counts   <- readRDS("data/gene_counts.rds")
-go_terms      <- readRDS("data/go_terms.rds")
+pca <- readRDS("data/pca.rds")
+de_table <- readRDS("data/de_table.rds")
+gene_counts <- readRDS("data/gene_counts.rds")
+go_terms <- readRDS("data/go_terms.rds")
 
 ui <- fluidPage(
   titlePanel("Airway dashboard: what does dexamethasone do to cells?"),

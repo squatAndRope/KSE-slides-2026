@@ -10,6 +10,8 @@ format:
     code-copy: true
     footer: "Programming and Computing Basics · Week 13"
     transition: fade
+    include-in-header:
+      text: "<style>.reveal .fullapp pre code { max-height: 360px; }</style>"
 ---
 
 ## The task 📨 {.smaller}
@@ -222,9 +224,10 @@ If saveRDS says "cannot open the connection": the data/ folder doesn't exist →
 
 ## Step 2 · Samples tab in `app.R` 📋 {.smaller}
 
-📄 `app.R`: three new pieces (highlighted), **in these places**:
+📄 `app.R` after step 2: new lines highlighted, ▶️ arrows walk through them (3 places)
 
-```{.r code-line-numbers="3,11,12,17"}
+::: {.fullapp}
+```{.r code-line-numbers="3,11-12,17|3|11-12|17"}
 library(shiny)
 
 samples <- readRDS("data/samples.rds")
@@ -246,6 +249,7 @@ server <- function(input, output) {
 
 shinyApp(ui, server)
 ```
+:::
 
 ⚠️ The **comma** after the About tab's `)` (line 11) · `app.R` lines don't go to the Console: **save** → ▶️ **Run App**
 
@@ -270,28 +274,57 @@ library_sizes <- data.frame(sample        = colnames(airway),
 saveRDS(library_sizes, "data/library_sizes.rds")
 ```
 
-. . .
-
-📄 `app.R`:
-
-```r
-library(ggplot2)                                         # top
-library_sizes <- readRDS("data/library_sizes.rds")
-
-tabPanel("Quality", plotOutput("library_plot"))          # ui
-
-output$library_plot <- renderPlot({                      # server
-  ggplot(library_sizes, aes(x = sample, y = million_reads, fill = dex)) +
-    geom_col() +
-    labs(x = NULL, y = "million reads") +
-    theme_minimal(base_size = 14)
-})
-```
+✅ Check: `library_sizes.rds` in **data/**
 
 ::: notes
 34–42 min. 15.2 to 30.8 million reads: different depths, that's why DESeq2 normalises (size factors) next class.
 Nearly half the genes have zero reads everywhere: not expressed in airway muscle cells.
-renderPlot({ }) = your week 12 ggplot2, wrapped.
+:::
+
+## Step 3 · Quality tab in `app.R` 📊 {.smaller}
+
+📄 `app.R` after step 3: new lines highlighted, ▶️ arrows walk through them (4 places)
+
+::: {.fullapp}
+```{.r code-line-numbers="2,5,14-15,22-27|2|5|14-15|22-27"}
+library(shiny)
+library(ggplot2)
+
+samples <- readRDS("data/samples.rds")
+library_sizes <- readRDS("data/library_sizes.rds")
+
+ui <- fluidPage(
+  titlePanel("Airway dashboard: what does dexamethasone do to cells?"),
+  tabsetPanel(
+    tabPanel("About",
+      p("Airway smooth muscle cells from 4 donors, untreated or treated with dexamethasone."),
+      p("RNA-seq data: Himes et al. 2014, Bioconductor package airway.")
+    ),
+    tabPanel("Samples", tableOutput("samples_table")),
+    tabPanel("Quality", plotOutput("library_plot"))
+  )
+)
+
+server <- function(input, output) {
+  output$samples_table <- renderTable(samples)
+
+  output$library_plot <- renderPlot({
+    ggplot(library_sizes, aes(x = sample, y = million_reads, fill = dex)) +
+      geom_col() +
+      labs(x = NULL, y = "million reads") +
+      theme_minimal(base_size = 14)
+  })
+}
+
+shinyApp(ui, server)
+```
+:::
+
+`renderPlot({ })` = your week 12 ggplot2, wrapped 🎁 · bars coloured by `dex`
+
+::: notes
+42–45 min. Three places: library(ggplot2) + readRDS at the top, a tabPanel (comma after Samples!), a renderPlot in server.
+renderPlot({ }) = your week 12 ggplot2, wrapped. Lost? Copy shiny-app/steps/step03.R.
 :::
 
 ## Step 4 · PCA: do the samples group? 🎯 {.smaller}
@@ -323,34 +356,78 @@ that's why we keep it. relevel: otherwise "trt" vs "untrt" goes alphabetically.
 
 ## Step 4 · PCA tab with the first input 🎚️ {.smaller}
 
-📄 `app.R`:
+📄 `app.R` after step 4: new lines highlighted, ▶️ arrows walk through them (3 places)
 
-```{.r code-line-numbers="1,4,6,10"}
-pca <- readRDS("data/pca.rds")                            # top
+::: {.fullapp}
+```{.r code-line-numbers="6,16-20,34-38|6|16-20|34-38"}
+library(shiny)
+library(ggplot2)
 
-tabPanel("PCA",                                           # ui
-  radioButtons("colour_by", "Colour by", choices = c("dex", "cell"), inline = TRUE),
-  plotOutput("pca_plot")
+samples <- readRDS("data/samples.rds")
+library_sizes <- readRDS("data/library_sizes.rds")
+pca <- readRDS("data/pca.rds")
+
+ui <- fluidPage(
+  titlePanel("Airway dashboard: what does dexamethasone do to cells?"),
+  tabsetPanel(
+    tabPanel("About",
+      p("Airway smooth muscle cells from 4 donors, untreated or treated with dexamethasone."),
+      p("RNA-seq data: Himes et al. 2014, Bioconductor package airway.")
+    ),
+    tabPanel("Samples", tableOutput("samples_table")),
+    tabPanel("Quality", plotOutput("library_plot")),
+    tabPanel("PCA",
+      radioButtons("colour_by", "Colour by", choices = c("dex", "cell"), inline = TRUE),
+      plotOutput("pca_plot")
+    )
+  )
 )
 
-output$pca_plot <- renderPlot({                           # server
-  ggplot(pca, aes(x = PC1, y = PC2, colour = .data[[input$colour_by]])) +
-    geom_point(size = 5) +
-    theme_minimal(base_size = 14)
-})
+server <- function(input, output) {
+  output$samples_table <- renderTable(samples)
+
+  output$library_plot <- renderPlot({
+    ggplot(library_sizes, aes(x = sample, y = million_reads, fill = dex)) +
+      geom_col() +
+      labs(x = NULL, y = "million reads") +
+      theme_minimal(base_size = 14)
+  })
+
+  output$pca_plot <- renderPlot({
+    ggplot(pca, aes(x = PC1, y = PC2, colour = .data[[input$colour_by]])) +
+      geom_point(size = 5) +
+      theme_minimal(base_size = 14)
+  })
+}
+
+shinyApp(ui, server)
+```
+:::
+
+::: notes
+50–54 min. Three places: readRDS at the top, the PCA tabPanel (comma after Quality!), renderPlot in server.
+Lost? Copy shiny-app/steps/step04.R.
+:::
+
+## Step 4 · Click it: reactivity 🤯 {.smaller}
+
+Click *dex* / *cell*: the plot redraws **by itself**. Shiny sees `input$colour_by` inside `renderPlot`, so it re-runs it on every click 🔁
+
+```r
+ggplot(pca, aes(x = PC1, y = PC2, colour = .data[[input$colour_by]]))
 ```
 
-. . .
+`.data[["dex"]]` = "the column whose name is in this string" (`input$` always gives a string)
 
-Click *dex* / *cell*: the plot redraws **by itself** 🤯 Shiny sees `input$colour_by` inside `renderPlot`.
+. . .
 
 - colour by **dex** → PC1 (41%) splits untreated | treated: the drug matters most 💊
 - colour by **cell** → PC2 (26%) separates the donors 🧑‍🤝‍🧑
 
-`.data[["dex"]]` = "the column whose name is in this string" (`input$` always gives a string)
+The drug changes the cells **more** than the differences between people 💡 Next class: **which genes?**
 
 ::: notes
-50–58 min. First reactivity moment: let them click for a minute.
+54–58 min. First reactivity moment: let them click for a minute.
 Without .data[[ ]], colour = input$colour_by would colour everything by the constant text "dex".
 :::
 
