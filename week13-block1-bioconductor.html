@@ -641,6 +641,7 @@ ENSG00000000005          0          0          0          0</code></pre>
 <span id="cb14-4"><a></a>pca <span class="ot">&lt;-</span> <span class="fu">plotPCA</span>(vsd, <span class="at">intgroup =</span> <span class="fu">c</span>(<span class="st">"dex"</span>, <span class="st">"cell"</span>), <span class="at">returnData =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb14-5"><a></a><span class="fu">attr</span>(pca, <span class="st">"percentVar"</span>)                              <span class="co"># 0.41 0.26</span></span>
 <span id="cb14-6"><a></a><span class="fu">saveRDS</span>(pca, <span class="st">"data/pca.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>✅ Check: <code>pca.rds</code> in <strong>data/</strong></p>
 <div class="fragment">
 <ul>
 <li><code>design = ~ cell + dex</code>: compare treated vs untreated <strong>within each donor</strong> 🧑‍🤝‍🧑</li>
@@ -750,11 +751,12 @@ ENSG00000000005          0          0          0          0</code></pre>
 </section>
 <section id="when-it-breaks" class="slide level2 smaller">
 <h2>When it breaks 🔧</h2>
+<div style="font-size: 0.85em">
 <table class="caption-top">
 <colgroup>
-<col style="width: 40%">
-<col style="width: 32%">
+<col style="width: 39%">
 <col style="width: 28%">
+<col style="width: 32%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -766,22 +768,32 @@ ENSG00000000005          0          0          0          0</code></pre>
 <tbody>
 <tr class="odd">
 <td><code>Error: unexpected symbol</code></td>
-<td>missing <strong>comma</strong> between pieces of <code>ui</code></td>
-<td>a comma after <code>)</code> of the previous tabPanel</td>
+<td>missing <strong>comma</strong> in <code>ui</code></td>
+<td>a comma after the previous tab’s <code>)</code></td>
 </tr>
 <tr class="even">
-<td>the tab is there but <strong>empty</strong></td>
-<td>ID in <code>ui</code> ≠ name in <code>output$</code></td>
-<td>same spelling: <code>"pca_plot"</code> ↔︎ <code>output$pca_plot</code></td>
+<td><code>object 'output' not found</code></td>
+<td><code>app.R</code> code run in the Console</td>
+<td>save → ▶️ Run App</td>
 </tr>
 <tr class="odd">
+<td>the tab is there but <strong>empty</strong></td>
+<td>ID in <code>ui</code> ≠ <code>output$</code> name</td>
+<td><code>"pca_plot"</code> ↔︎ <code>output$pca_plot</code></td>
+</tr>
+<tr class="even">
 <td><code>cannot open file 'data/pca.rds'</code></td>
-<td>the analysis step wasn’t run, or wrong folder</td>
-<td>run it in <code>analysis.R</code>; open the <strong>project</strong></td>
+<td>analysis step not run / wrong folder</td>
+<td>run it; open the <strong>project</strong></td>
+</tr>
+<tr class="odd">
+<td><code>there is no package called 'GO.db'</code></td>
+<td>install stopped halfway</td>
+<td><code>BiocManager::install("GO.db")</code></td>
 </tr>
 <tr class="even">
 <td><code>could not find function "ggplot"</code></td>
-<td><code>library(ggplot2)</code> missing in <code>app.R</code></td>
+<td>not loaded in <code>app.R</code></td>
 <td>the app only knows what <strong><code>app.R</code></strong> loads</td>
 </tr>
 <tr class="odd">
@@ -791,6 +803,7 @@ ENSG00000000005          0          0          0          0</code></pre>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Full <code>app.R</code> after every step: <a href="https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app/steps"><code>shiny-app/steps/</code></a> 🔍</p>
 <aside class="notes">
 <p>58–61 min. The “app only knows app.R” row is new compared to scripts: objects in the Console/Environment are NOT visible to the app when it is started by Run App.</p>

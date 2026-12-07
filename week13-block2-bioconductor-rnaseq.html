@@ -208,7 +208,12 @@ Klaudia Brzezińska
 </section>
 <section id="where-we-are" class="slide level2 smaller">
 <h2>Where we are 📍</h2>
-<p>Open the <strong><code>airway-dashboard</code></strong> project → <code>app.R</code> → ▶️ <strong>Run App</strong>: About · Samples · Quality · PCA ✅ PCA said: the drug changes the cells a lot (PC1, 41%). <strong>Today: which genes, and what do they do?</strong></p>
+<ol type="1">
+<li>Open the <strong><code>airway-dashboard</code></strong> project → <code>app.R</code> → ▶️ <strong>Run App</strong>: About · Samples · Quality · PCA ✅ → 🛑 Stop</li>
+<li>📄 <code>analysis.R</code>: new session = empty Environment → <strong>select all → Ctrl/Cmd + Enter</strong> (~10 s) → <code>dds</code> is back</li>
+<li>Lost last time? Copy <a href="https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app/steps"><code>steps/step04.R</code></a> into <code>app.R</code> + the <a href="https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app#plan-b">ready <code>data/</code></a> 🛟</li>
+</ol>
+<div style="font-size: 0.85em">
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -245,9 +250,10 @@ Klaudia Brzezińska
 </tr>
 </tbody>
 </table>
-<p>Lost last time? Copy <a href="https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app/steps"><code>steps/step04.R</code></a> into <code>app.R</code> and the <a href="https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app#plan-b">ready <code>data/</code></a> 🛟</p>
+</div>
+<p>PCA said: the drug changes the cells a lot. <strong>Today: which genes, and what do they do?</strong> 🧬</p>
 <aside class="notes">
-<p>0–4 min. Everyone has the 4-tab app running before we start: ✅ in the chat. In analysis.R: new R session → run it from the top down to the PCA step again (select + Ctrl/Cmd + Enter), so that dds exists. Takes ~5 s.</p>
+<p>0–4 min. Everyone has the 4-tab app running before we start: ✅ in the chat. Re-running analysis.R is needed because objects (dds, de_table…) live only in the R session; the .rds files survive. It also re-saves the old .rds files: harmless.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -278,6 +284,7 @@ Klaudia Brzezińska
 <span id="cb1-13"><a></a></span>
 <span id="cb1-14"><a></a>gene_counts <span class="ot">&lt;-</span> <span class="fu">counts</span>(dds, <span class="at">normalized =</span> <span class="cn">TRUE</span>)[de_table<span class="sc">$</span>gene_id, ]   <span class="co"># for step 9</span></span>
 <span id="cb1-15"><a></a><span class="fu">saveRDS</span>(gene_counts, <span class="st">"data/gene_counts.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Red messages (<code>estimating size factors</code>, <code>'select()' returned 1:many</code>) are <strong>info, not errors</strong> 👌 ✅ Check: <strong>data/</strong> has <code>de_table.rds</code> and <code>gene_counts.rds</code></p>
 <aside class="notes">
 <p>4–11 min. DESeq() = normalisation (size factors: the library sizes from step 3!) + a model per gene + a test. mapIds: ENSG… → gene symbol, the org.Hs.eg.db package is a local database of human gene IDs. If select() complains “unable to find an inherited method”: dplyr was not loaded last (R quirks, end of class).</p>
 <style type="text/css">
@@ -407,6 +414,7 @@ Klaudia Brzezińska
 <span id="cb4-52"><a></a><span class="fu">shinyApp</span>(ui, server)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="fragment">
+<p>▶️ Run App → <strong>Volcano</strong> tab: a grey cloud of ~15 000 dots</p>
 <p>Every dot = one gene 🔵 <strong>right</strong> = up after the drug · <strong>left</strong> = down · <strong>higher</strong> = more certain</p>
 <p>The top of the volcano: genes both <strong>strongly changed</strong> and <strong>very significant</strong> 🎯</p>
 <aside class="notes">
@@ -496,6 +504,7 @@ Klaudia Brzezińska
 <span id="cb5-66"><a></a></span>
 <span id="cb5-67"><a></a><span class="fu">shinyApp</span>(ui, server)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+<p>▶️ Run App → <strong>Volcano</strong>: two sliders, <em>933 genes pass the filters</em>, those genes in red. Move a slider 🎚️</p>
 <p><code>reactive()</code> = a function that remembers its result until an input changes. Call it <strong>with brackets</strong>: <code>significant()</code> ⚠️</p>
 <aside class="notes">
 <p>18–26 min. Key moment: let them play. Default 0.05 and 1 → 933 genes. Strict (0.001, 2) → 186. significant() is used by 2 outputs now, 4 by the end of the class: filter once, use everywhere.</p>
@@ -593,9 +602,9 @@ Klaudia Brzezińska
 <span id="cb6-76"><a></a><span class="fu">shinyApp</span>(ui, server)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="fragment">
+<p>▶️ Run App → <strong>Table</strong> tab: the 933 genes, 10 per page</p>
 <p><code>DT</code> = an interactive table: <strong>search box</strong>, sorting by any column, pages 🔎</p>
-<p>Move the sliders on the Volcano tab, come back: the table follows, it uses the same <code>significant()</code> 🔁</p>
-<p>Try typing <code>DUSP</code> in the search box</p>
+<p>Move the sliders on the Volcano tab, come back: the table follows (same <code>significant()</code>) 🔁 Try <code>DUSP</code> in the search box</p>
 <aside class="notes">
 <p>26–31 min. DT:: = use a function without library(DT), so it’s clear where it comes from. formatRound/formatSignif: otherwise the browser shows 4.574919238811 etc.</p>
 <style type="text/css">
@@ -699,6 +708,7 @@ Klaudia Brzezińska
 <span id="cb7-82"><a></a><span class="fu">shinyApp</span>(ui, server)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="fragment">
+<p>▶️ Run App → <strong>Table</strong>: a <em>Download these genes</em> button → <code>significant_genes.csv</code> (works best: Run App ▾ → <strong>Run External</strong>)</p>
 <p>The biologist sets the thresholds, clicks, opens the CSV in Excel. <strong>Done</strong> 🎉</p>
 <p><code>filename</code> and <code>content</code> are <strong>functions</strong>: Shiny calls them only when someone clicks ⏱️</p>
 <aside class="notes">
@@ -818,7 +828,7 @@ Klaudia Brzezińska
 <span id="cb8-96"><a></a></span>
 <span id="cb8-97"><a></a><span class="fu">shinyApp</span>(ui, server)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Pick SPARCL1, DUSP1, VCAM1…: every dot is one sample, colours = the 4 donors 🎨</p>
+<p>▶️ Run App → <strong>One gene</strong>: SPARCL1 first. Pick DUSP1, VCAM1…: every dot is one sample, colours = the 4 donors 🎨</p>
 <aside class="notes">
 <p>35–41 min. symbol → gene_id → one row of the count matrix, glued to the samples table from step 2. choices = the 200 most significant genes. SPARCL1: ~60–86 untreated vs ~1400–2300 treated. VCAM1 goes DOWN. Ask: what does it mean when the 4 colours move together? (the effect is consistent across donors)</p>
 <style type="text/css">
@@ -847,6 +857,7 @@ Klaudia Brzezińska
 <span id="cb9-8"><a></a>go_terms <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="at">up   =</span> <span class="fu">as.data.frame</span>(go_up),</span>
 <span id="cb9-9"><a></a>                      <span class="at">down =</span> <span class="fu">as.data.frame</span>(go_down), <span class="at">.id =</span> <span class="st">"direction"</span>)</span>
 <span id="cb9-10"><a></a><span class="fu">saveRDS</span>(go_terms, <span class="st">"data/go_terms.rds"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>✅ Check: <code>go_terms.rds</code> in <strong>data/</strong> · <code>head(go_terms$Description)</code> reads like biology 🧬</p>
 <ul>
 <li><code>universe</code> = all genes we <strong>could</strong> have found: the fair comparison ⚖️</li>
 <li><code>ont = "BP"</code> = Biological Process (also <code>"MF"</code> molecular function, <code>"CC"</code> cell compartment)</li>
@@ -983,6 +994,7 @@ Klaudia Brzezińska
 <span id="cb10-112"><a></a><span class="fu">shinyApp</span>(ui, server)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="fragment">
+<p>▶️ Run App → <strong>Functions</strong>: 10 bars. <em>up</em>: response to hormone (a steroid!), muscle, extracellular matrix · <em>down</em>: metal ion transport, G protein-coupled receptor signaling</p>
 <p>8 tabs, from an empty page to a real dashboard 🎉 Full app (≈ 110 lines): <a href="https://github.com/squatAndRope/KSE-slides-2026/tree/main/shiny-app"><code>shiny-app/app.R</code></a></p>
 <aside class="notes">
 <p>47–52 min. reorder(Description, Count): bars sorted by length instead of alphabetically. The GO results are computed once with fixed cut-offs (0.05, |LFC| &gt; 1), so they don’t follow the sliders: a fair question from students. Making them follow = running enrichGO inside the app (a few seconds per click).</p>
@@ -1001,11 +1013,12 @@ Klaudia Brzezińska
 </section>
 <section id="when-it-breaks-reactive-edition" class="slide level2 smaller">
 <h2>When it breaks: reactive edition 🔧</h2>
+<div style="font-size: 0.85em">
 <table class="caption-top">
 <colgroup>
-<col style="width: 40%">
-<col style="width: 32%">
+<col style="width: 39%">
 <col style="width: 28%">
+<col style="width: 32%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1016,32 +1029,38 @@ Klaudia Brzezińska
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>Can't access reactive value 'padj_cut' outside of reactive consumer</code></td>
+<td><code>Can't access reactive value 'padj_cut'…</code></td>
 <td><code>input$…</code> outside <code>render…()</code> / <code>reactive()</code></td>
 <td>move it inside</td>
 </tr>
 <tr class="even">
-<td>strange error about <code>reactiveExpr</code> / <code>closure</code></td>
+<td>an error about <code>reactiveExpr</code> / <code>closure</code></td>
 <td><code>significant</code> without <code>()</code></td>
 <td><code>significant()</code></td>
 </tr>
 <tr class="odd">
-<td><code>object 'dds' not found</code> in <code>analysis.R</code></td>
+<td><code>object 'dds' not found</code></td>
 <td>new R session</td>
-<td>run <code>analysis.R</code> from the top again</td>
+<td>run <code>analysis.R</code> from the top</td>
 </tr>
 <tr class="even">
+<td><code>there is no package called 'GO.db'</code></td>
+<td>install stopped halfway</td>
+<td><code>BiocManager::install("GO.db")</code></td>
+</tr>
+<tr class="odd">
 <td><code>unable to find an inherited method for function 'select'</code></td>
 <td>Bioconductor’s <code>select()</code> hides dplyr’s</td>
 <td><code>library(dplyr)</code> <strong>last</strong></td>
 </tr>
-<tr class="odd">
-<td><code>Error: unexpected symbol</code> · an empty tab</td>
-<td>still: a comma · ID ≠ <code>output$</code> name</td>
-<td>😅</td>
+<tr class="even">
+<td><code>unexpected symbol</code> · an empty tab</td>
+<td>a comma · ID ≠ <code>output$</code> name</td>
+<td>😅 as in block 1</td>
 </tr>
 </tbody>
 </table>
+</div>
 <aside class="notes">
 <p>52–54 min.</p>
 <style type="text/css">
@@ -1068,7 +1087,10 @@ Klaudia Brzezińska
 <p>💡 <strong>Bonus:</strong> share it with the world: <code>install.packages("rsconnect")</code>, a free account on <strong>shinyapps.io</strong>, then the blue <strong>Publish</strong> button in RStudio 🌍</p>
 <aside class="notes">
 <p>54–63 min. 1 tested: genes &lt;- de_table |&gt; filter(…); if (input<span class="math inline">\(updown == "up") genes &lt;- genes |&gt; filter(log2FoldChange &gt; 0);
-if (input\)</span>updown == “down”) genes &lt;- genes |&gt; filter(log2FoldChange &lt; 0); genes. Default + down → 449 genes. Publishing: the app needs only data/ + app.R (no DESeq2): that’s why we split analysis and app.</p>
+if (input\)</span>updown == “down”) genes &lt;- genes |&gt; filter(log2FoldChange &lt; 0); genes. Default + down → 449 genes. 2 tested: replace the red layer with geom_point(data = filter(significant(), log2FoldChange &gt; 0), colour = “firebrick”, size = 0.8) + geom_point(data = filter(significant(), log2FoldChange &lt; 0), colour = “steelblue”, size = 0.8) + 3 tested: ui textOutput(“gene_stats”) under plotOutput(“gene_plot”); server: output<span class="math inline">\(gene_stats &lt;- renderText({ gene &lt;- de_table[de_table\)</span>symbol == input<span class="math inline">\(gene, ]
+paste0("log2 fold change: ", round(gene\)</span>log2FoldChange, 2), ” · adjusted p-value: “, signif(gene<span class="math inline">\(padj, 3)) })
+→ DUSP1: 2.95 · 2.2e-126.
+4 tested: sliderInput("n_terms", "How many terms", min = 5, max = 20, value = 10) + head(input\)</span>n_terms). Publishing: the app needs only data/ + app.R (no DESeq2): that’s why we split analysis and app.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
