@@ -133,13 +133,15 @@ airway-dashboard/
 **File → New File → R Script**, save as `analysis.R`, start it with:
 
 ```r
-library(airway)
-library(DESeq2)
-library(org.Hs.eg.db)
-library(clusterProfiler)
-library(dplyr)          # last! (Bioconductor has its own select(), count()...)
+# from Bioconductor (BiocManager::install):
+library(airway)           # the DATA: 8 RNA-seq samples, ready in R
+library(DESeq2)           # the STATISTICS: normalising, PCA, changed genes
+library(org.Hs.eg.db)     # a DATABASE of human genes: ID <-> name
+library(clusterProfiler)  # what do the genes DO? (next class)
+# from CRAN (install.packages):
+library(dplyr)            # tables: filter(), arrange()... load it LAST!
 
-dir.create("data", showWarnings = FALSE)
+dir.create("data", showWarnings = FALSE)   # a folder for the results
 ```
 
 `saveRDS(object, "file.rds")` saves one R object · `readRDS("file.rds")` gives it back, exactly 💾
@@ -148,6 +150,8 @@ dir.create("data", showWarnings = FALSE)
 18–22 min. Why two files: the statistics take seconds to minutes, the app must start instantly
 (and the biologists' computer doesn't need DESeq2). Like pickle in Python.
 Run analysis.R line by line with Ctrl/Cmd + Enter, NOT Run App.
+Bioconductor = R packages for biology, own installer (BiocManager), released twice a year.
+dplyr last: Bioconductor packages have their own select()/count(), the last loaded wins (R quirks slide, next class).
 :::
 
 ## Step 2 · The data 🧬 {.smaller}

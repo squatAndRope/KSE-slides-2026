@@ -1,12 +1,14 @@
 # analysis.R: the heavy Bioconductor work.
 # Run it piece by piece (Ctrl/Cmd + Enter). Every step saves a result into data/ for the app.
-library(airway)
-library(DESeq2)
-library(org.Hs.eg.db)
-library(clusterProfiler)
-library(dplyr)          # last! (Bioconductor has its own select(), count()...)
+# from Bioconductor (BiocManager::install):
+library(airway)           # the DATA: 8 RNA-seq samples, ready in R
+library(DESeq2)           # the STATISTICS: normalising, PCA, changed genes
+library(org.Hs.eg.db)     # a DATABASE of human genes: ID <-> name
+library(clusterProfiler)  # what do the genes DO? (next class)
+# from CRAN (install.packages):
+library(dplyr)            # tables: filter(), arrange()... load it LAST!
 
-dir.create("data", showWarnings = FALSE)
+dir.create("data", showWarnings = FALSE)   # a folder for the results
 
 # ---- Step 2 · the data ----
 data(airway)
